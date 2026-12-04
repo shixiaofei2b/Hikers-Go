@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hikers Go · 户外离线组队导航</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<style>
+:root{
+  /* 墨色中性阶：夜色里的地形图，界面保持安静 */
+  --bg:#0b0d14;
+  --bg-2:#0e1119;
+  --card:#11141c;
+  --raised:#1a1e28;
+  --line:rgba(238,240,245,.08);
+  --line-2:rgba(238,240,245,.14);
+  --text:#eef0f5;
+  --text-2:#a3a9b8;
+  --muted:#7a8296;
+  /* 琥珀是 App 里的自己（箭头/记录键），蓝色是队友 —— 两个颜色都有含义 */
+  --accent:#ffb454;
+  --accent-ink:#20140a;
+  --peer:#5eb0ff;
+  --ok:#4cc38a;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6}
+::selection{background:rgba(255,180,84,.28)}
+a{color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ===== 导航 ===== */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  height:64px;padding:0 32px;background:rgba(11,13,20,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:500;letter-spacing:.01em}
+.logo .mark{width:28px;height:28px;border-radius:7px;background:#f4f5f7;color:#0b0d14;display:grid;place-items:center;
+  font-size:11px;font-weight:600;letter-spacing:.02em}
+.nav .links{display:flex;gap:28px;font-size:14px}
+.nav .links a{color:var(--text-2);text-decoration:none;transition:color .16s var(--ease)}
+.nav .links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:10px;
+  font-size:15px;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;
+  transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#ffc272}
+.btn.primary:active{transform:scale(.98)}
+.btn.ghost{background:var(--raised);border-color:var(--line-2);color:var(--text)}
+.btn.ghost:hover{background:#222735}
+.btn.sm{height:36px;padding:0 16px;font-size:14px;border-radius:8px}
+
+/* ===== Hero：左文右图 ===== */
+.hero{padding:128px 32px 96px}
+.hero .wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,54px);line-height:1.12;font-weight:500;letter-spacing:-.01em;margin-bottom:20px}
+.hero p.lede{font-size:17px;line-height:1.7;color:var(--text-2);max-width:34rem;margin-bottom:32px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .stats{display:grid;grid-template-columns:repeat(4,auto);gap:40px;margin-top:64px;padding-top:28px;border-top:1px solid var(--line);justify-content:start}
+.hero .stat b{display:block;font-family:var(--mono);font-size:22px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums}
+.hero .stat span{font-size:12px;color:var(--muted)}
+
+/* 产品预览：一张真实感的地图面板 —— 全页唯一给足颜色的地方 */
+.pv{border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+.pv-map{position:relative;display:block;width:100%;height:auto;background:#0d1119}
+.pv-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* ===== 区块 ===== */
+.section{padding:104px 32px;border-top:1px solid var(--line)}
+.section .wrap{max-width:1120px;margin:0 auto}
+.section .head{max-width:40rem;margin-bottom:56px}
+.section .head h2{font-size:clamp(26px,3.2vw,34px);line-height:1.2;font-weight:500;margin:0 0 12px;letter-spacing:-.005em}
+.section .head p{color:var(--text-2);font-size:15px;line-height:1.7}
+
+/* ===== 功能：编号清单，不用卡片 ===== */
+.flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px}
+.fitem{display:grid;grid-template-columns:40px minmax(0,1fr) 132px;gap:16px;padding:32px 0;border-top:1px solid var(--line);align-items:start}
+.fitem .idx{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:4px}
+.fitem h3{font-size:17px;font-weight:500;margin-bottom:8px}
+.fitem p{font-size:14px;color:var(--text-2);line-height:1.7}
+.fitem svg{width:132px;height:92px;display:block;margin-top:4px}
+.fitem svg text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;fill:var(--muted)}
+
+/* ===== 界面：3D 爆炸图 ===== */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:48px;align-items:start}
+.x3d-embed-frame{position:relative;width:100%;height:620px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0b1016}
+.x3d-embed-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b1016}
+.x3d-embed-note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6}
+.stage .desc h3{font-size:20px;font-weight:500;margin-bottom:12px}
+.stage .desc p{color:var(--text-2);line-height:1.8;font-size:14.5px;margin-bottom:20px}
+.stage .desc ul{list-style:none;border-top:1px solid var(--line)}
+.stage .desc li{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text)}
+.stage .desc li svg{flex:none;width:16px;height:16px;margin-top:3px;color:var(--muted)}
+
+/* ===== 图示拆解（官网内，爆炸图 iframe 之外） ===== */
+.bd{margin-top:56px;--amber:#ffb454;--blue:#5eb0ff;--green:#4ade80;--line2:rgba(238,240,245,.14);--line:rgba(238,240,245,.08);--panel:#11141c;--text:#eef0f5;--muted:#7a8296;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.bd-head{margin-bottom:24px}
+.bd-head h3{font-size:20px;font-weight:500;margin-bottom:6px}
+.bd-head p{font-size:13px;color:var(--muted)}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:16px}
+.bd-card{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;cursor:pointer;
+  border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 16px 14px;
+  transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.bd-card:hover{border-color:var(--line-2);background:var(--raised)}
+.bd-card.on{border-color:rgba(255,180,84,.55)}
+.bd-k{font-size:11px;font-family:var(--mono);letter-spacing:.02em;color:var(--muted)}
+.bd-t{font-size:14px;font-weight:500;margin:6px 0 12px;line-height:1.4}
+.bd-card svg{width:100%;height:auto;display:block}
+/* 架构图解里用到的两个类 */
+.bd .pkt-bar{display:grid;grid-template-columns:4fr 4fr 4fr 2fr 1fr 2fr;gap:3px}
+.bd .pkt-seg{padding:7px 2px;border-radius:6px;text-align:center;font-size:9.5px;font-weight:700;border:1px solid}
+.bd .pkt-seg span{display:block;font-size:8px;opacity:.78;font-family:var(--mono);font-weight:500}
+
+/* ===== 技术示意 ===== */
+.demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.demo{padding:32px 32px 32px 0;display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:32px;align-items:center;border-bottom:1px solid var(--line)}
+.demo:nth-child(odd){padding-right:32px}
+.demo:nth-child(even){padding-left:32px;border-left:1px solid var(--line)}
+.demo h4{font-size:16px;font-weight:500;margin-bottom:8px}
+.demo p{font-size:13.5px;color:var(--text-2);line-height:1.7}
+.demo svg{width:160px;height:112px;display:block}
+
+/* ===== 下载 ===== */
+.dl-sec{text-align:left}
+.dl-sec .wrap{max-width:1120px}
+.dl-box{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.dl-box h2{font-size:clamp(24px,3vw,32px);font-weight:500;line-height:1.25;margin-bottom:12px}
+.dl-box p{color:var(--text-2);font-size:15px;line-height:1.7;max-width:32rem}
+.dl-box .ver{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px}
+
+/* ===== 社区 ===== */
+#community .com-auth{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:16px 20px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+#community .com-user{color:var(--text);font-size:14px;font-weight:500}
+#community .com-user .un{color:var(--accent)}
+#community .com-auth-btns{display:flex;gap:8px}
+#community .com-entries{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#community .com-entry{display:flex;align-items:center;gap:16px;padding:20px;border-radius:12px;background:var(--card);
+  border:1px solid var(--line);cursor:pointer;text-align:left;font-family:inherit;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+#community .com-entry:hover{border-color:var(--line-2);background:var(--raised)}
+#community .com-entry-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--raised);
+  color:var(--text-2);font-weight:500;font-size:12px;flex:none;font-family:var(--mono)}
+#community .com-entry-body{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+#community .com-entry-body b{font-size:15px;font-weight:500;color:var(--text)}
+#community .com-entry-body i{font-style:normal;font-size:13px;color:var(--muted)}
+#community .com-entry-arrow{color:var(--muted);font-size:18px;flex:none}
+.btn.wechat{background:#07c160;color:#fff;border-color:transparent}
+.btn.wechat:hover{background:#0a9e50}
+.com-page{position:fixed;inset:0;z-index:300;background:var(--bg);display:none;flex-direction:column}
+.com-page.on{display:flex}
+.com-page-head{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+.com-page-head b{font-size:16px;font-weight:500;color:var(--text)}
+.com-page-back{background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.com-page-back:hover{border-color:var(--line-2)}
+.com-page-body{flex:1;overflow-y:auto;padding:24px;max-width:760px;margin:0 auto;width:100%}
+.phone-form{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:0 auto}
+.phone-form .pf-row{display:flex;gap:8px}
+.phone-form input{flex:1;background:var(--card);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none;min-width:0}
+.phone-form input:focus{border-color:var(--accent)}
+.phone-form .pf-row input{flex:1}
+.phone-form .pf-row .btn{flex:none;padding:0 20px;font-size:14px}
+.phone-form #phoneLoginBtn{height:48px;font-size:15px}
+.phone-form .com-hint{margin:0;text-align:center}
+.com-title{font-size:18px;font-weight:500;margin-bottom:6px}
+.com-sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.com-upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.com-hint{font-size:12px;color:var(--muted)}
+.com-empty{color:var(--muted);font-size:13px;text-align:center;padding:28px 0}
+.com-input{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.com-input textarea{background:var(--card);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;color:var(--text);font-size:14px;font-family:inherit;resize:vertical;outline:none;min-height:64px}
+.com-input textarea:focus{border-color:var(--accent)}
+.com-input .btn{align-self:flex-end;height:40px;padding:0 20px}
+.track-item,.comment-item{display:flex;align-items:flex-start;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.track-item:first-of-type,.comment-item:first-of-type{border-top:none}
+.track-item .ic,.comment-item .av{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--raised);color:var(--text-2);font-weight:500;font-size:13px;font-family:var(--mono)}
+.track-item .body,.comment-item .body{flex:1;min-width:0}
+.track-item .t-name{font-size:14px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-item .t-meta,.comment-item .c-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--mono)}
+.track-item .t-act{flex:none}
+.track-item .t-act a{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:8px;background:var(--raised);border:1px solid var(--line-2);color:var(--text);font-size:13px;text-decoration:none;transition:border-color .16s var(--ease)}
+.track-item .t-act a:hover{border-color:var(--accent)}
+.track-item .t-del{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px}
+.comment-item .c-text{font-size:14px;color:var(--text);line-height:1.7;word-break:break-word}
+.comment-item .c-name{color:var(--text);font-weight:500}
+.com-loading{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}
+
+/* ===== 底部 ===== */
+.footer{padding:56px 32px;border-top:1px solid var(--line)}
+.footer .wrap{max-width:1120px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.footer .logo{margin-bottom:12px}
+.footer p{color:var(--muted);font-size:13px;line-height:1.8}
+.footer .right{text-align:right}
+
+/* ===== 响应式 ===== */
+@media(max-width:980px){
+  .hero .wrap{grid-template-columns:1fr;gap:48px}
+  .hero{padding:104px 24px 72px}
+  .stage{grid-template-columns:1fr}
+  .flist{grid-template-columns:1fr}
+  .section{padding:72px 24px}
+  .fitem{grid-template-columns:40px minmax(0,1fr);gap:8px 16px}
+  .fitem svg{grid-column:2;margin-top:12px}
+  .nav .links{display:none}
+  .nav{padding:0 20px}
+  .footer .right{text-align:left}
+}
+@media(max-width:560px){
+  .hero .stats{grid-template-columns:repeat(2,auto);gap:20px 32px}
+  .demos{grid-template-columns:1fr}
+  .demo{grid-template-columns:1fr;padding:24px 0!important;border-left:0!important}
+  #community .com-entries{grid-template-columns:1fr}
+  .x3d-embed-frame{height:560px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo"><span class="mark">HG</span> Hikers Go</div>
+  <div class="links">
+    <a href="#features">功能</a>
+    <a href="#showcase">界面</a>
+    <a href="#demos">技术</a>
+    <a href="#community">社区</a>
+  </div>
+  <a class="btn primary sm" href="#download">下载 APK</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>没有信号的山里，<br>队友和地图都在你手机上</h1>
+      <p class="lede">蓝牙自组网让队友的位置和方向实时可见；离线地图与等高线进山前下好，无网照常导航、记录轨迹、标点引导。</p>
+      <div class="cta">
+        <a class="btn primary" href="#download">下载 APK</a>
+        <a class="btn ghost" href="#features">看看功能</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>0</b><span>流量消耗</span></div>
+        <div class="stat"><b>170 m</b><span>蓝牙直连距离</span></div>
+        <div class="stat"><b>4 层</b><span>轨迹平滑滤波</span></div>
+        <div class="stat"><b>100%</b><span>本地离线运行</span></div>
+      </div>
+    </div>
+
+    <div class="pv" aria-label="Hikers Go 主界面预览">
+      <svg class="pv-map" viewBox="0 0 520 400" fill="none" role="img" aria-label="等高线地图与轨迹">
+        <rect width="520" height="400" fill="#0d1119"/>
+        <g stroke="rgba(238,240,245,.10)" stroke-width="1">
+          <path d="M-20 70 C60 40 130 96 210 66 S360 24 540 70"/>
+          <path d="M-20 118 C70 86 140 142 220 112 S370 70 540 118"/>
+          <path d="M-20 168 C80 136 150 192 232 160 S380 120 540 168"/>
+          <path d="M-20 218 C90 188 160 240 244 210 S390 172 540 218"/>
+          <path d="M-20 268 C100 240 170 290 256 262 S400 224 540 268"/>
+          <path d="M-20 318 C110 292 180 340 268 314 S410 278 540 318"/>
+          <path d="M-20 366 C120 342 190 388 280 364 S420 330 540 366"/>
+        </g>
+        <g stroke="rgba(238,240,245,.18)" stroke-width="1.2">
+          <path d="M-20 143 C75 111 145 167 226 136 S375 95 540 143"/>
+          <path d="M-20 293 C105 266 175 315 262 288 S405 251 540 293"/>
+        </g>
+        <g fill="#7a8296" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10">
+          <text x="16" y="136">4 200</text>
+          <text x="16" y="286">3 900</text>
+          <text x="452" y="60">4 400</text>
+        </g>
+        <!-- 已走轨迹（琥珀 = 自己） -->
+        <path d="M64 330 C110 300 132 250 176 236 S250 208 282 168 S356 132 398 96"
+              stroke="#ffb454" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="64" cy="330" r="5" fill="#0d1119" stroke="#ffb454" stroke-width="2"/>
+        <text x="76" y="346" fill="#7a8296" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10">起点 09:12</text>
+        <!-- 队友（蓝 = 队友） -->
+        <g>
+          <circle cx="212" cy="148" r="9" fill="rgba(94,176,255,.16)" stroke="#5eb0ff" stroke-width="1"/>
+          <path d="M212 140 l5 12 -5 -3 -5 3z" fill="#5eb0ff"/>
+          <text x="228" y="152" fill="#a3a9b8" font-family="-apple-system,PingFang SC,sans-serif" font-size="11">阿泽 · 180 m</text>
+        </g>
+        <g>
+          <circle cx="330" cy="238" r="9" fill="rgba(94,176,255,.16)" stroke="#5eb0ff" stroke-width="1"/>
+          <path d="M330 230 l5 12 -5 -3 -5 3z" fill="#5eb0ff"/>
+          <text x="346" y="242" fill="#a3a9b8" font-family="-apple-system,PingFang SC,sans-serif" font-size="11">小满 · 320 m</text>
+        </g>
+        <!-- 标点引导线 -->
+        <path d="M398 96 L446 128 L478 108" stroke="rgba(238,240,245,.34)" stroke-width="1.4" stroke-dasharray="5 5"/>
+        <g fill="#0d1119" stroke="#eef0f5" stroke-width="1.4">
+          <circle cx="446" cy="128" r="7"/><circle cx="478" cy="108" r="7"/>
+        </g>
+        <g fill="#eef0f5" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" text-anchor="middle">
+          <text x="446" y="131">1</text><text x="478" y="111">2</text>
+        </g>
+        <!-- 自己的位置箭头 -->
+        <circle cx="398" cy="96" r="16" fill="rgba(255,180,84,.14)"/>
+        <path d="M398 82 l7 18 -7 -5 -7 5z" fill="#ffb454"/>
+        <!-- 比例尺 -->
+        <g stroke="#7a8296" stroke-width="1">
+          <path d="M400 372 h64"/><path d="M400 368 v8"/><path d="M464 368 v8"/>
+        </g>
+        <text x="432" y="364" fill="#7a8296" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" text-anchor="middle">500 m</text>
+      </svg>
+      <div class="pv-foot">
+        <div>主图 · GPS 3D 固定 · 2 名队友</div>
+        <div>5.32 km · 2 小时 15 分</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="head">
+      <h2>为无网环境做的六件事</h2>
+      <p>每一项都围绕「进山之后没有信号」设计：进山前准备好，进山后全程可用。</p>
+    </div>
+    <div class="flist">
+      <div class="fitem"><div class="idx">01</div><div><h3>无网组队</h3><p>蓝牙广播自组网，队友的位置、方向、电量实时可见。空旷地带直连约 170 米，支持多跳中继扩大覆盖。</p></div><svg viewBox="0 0 132 92" fill="none" aria-hidden="true">
+          <path d="M26 64 L60 46 L98 28" stroke="rgba(238,240,245,.34)" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="M60 46 L104 70" stroke="rgba(238,240,245,.34)" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <circle cx="60" cy="46" r="3.5" fill="#0b0d14" stroke="rgba(238,240,245,.55)" stroke-width="1.2"/>
+          <circle cx="26" cy="64" r="12" fill="rgba(255,180,84,.12)"/>
+          <circle cx="26" cy="64" r="4.5" fill="#ffb454"/>
+          <path d="M37 53 a15 15 0 0 1 9 11" stroke="#ffb454" stroke-width="1.2" opacity=".55"/>
+          <circle cx="98" cy="28" r="4" fill="#5eb0ff"/>
+          <circle cx="104" cy="70" r="4" fill="#5eb0ff"/>
+          <text x="70" y="22">170 m</text>
+        </svg></div>
+      <div class="fitem"><div class="idx">02</div><div><h3>离线地图</h3><p>进山前按中心点、层级、半径下载卫星图与等高线，无网时照样看地形，最高 z15 高清。</p></div><svg viewBox="0 0 132 92" fill="none" aria-hidden="true">
+          <g fill="rgba(238,240,245,.12)" stroke="rgba(238,240,245,.26)" stroke-width="1">
+            <rect x="22" y="14" width="26" height="20" rx="3"/><rect x="52" y="14" width="26" height="20" rx="3"/>
+            <rect x="22" y="38" width="26" height="20" rx="3"/><rect x="52" y="38" width="26" height="20" rx="3"/>
+            <rect x="82" y="38" width="26" height="20" rx="3"/><rect x="22" y="62" width="26" height="20" rx="3"/>
+          </g>
+          <rect x="82" y="14" width="26" height="20" rx="3" fill="none" stroke="#ffb454" stroke-width="1.2"/>
+          <rect x="52" y="62" width="26" height="20" rx="3" fill="none" stroke="rgba(238,240,245,.3)" stroke-width="1" stroke-dasharray="3 3"/>
+          <rect x="82" y="62" width="26" height="20" rx="3" fill="none" stroke="rgba(238,240,245,.3)" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="86" y="28" style="fill:#ffb454">z14</text>
+        </svg></div>
+      <div class="fitem"><div class="idx">03</div><div><h3>轨迹记录</h3><p>自适应卡尔曼、落点门限、方向一致性、跳变重播种，四层滤波让轨迹圆润不锯齿；锁屏后台持续采点。</p></div><svg viewBox="0 0 132 92" fill="none" aria-hidden="true">
+          <path d="M10 74 L24 56 L34 68 L48 42 L60 58 L74 34 L88 48 L104 26 L120 38" stroke="rgba(238,240,245,.24)" stroke-width="1.2" stroke-linejoin="round"/>
+          <g fill="rgba(238,240,245,.32)">
+            <circle cx="10" cy="74" r="1.8"/><circle cx="24" cy="56" r="1.8"/><circle cx="34" cy="68" r="1.8"/>
+            <circle cx="48" cy="42" r="1.8"/><circle cx="60" cy="58" r="1.8"/><circle cx="74" cy="34" r="1.8"/>
+            <circle cx="88" cy="48" r="1.8"/><circle cx="104" cy="26" r="1.8"/><circle cx="120" cy="38" r="1.8"/>
+          </g>
+          <path d="M10 74 C30 50 52 54 70 44 S100 30 120 38" stroke="#ffb454" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="120" cy="38" r="4" fill="#ffb454"/>
+        </svg></div>
+      <div class="fitem"><div class="idx">04</div><div><h3>矢量等高线</h3><p>基于全球 DEM 高程数据实时解算等值线，任意缩放都是清晰的 1px 矢量线，每 5 条一条主线并标注海拔。</p></div><svg viewBox="0 0 132 92" fill="none" aria-hidden="true">
+          <g stroke="rgba(238,240,245,.24)" stroke-width="1">
+            <ellipse cx="66" cy="48" rx="52" ry="34"/>
+            <ellipse cx="68" cy="48" rx="38" ry="24"/>
+            <ellipse cx="70" cy="47" rx="24" ry="14"/>
+          </g>
+          <ellipse cx="72" cy="46" rx="11" ry="6" stroke="rgba(238,240,245,.5)" stroke-width="1.4"/>
+          <path d="M72 40 v12" stroke="#ffb454" stroke-width="1.2"/>
+          <text x="20" y="26">4 200</text>
+          <text x="88" y="82">4 400</text>
+        </svg></div>
+      <div class="fitem"><div class="idx">05</div><div><h3>标点串联引导</h3><p>按顺序勾选多个标定点，自动生成 1、2、3 编号的虚线折线。领队通过对讲机报点，走散的队员循线找回。</p></div><svg viewBox="0 0 132 92" fill="none" aria-hidden="true">
+          <path d="M16 72 C40 44 60 60 82 44 S112 22 122 20" stroke="rgba(238,240,245,.36)" stroke-width="1.3" stroke-dasharray="5 5"/>
+          <path d="M16 64 l6 15 -6 -4 -6 4z" fill="#ffb454"/>
+          <g fill="#0b0d14" stroke="#eef0f5" stroke-width="1.3">
+            <circle cx="82" cy="44" r="7"/><circle cx="122" cy="20" r="7"/><circle cx="52" cy="54" r="7"/>
+          </g>
+          <g fill="#eef0f5" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" text-anchor="middle">
+            <text x="52" y="57" style="fill:#eef0f5">1</text>
+            <text x="82" y="47" style="fill:#eef0f5">2</text>
+            <text x="122" y="23" style="fill:#eef0f5">3</text>
+          </g>
+        </svg></div>
+      <div class="fitem"><div class="idx">06</div><div><h3>轨迹实时共享</h3><p>记录轨迹时队友可在频道里看到你正在走的路，失联自动冻结、恢复自动续传，走散也能追踪。</p></div><svg viewBox="0 0 132 92" fill="none" aria-hidden="true">
+          <path d="M12 70 C34 44 56 62 78 46 S108 26 122 22" stroke="rgba(238,240,245,.28)" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="122" cy="22" r="4.5" fill="#ffb454"/>
+          <path d="M74 34 l6 15 -6 -4 -6 4z" fill="#5eb0ff"/>
+          <g stroke="rgba(94,176,255,.45)" stroke-width="1">
+            <path d="M62 44 a16 16 0 0 1 10 -12"/>
+            <path d="M56 50 a22 22 0 0 1 14 -18"/>
+          </g>
+          <text x="14" y="30">实时</text>
+        </svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="showcase">
+  <div class="wrap">
+    <div class="head">
+      <h2>一眼看懂的山野界面</h2>
+      <p>琥珀箭头是你自己，蓝色箭头是队友。所有功能两步内点到，关键动作长按才执行。</p>
+    </div>
+    <div class="stage">
+      <div>
+        <div class="x3d-embed-frame">
+          <iframe src="hg3d-exploded.html?sharecode=YYRSZ2OSUC&v=20261204b" title="Hikers Go 3D 交互爆炸图" loading="lazy" allow="fullscreen"></iframe>
+        </div>
+        <div class="x3d-embed-note">单指拖动旋转 · 双指捏合缩放 · 滚轮缩放 · 点击图层隐藏其上的层</div>
+      </div>
+      <div class="desc">
+        <h3>为户外快速操作优化</h3>
+        <p>戴着手套、顶着风雪也能点得到。关键动作都有防误触设计，长按确认才执行。</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>长按 1 秒开始记录，松手即取消</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>长按 1.5 秒结束并保存，防误触</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>SOS 一键广播，就近队友立即响应</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>拖动条按住圆点才改值，不误碰</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 图示拆解：在爆炸图 iframe 之外，整块铺开 -->
+    <div class="bd" id="bd"></div>
+  </div>
+</section>
+
+<section class="section" id="demos">
+  <div class="wrap">
+    <div class="head">
+      <h2>四个核心能力怎么工作</h2>
+      <p>定位、地图、引导与轨迹各自的做法，都能在 App 里直接看到效果。</p>
+    </div>
+    <div class="demos">
+      <div class="demo">
+        <div><h4>3D 经纬度地球</h4><p>内置旋转地球，海拔与经纬度一目了然，拖动可翻转查看全球任意位置。</p></div>
+        <svg viewBox="0 0 160 112" fill="none" aria-hidden="true">
+          <circle cx="80" cy="56" r="42" stroke="rgba(238,240,245,.28)" stroke-width="1.2"/>
+          <ellipse cx="80" cy="56" rx="42" ry="16" stroke="rgba(238,240,245,.16)" stroke-width="1"/>
+          <ellipse cx="80" cy="56" rx="16" ry="42" stroke="rgba(238,240,245,.16)" stroke-width="1"/>
+          <path d="M80 14 v84 M38 56 h84" stroke="rgba(238,240,245,.12)" stroke-width="1"/>
+          <circle cx="98" cy="40" r="4" fill="#ffb454"/>
+          <text x="106" y="36" fill="#7a8296" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9">3 860 m</text>
+        </svg>
+      </div>
+      <div class="demo">
+        <div><h4>等高线实时解算</h4><p>从高程瓦片逐块解算等值线，每 5 条一条主线并标注海拔，缩放级别自动切换间距。</p></div>
+        <svg viewBox="0 0 160 112" fill="none" aria-hidden="true">
+          <g stroke="rgba(238,240,245,.22)" stroke-width="1">
+            <path d="M0 26 C30 12 52 34 82 24 S130 8 160 22"/>
+            <path d="M0 48 C32 34 54 56 84 46 S132 30 160 44"/>
+            <path d="M0 70 C34 56 56 78 86 68 S134 52 160 66"/>
+            <path d="M0 92 C36 78 58 100 88 90 S136 74 160 88"/>
+          </g>
+          <path d="M0 37 C31 23 53 45 83 35 S131 19 160 33" stroke="rgba(238,240,245,.5)" stroke-width="1.4"/>
+          <path d="M0 81 C35 67 57 89 87 79 S135 63 160 77" stroke="rgba(238,240,245,.5)" stroke-width="1.4"/>
+          <text x="8" y="32" fill="#7a8296" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9">4 500</text>
+          <text x="8" y="76" fill="#7a8296" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9">4 200</text>
+        </svg>
+      </div>
+      <div class="demo">
+        <div><h4>标点串联引导线</h4><p>按顺序勾选标定点生成 1、2、3 编号，虚线折线从当前位置依次串联，走散循线找回。</p></div>
+        <svg viewBox="0 0 160 112" fill="none" aria-hidden="true">
+          <path d="M18 88 C48 48 70 66 96 48 S132 22 146 18" stroke="rgba(238,240,245,.4)" stroke-width="1.4" stroke-dasharray="5 5"/>
+          <circle cx="18" cy="88" r="5" fill="#ffb454"/>
+          <g fill="#11141c" stroke="#eef0f5" stroke-width="1.3">
+            <circle cx="96" cy="48" r="6"/><circle cx="146" cy="18" r="6"/>
+          </g>
+          <g fill="#eef0f5" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8" text-anchor="middle">
+            <text x="96" y="51">1</text><text x="146" y="21">2</text>
+          </g>
+        </svg>
+      </div>
+      <div class="demo">
+        <div><h4>轨迹平滑滤波</h4><p>原始 GPS 点连起来是锯齿，四层滤波加贝塞尔渲染后变成圆润的轨迹线。</p></div>
+        <svg viewBox="0 0 160 112" fill="none" aria-hidden="true">
+          <path d="M10 88 L26 68 L36 80 L50 52 L64 70 L78 44 L92 60 L110 34 L128 50 L144 26 L154 34"
+                stroke="rgba(238,240,245,.22)" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M10 88 C32 60 58 64 80 52 S122 38 154 34" stroke="#ffb454" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="154" cy="34" r="4" fill="#ffb454"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dl-sec" id="download">
+  <div class="wrap">
+    <div class="dl-box">
+      <div>
+        <h2>进山之前把它装好</h2>
+        <p>免费下载，纯本地运行：不注册、不联网、不上传任何位置数据。</p>
+        <div class="ver">当前版本 v6.90 · Android 5.0+ · 约 0.7 MB</div>
+      </div>
+      <a class="btn primary" href="Hikers_Go.apk?sharecode=YYRSZ2OSUC&v=20261204b" download>下载 Hikers Go APK</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="community">
+  <div class="wrap">
+    <div class="head">
+      <h2>轨迹分享与社区</h2>
+      <p>登录后上传你的 GPX 轨迹供驴友下载，或在评论区留下脚印。</p>
+    </div>
+
+    <div class="com-auth" id="comAuth">
+      <span class="com-user" id="authHint">登录后即可上传轨迹、发表评论</span>
+      <div class="com-auth-btns">
+        <button class="btn wechat" id="loginBtn">微信登录</button>
+        <button class="btn ghost" id="phoneBtn">手机号登录</button>
+        <button class="btn ghost" id="logoutBtn" style="display:none">退出登录</button>
+      </div>
+    </div>
+
+    <div class="com-entries">
+      <button class="com-entry" id="entryTracks">
+        <span class="com-entry-ic" style="--c:#5eb0ff">GPS</span>
+        <span class="com-entry-body"><b>轨迹分享</b><i>上传 / 下载户外轨迹</i></span>
+        <span class="com-entry-arrow">›</span>
+      </button>
+      <button class="com-entry" id="entryComments">
+        <span class="com-entry-ic" style="--c:#ffb454">评</span>
+        <span class="com-entry-body"><b>评论区</b><i>和驴友聊两句</i></span>
+        <span class="com-entry-arrow">›</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="com-page" id="pageTracks">
+  <div class="com-page-head">
+    <button class="com-page-back" id="tracksBack">‹ 返回</button>
+    <b>轨迹分享</b>
+  </div>
+  <div class="com-page-body">
+    <div class="com-upload">
+      <input type="file" id="trackFile" accept=".gpx,.kml,.kmz" hidden>
+      <button class="btn primary" id="uploadBtn">上传 GPX 轨迹</button>
+      <span class="com-hint">支持 .gpx / .kml / .kmz</span>
+    </div>
+    <div class="track-list" id="trackList"><div class="com-empty">还没有人分享轨迹</div></div>
+  </div>
+</div>
+
+<div class="com-page" id="pageComments">
+  <div class="com-page-head">
+    <button class="com-page-back" id="commentsBack">‹ 返回</button>
+    <b>评论区</b>
+  </div>
+  <div class="com-page-body">
+    <div class="com-input">
+      <textarea id="commentInput" rows="3" placeholder="写点评论…"></textarea>
+      <button class="btn primary" id="commentBtn">发表</button>
+    </div>
+    <div class="comment-list" id="commentList"><div class="com-empty">还没有评论，来抢沙发</div></div>
+  </div>
+</div>
+
+<div class="com-page" id="pagePhone">
+  <div class="com-page-head">
+    <button class="com-page-back" id="phoneBack">‹ 返回</button>
+    <b>手机号登录</b>
+  </div>
+  <div class="com-page-body">
+    <div class="phone-form">
+      <div class="pf-row">
+        <input type="tel" id="phoneInput" placeholder="请输入手机号" maxlength="11" inputmode="numeric">
+        <button class="btn ghost" id="sendCodeBtn" type="button">发送验证码</button>
+      </div>
+      <input type="text" id="codeInput" placeholder="请输入 6 位验证码" maxlength="6" inputmode="numeric">
+      <button class="btn primary" id="phoneLoginBtn" type="button">登录 / 注册</button>
+      <p class="com-hint" id="phoneHint">未注册的手机号验证后自动注册</p>
+    </div>
+  </div>
+</div>
+
+
+
+<footer class="footer">
+  <div class="wrap">
+    <div>
+      <div class="logo"><span class="mark">HG</span> Hikers Go</div>
+      <p>户外离线组队导航 · 你的位置只属于你自己</p>
+    </div>
+    <div class="right">
+      <a class="btn ghost sm" href="Hikers_Go.apk?sharecode=YYRSZ2OSUC&v=20261204b" download>下载 APK</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Hikers Go 3D 爆炸图数据：UI 图层/按钮 + 技术架构分层（爆炸图页与官网共用） */
+window.HG3D_DATA=(function(){
+const UI_ITEMS = {
+  "layer-chassis": {
+    kicker: "Z0 · 底层硬件与原生容器",
+    title: "Android WebView 壳 + 原生保活底座",
+    sub: "MainActivity.java / RecService.java / TileStore.java / MigServer.java",
+    color: "#5eb0ff",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(94,176,255,.08)" stroke="rgba(94,176,255,.35)"/><g font-size="9" font-family="monospace" text-anchor="middle"><rect x="12" y="14" width="72" height="26" rx="6" fill="rgba(94,176,255,.18)" stroke="#5eb0ff"/><text x="48" y="30" fill="#edf2f7">LocationMgr</text><rect x="94" y="14" width="72" height="26" rx="6" fill="rgba(255,180,84,.18)" stroke="#ffb454"/><text x="130" y="30" fill="#edf2f7">BLE 0x0D0D</text><rect x="176" y="14" width="72" height="26" rx="6" fill="rgba(74,222,128,.18)" stroke="#4ade80"/><text x="212" y="30" fill="#edf2f7">TileStore</text><rect x="12" y="48" width="112" height="26" rx="6" fill="rgba(167,139,250,.18)" stroke="#a78bfa"/><text x="68" y="64" fill="#edf2f7">RecService 2万点缓冲</text><rect x="134" y="48" width="114" height="26" rx="6" fill="rgba(244,114,182,.18)" stroke="#f472b6"/><text x="191" y="64" fill="#edf2f7">SharedPrefs + 5槽备份</text></g></svg>`,
+    bullets: [
+      "<code>MainActivity</code> 托管全屏 WebView，并拦截瓦片请求补齐天地图 <code>Referer</code> 与本地 <code>http://localtiles/</code>。",
+      "<code>AndroidBridge</code> 提供 <b>93 个 @JavascriptInterface</b> 接口打通 GPS、BLE 广播/GATT、照片与文件分享。",
+      "<code>RecService</code> + <code>RecOverlay</code> 实现锁屏/后台持续采样与桌面浮窗卡。"
+    ]
+  },
+  "layer-map": {
+    kicker: "Z1 · 地图画布与矢量渲染层",
+    title: "Canvas 瓦片地图 + 等高线 + 轨迹/箭头",
+    sub: "#map · gpsSmooth 卡尔曼滤波 · marching squares",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.35)"/><path d="M18 68 Q65 24 118 48 T215 26" fill="none" stroke="#ff5d5d" stroke-width="2.6" stroke-linecap="round"/><path d="M22 30 Q90 12 160 36 T245 55" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 3"/><path d="M118 48 L184 58" fill="none" stroke="#ffb454" stroke-width="1.6" stroke-dasharray="4 4"/><circle cx="72" cy="40" r="11" fill="rgba(255,180,84,.2)"/><path d="M72 31 L77 45 L72 42 L67 45 Z" fill="#ffb454" stroke="#fff" stroke-width="1"/><path d="M184 50 L188 62 L184 60 L180 62 Z" fill="#5eb0ff" stroke="#fff" stroke-width="1"/><text x="130" y="79" text-anchor="middle" font-size="9" fill="#95a3b3">长按地图 0.65s 落标点 · 贝塞尔圆润轨迹 · 双指捏合/双击缩放</text></svg>`,
+    bullets: [
+      "支持天地图卫星/矢量、Esri 全球卫星、暗/亮网格板与 <b>Terrarium DEM 矢量等高线</b>。",
+      "<b>琥珀色带呼吸圈箭头</b>是自己，<b>蓝/紫色箭头</b>是队友（15s 无广播变灰，45s 离线）。",
+      "支持<b>标点串联引导</b>：按序号连成流动虚线，走散时沿引导线找回。"
+    ]
+  },
+  "btn-brand": {
+    kicker: "Z2 · 左上角主入口 (#brand)",
+    title: "关于 / 技术介绍与操作说明",
+    sub: "点击左上角 ⓘ 圆形揭示转场 → 打开 #reveal 菜单",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(255,180,84,.08)" stroke="rgba(255,180,84,.35)"/><circle cx="38" cy="33" r="16" fill="rgba(255,180,84,.16)" stroke="#ffb454" stroke-width="1.6"/><text x="38" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#ffb454">i</text><path d="M64 33 H96" stroke="#ffb454" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="104" y="14" width="140" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.15)"/><text x="174" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#edf2f7">圆形揭示面板 (#reveal)</text><text x="174" y="44" text-anchor="middle" font-size="8.5" fill="#95a3b3">技术介绍 · 操作说明 · 赞助支持</text></svg>`,
+    bullets: [
+      "点击 <code>#brand</code> 触发以按钮圆心扩散的圆形揭示动效 <code>rvOpen()</code>。",
+      "内部包含三大钻取页：<b>技术介绍</b>、<b>操作说明</b>、<b>赞助支持</b>。",
+      "开启「标点串联引导」时，其右侧会动态出现 <code>取消串导</code> 胶囊按钮。"
+    ]
+  },
+  "btn-chips": {
+    kicker: "Z2 · 顶部状态感应灯 (.chips)",
+    title: "网络 / 蓝牙 / GPS 精度三联胶囊",
+    sub: "#chipWifi · #chipBt · #chipGpsChip（异常自动滑落告警）",
+    color: "#38bdf8",
+    svg: `<svg viewBox="0 0 260 64" width="100%"><rect x="2" y="2" width="256" height="60" rx="10" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.32)"/><rect x="24" y="18" width="58" height="28" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><circle cx="37" cy="32" r="4" fill="#4ade80"/><text x="58" y="36" text-anchor="middle" font-size="10" fill="#edf2f7">WiFi</text><rect x="92" y="18" width="58" height="28" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><circle cx="105" cy="32" r="4" fill="#5eb0ff"/><text x="126" y="36" text-anchor="middle" font-size="10" fill="#edf2f7">BLE</text><rect x="160" y="18" width="76" height="28" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><circle cx="173" cy="32" r="4" fill="#ffb454"/><text x="204" y="36" text-anchor="middle" font-size="10" fill="#edf2f7">±3m</text></svg>`,
+    bullets: [
+      "<b>智能隐藏（v6.14）</b>：信号全绿正常时自动向上收起不遮挡地图；蓝牙关闭、无网络或定位弱时自动滑落提醒。",
+      "点击状态灯可逐项弹出具体诊断说明与权限引导。"
+    ]
+  },
+  "btn-settings": {
+    kicker: "Z2 · 右上角偏好总控 (#setTopBtn)",
+    title: "全屏分类设置（含 8 套主题 & 备份迁移）",
+    sub: "#settings · 昵称/头像 · 天地图密钥 · 轨迹平滑 · 数据迁移",
+    color: "#a78bfa",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(167,139,250,.08)" stroke="rgba(167,139,250,.35)"/><g font-size="9.5" text-anchor="middle" fill="#edf2f7"><rect x="14" y="14" width="54" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="41" y="37">8套主题</text><rect x="74" y="14" width="54" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="101" y="37">平滑/线宽</text><rect x="134" y="14" width="54" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="161" y="37">面对面迁移</text><rect x="194" y="14" width="52" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="220" y="37">5槽备份</text></g></svg>`,
+    bullets: [
+      "支持 8 套配色（深灰/白色/墨蓝/暖砂/灰色/咖色/雾蓝/苔绿）及中/英文切换。",
+      "内置 <b>面对面迁移 (MigServer)</b> 局域网免流量换机、<b>5 槽自动备份 (ABCDE)</b> 与 <b>图源连通性诊断</b>。"
+    ]
+  },
+  "btn-compass": {
+    kicker: "Z2 · 顶部实时罗盘 (#compass)",
+    title: "60fps 磁力计罗盘 & 全屏校准表盘",
+    sub: "轻点展开 #cmpPanel 大表盘 + 8 字校准动效",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 72" width="100%"><rect x="2" y="2" width="256" height="68" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.32)"/><circle cx="52" cy="36" r="22" fill="none" stroke="#ffb454" stroke-width="1.5"/><path d="M52 19 L56 36 L52 33 L48 36 Z" fill="#ffb454"/><text x="52" y="12" text-anchor="middle" font-size="8" fill="#ffb454">N</text><text x="162" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#edf2f7">指针实时随手机方位旋转</text><text x="162" y="47" text-anchor="middle" font-size="9.5" fill="#95a3b3">点一下打开高精度刻度盘与「8 字挥动」校准提示</text></svg>`,
+    bullets: [
+      "由原生 <code>SensorManager</code> 采集加速度与磁力计方向，60fps 驱动刻度盘与指针。",
+      "导航/引导模式下，罗盘外圈会亮起<b>目标方位三角标</b>指引方向。"
+    ]
+  },
+  "btn-rec-hud": {
+    kicker: "Z2 · 记录中浮层 (#leftStack + #wpQuick)",
+    title: "运动计时 / 里程 / 距目标 / 路况笔记",
+    sub: "开始记录轨迹后自动显现 · 退后台自动变桌面悬浮窗",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.32)"/><rect x="14" y="15" width="78" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="53" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#edf2f7">00:12:34</text><rect x="98" y="15" width="66" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="131" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#4ade80">3.42 km</text><rect x="170" y="15" width="76" height="36" rx="8" fill="rgba(255,180,84,.16)" stroke="#ffb454"/><text x="208" y="37" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffb454">✎ 路况记录</text></svg>`,
+    bullets: [
+      "左侧显示实时 <b>用时</b>、<b>里程</b>，开启轨迹导航时下方增加 <b>距终点/选点剩余距离</b>。",
+      "右上角快捷按钮 <code>#wpQuick</code> 可随时拍照+文字记录路况，照片原图存 <code>files/photos/</code>。"
+    ]
+  },
+  "btn-fab-peek": {
+    kicker: "Z3 · 右侧弧形总控键 (#fabPeek)",
+    title: "工具轮盘总开关（T / 双弧按键）",
+    sub: "点击向左侧半圆径向弹出 5 大户外工具；收起态先唤醒底栏",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 76" width="100%"><rect x="2" y="2" width="256" height="72" rx="10" fill="rgba(255,180,84,.08)" stroke="rgba(255,180,84,.35)"/><circle cx="205" cy="38" r="14" fill="rgba(255,180,84,.2)" stroke="#ffb454" stroke-width="1.5"/><text x="205" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#ffb454">T</text><path d="M188 12 A42 42 0 0 0 188 64" fill="none" stroke="rgba(255,180,84,.5)" stroke-dasharray="4 3"/><circle cx="152" cy="38" r="8" fill="#5eb0ff"/><circle cx="166" cy="18" r="8" fill="#4ade80"/><circle cx="166" cy="58" r="8" fill="#a78bfa"/><text x="74" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#edf2f7">单手拇指半圆展开</text><text x="74" y="50" text-anchor="middle" font-size="9" fill="#95a3b3">平时折叠节省视野，一点即出</text></svg>`,
+    bullets: [
+      "采用<b>半圆径向布局</b>（--dx/-96px, -68px），无需长条遮挡地图右侧。",
+      "若底部导航栏处于下滑隐藏状态（<code>tabs-hidden</code>），点一下它先恢复底栏，再点展开工具。"
+    ]
+  },
+  "btn-mark": {
+    kicker: "Z3 · 径向工具 ① (#markBtn)",
+    title: "标定点位 · 坐标标记与串联引导",
+    sub: "径向正上方 (dx:0, dy:-96) · 或长按地图 0.65 秒直接落点",
+    color: "#f472b6",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(244,114,182,.07)" stroke="rgba(244,114,182,.35)"/><path d="M52 60 L104 38 L158 54 L214 26" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M40 34 c6 9 9 14 9 19 a9 9 0 0 1 -18 0 c0 -5 3 -10 9 -19z" fill="#f472b6"/><g fill="#0b1016" stroke="#f472b6" stroke-width="1.4"><circle cx="104" cy="38" r="8"/><circle cx="158" cy="54" r="8"/><circle cx="214" cy="26" r="8"/></g><g font-size="9" font-family="monospace" text-anchor="middle" fill="#edf2f7"><text x="104" y="41">1</text><text x="158" y="57">2</text><text x="214" y="29">3</text></g><text x="130" y="79" text-anchor="middle" font-size="9" fill="#95a3b3">长按 0.65s 落点 · 序号串联流动虚线</text></svg>`,
+    bullets: [
+      "在当前坐标或地图中心放置彩色水滴标点，支持自定义名称、颜色与备注。",
+      "多点按顺序开启「串联引导」后，地图用动态流动虚线依次指引，走散也能循线找回。"
+    ]
+  },
+  "btn-measure": {
+    kicker: "Z3 · 径向工具 ② (#measureBtn)",
+    title: "测距量尺 · 折线距离测算",
+    sub: "径向左上 45° (dx:-68, dy:-68) · 点击地图连续打点",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.35)"/><path d="M34 50 L84 24 L138 44 L200 18" fill="none" stroke="#4ade80" stroke-width="1.6"/><g fill="#0b1016" stroke="#4ade80" stroke-width="1.4"><circle cx="34" cy="50" r="4"/><circle cx="84" cy="24" r="4"/><circle cx="138" cy="44" r="4"/><circle cx="200" cy="18" r="4"/></g><rect x="20" y="62" width="220" height="16" rx="6" fill="rgba(74,222,128,.14)" stroke="rgba(74,222,128,.4)"/><text x="32" y="73" font-size="9" font-family="monospace" fill="#edf2f7">4 点 · 2.36 km</text><text x="228" y="73" font-size="9" font-family="monospace" fill="#95a3b3" text-anchor="end">撤回 / 清除 / 完成</text></svg>`,
+    bullets: [
+      "进入测距模式后，底部弹出 <code>#measureBar</code>，实时统计点数与累计直线距离。",
+      "支持单步「撤回」、一键「清除」与「完成」保留/退出。"
+    ]
+  },
+  "btn-layer": {
+    kicker: "Z3 · 径向工具 ③ (#layerBtn)",
+    title: "底图选择 · 11 种图层卡片浮窗",
+    sub: "径向正左方 (dx:-96, dy:0) · 含卫星/等高线/网格板/矢量",
+    color: "#5eb0ff",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(94,176,255,.07)" stroke="rgba(94,176,255,.35)"/><g stroke="rgba(94,176,255,.4)" fill="rgba(94,176,255,.12)"><rect x="14" y="14" width="52" height="44" rx="6"/><rect x="74" y="14" width="52" height="44" rx="6"/><rect x="134" y="14" width="52" height="44" rx="6"/><rect x="194" y="14" width="52" height="44" rx="6"/></g><circle cx="40" cy="36" r="11" fill="rgba(94,176,255,.35)"/><circle cx="36" cy="32" r="3" fill="#edf2f7"/><g stroke="rgba(237,242,247,.45)" stroke-width="1"><path d="M84 24 h32 M84 34 h32 M84 44 h32 M92 20 v32 M108 20 v32"/></g><g fill="none" stroke="#edf2f7" stroke-width="1.2"><path d="M142 30 q12 -10 24 0 t14 2"/><path d="M142 42 q12 -10 24 0 t14 2"/></g><path d="M202 48 L214 26 L228 40 L240 22" fill="none" stroke="#ffb454" stroke-width="1.6"/><g font-size="8.5" fill="#95a3b3" text-anchor="middle"><text x="40" y="72">卫星</text><text x="100" y="72">网格板</text><text x="160" y="72">等高线</text><text x="220" y="72">矢量</text></g></svg>`,
+    bullets: [
+      "支持天地图卫星、Esri 全球卫星（免密钥）、黑/白网格板、天地图矢量，均可选叠 <b>DEM 矢量等高线</b>。",
+      "采用 <code>marching squares</code> 实时解算等高线，任意缩放保持 1px 清晰矢量线。"
+    ]
+  },
+  "btn-offline": {
+    kicker: "Z3 · 径向工具 ④ (#offBtn)",
+    title: "离线地图 · 卫星瓦片 + DEM 打包下载",
+    sub: "径向左下 45° (dx:-68, dy:+68) · 进山前无网准备核心",
+    color: "#38bdf8",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.35)"/><circle cx="62" cy="46" r="28" fill="rgba(56,189,248,.08)" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="62" cy="46" r="3.5" fill="#38bdf8"/><text x="62" y="22" font-size="9" font-family="monospace" fill="#edf2f7" text-anchor="middle">25 km</text><g fill="rgba(56,189,248,.16)" stroke="rgba(56,189,248,.45)"><rect x="120" y="24" width="32" height="22" rx="3"/><rect x="156" y="24" width="32" height="22" rx="3"/><rect x="192" y="24" width="32" height="22" rx="3"/><rect x="120" y="50" width="32" height="22" rx="3"/><rect x="156" y="50" width="32" height="22" rx="3"/></g><rect x="192" y="50" width="32" height="22" rx="3" fill="none" stroke="rgba(237,242,247,.3)" stroke-width="1" stroke-dasharray="3 3"/><text x="120" y="18" font-size="9" font-family="monospace" fill="#edf2f7">z14</text><rect x="120" y="76" width="104" height="5" rx="2.5" fill="rgba(255,255,255,.1)"/><rect x="120" y="76" width="70" height="5" rx="2.5" fill="#38bdf8"/></svg>`,
+    bullets: [
+      "点击地图选中心或选已有标定点，设定清晰度 <b>z13–z15</b> 与半径 <b>10–100 km</b>。",
+      "原生 <code>TileStore</code> 线程池并发下载并持锁息屏续传，离线后 <code>shouldInterceptRequest</code> 自动从本地读盘。"
+    ]
+  },
+  "btn-search": {
+    kicker: "Z3 · 径向工具 ⑤ (#spFab)",
+    title: "搜索地点 · 山峰/村庄/城市胶囊",
+    sub: "径向正下方 (dx:0, dy:+96) · 天地图双路 + OSM 兜底",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.35)"/><rect x="16" y="12" width="228" height="20" rx="10" fill="rgba(255,180,84,.10)" stroke="rgba(255,180,84,.45)"/><circle cx="30" cy="22" r="4.5" fill="none" stroke="#ffb454" stroke-width="1.4"/><path d="M33.5 25.5 L37 29" stroke="#ffb454" stroke-width="1.4"/><text x="46" y="25.5" font-size="9" font-family="monospace" fill="#edf2f7">理塘</text><g font-size="9" fill="#edf2f7"><circle cx="24" cy="45" r="2.5" fill="#ffb454"/><text x="34" y="48">理塘县 · 四川甘孜</text><circle cx="24" cy="60" r="2.5" fill="rgba(237,242,247,.4)"/><text x="34" y="63">理塘 · 甲洼乡</text><circle cx="24" cy="75" r="2.5" fill="rgba(237,242,247,.4)"/><text x="34" y="78">理塘 · 禾尼乡</text></g><g font-size="9" font-family="monospace" fill="#95a3b3" text-anchor="end"><text x="238" y="48">30.00°N 100.27°E</text><text x="238" y="63">29.98°N 100.31°E</text><text x="238" y="78">30.12°N 100.22°E</text></g></svg>`,
+    bullets: [
+      "展开底部胶囊搜索栏 <code>#searchDock</code>，同时并发检索「视野 ±8°」与「全国行政区」。",
+      "天地图无结果时自动回退 OpenStreetMap Nominatim，点击结果平滑飞往并闪烁呼吸定位标。"
+    ]
+  },
+  "btn-hud-coord": {
+    kicker: "Z4 · 左下读数区 (#coord + #scalebar)",
+    title: "比例尺 + 海拔（3D 地球入口）+ 经纬度",
+    sub: "点击海拔进 3D 地球大字页 · 向下滑隐藏底栏进入沉浸视图",
+    color: "#5eb0ff",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(94,176,255,.08)" stroke="rgba(94,176,255,.35)"/><text x="20" y="26" font-size="11" font-weight="800" fill="#ffb454">海拔 3842 m ›</text><text x="20" y="45" font-size="9.5" font-family="monospace" fill="#cbd5e1">31.0300°N  102.8700°E  ±3m</text><line x1="168" y1="33" x2="244" y2="33" stroke="#5eb0ff" stroke-dasharray="3 2"/><text x="206" y="25" text-anchor="middle" font-size="9" fill="#5eb0ff">点海拔看 3D 地球</text><text x="206" y="48" text-anchor="middle" font-size="9" fill="#95a3b3">下滑手势隐藏底栏</text></svg>`,
+    bullets: [
+      "海拔采用四级兜底：GPS 原生高程 → <code>hg_last_alt</code> 缓存 → 本地离线 DEM → 在线 DEM 拉取。",
+      "点击海拔数字可打开 <b>3D 地球页</b>（含日/夜主题与大号高程显示）；在经纬度区向下滑动可收起底栏。"
+    ]
+  },
+  "btn-center": {
+    kicker: "Z4 · 底部居中定位键 (#centerBtn)",
+    title: "回到我的位置 · 一键回中",
+    sub: "位于底栏正上方 · 自动居中防走丢",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.35)"/><path d="M36 62 C92 62 126 44 172 44" fill="none" stroke="rgba(237,242,247,.3)" stroke-width="1.2" stroke-dasharray="4 4"/><circle cx="36" cy="62" r="3.5" fill="rgba(237,242,247,.45)"/><text x="36" y="50" font-size="9" fill="#95a3b3">拖动浏览后</text><circle cx="200" cy="44" r="20" fill="rgba(255,180,84,.10)" stroke="#ffb454" stroke-width="1.4"/><circle cx="200" cy="44" r="9" fill="none" stroke="#ffb454" stroke-width="1.2"/><circle cx="200" cy="44" r="3" fill="#ffb454"/><path d="M200 18 v-6 M200 70 v6 M174 44 h-6 M226 44 h6" stroke="#ffb454" stroke-width="1.4"/><text x="200" y="84" font-size="9" fill="#95a3b3" text-anchor="middle">轻点回中</text></svg>`,
+    bullets: [
+      "拖动地图浏览远处山体后，轻点靶心按钮即可平滑飞回当前 GPS 位置。",
+      "可在设置中开启「1–30 分钟无操作自动回中」。"
+    ]
+  },
+  "btn-zoom": {
+    kicker: "Z4 · 右下角缩放键 (#zoomBtns)",
+    title: "地图放大 / 缩小（分析态切换速度曲线）",
+    sub: "#zoomInBtn / #zoomOutBtn · 与底栏隐藏联动下移",
+    color: "#95a3b3",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(149,163,179,.07)" stroke="rgba(149,163,179,.35)"/><rect x="18" y="16" width="26" height="26" rx="7" fill="rgba(149,163,179,.12)" stroke="rgba(149,163,179,.45)"/><path d="M31 23 v12 M25 29 h12" stroke="#edf2f7" stroke-width="1.6"/><rect x="18" y="48" width="26" height="26" rx="7" fill="rgba(149,163,179,.12)" stroke="rgba(149,163,179,.45)"/><path d="M25 61 h12" stroke="#edf2f7" stroke-width="1.6"/><path d="M70 62 C96 36 122 56 148 34 S196 30 240 20" fill="none" stroke="#ffb454" stroke-width="1.8" stroke-linecap="round"/><path d="M70 68 h170" stroke="rgba(237,242,247,.14)" stroke-width="1"/><text x="70" y="79" font-size="9" font-family="monospace" fill="#95a3b3">z3</text><text x="240" y="79" font-size="9" font-family="monospace" fill="#95a3b3" text-anchor="end">z18</text><text x="240" y="14" font-size="9" fill="#95a3b3" text-anchor="end">速度曲线</text></svg>`,
+    bullets: [
+      "单手握持时大拇指可直接点按缩放地图层级（z3–z18）。",
+      "进入「轨迹分析」模式后，旁边会显示「速度」开关按钮，叠加速度变化曲线。"
+    ]
+  },
+  "btn-tabs": {
+    kicker: "Z4 · 底部三段导航栏 (#tabs)",
+    title: "组队频道 / 主地图 / 轨迹库与记录",
+    sub: "左：#chat 组队 · 中：地图主视图 · 右：#tracks 轨迹库",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 64" width="100%"><rect x="2" y="2" width="256" height="60" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.32)"/><rect x="14" y="13" width="72" height="38" rx="9" fill="rgba(74,222,128,.12)" stroke="#4ade80"/><text x="50" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#4ade80">组队频道</text><text x="50" y="43" text-anchor="middle" font-size="8" fill="#95a3b3">BLE/MQTT/SOS</text><rect x="94" y="13" width="72" height="38" rx="9" fill="rgba(255,180,84,.18)" stroke="#ffb454"/><text x="130" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#ffb454">Hikers Go</text><text x="130" y="43" text-anchor="middle" font-size="8" fill="#edf2f7">主地图界面</text><rect x="174" y="13" width="72" height="38" rx="9" fill="rgba(94,176,255,.12)" stroke="#5eb0ff"/><text x="210" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#5eb0ff">轨迹库</text><text x="210" y="43" text-anchor="middle" font-size="8" fill="#95a3b3">长按1s记录/分析</text></svg>`,
+    bullets: [
+      "<b>左 · 组队频道</b>：填相同组队密码建房、查看队友距离/方位/电量/跳数、发送 Mesh 短消息与 <b>SOS 一键求救</b>。",
+      "<b>中 · Hikers Go</b>：返回主地图视角。",
+      "<b>右 · 轨迹库</b>：长按 1 秒「开始记录」防误触；管理层叠文件夹、海拔剖面分析、生成 1080×1520 分享海报、导出 GPX/KMZ（支持两步路）。"
+    ]
+  }
+};
+
+const ARCH_LAYERS = [
+  {
+    id: "arch-l5",
+    kicker: "LAYER 5 · 表现与交互层",
+    title: "单文件前端 UI / 8 套主题 / 海报与 3D 地球",
+    file: "trailmesh/index.html (~16,600 行)",
+    color: "#ffb454",
+    pills: ["CSS3 变量主题", "Canvas 3D 地球", "1080×1520 离屏海报", "双图轮播查看器"],
+    viz: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px">
+      <div style="padding:8px;border-radius:8px;background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.35)"><b>无打包器零依赖</b><div style="color:var(--muted);margin-top:2px">HTML+CSS+JS 单文件，秒开秒编译</div></div>
+      <div style="padding:8px;border-radius:8px;background:rgba(94,176,255,.12);border:1px solid rgba(94,176,255,.35)"><b>双语 + 8 主题</b><div style="color:var(--muted);margin-top:2px">深灰/墨蓝/暖砂/苔绿/中英文动态替换</div></div>
+    </div>`,
+    bullets: [
+      "完整 UI 仅靠一个 <code>trailmesh/index.html</code> 承载，打包时由 <code>build-apk.sh</code> 自动同步进 <code>android/assets/</code>。",
+      "照片查看器 <code>#pv</code> 仿微信双图轮播，海报渲染使用离屏 Canvas 优先读 IndexedDB 缓存瓦片。"
+    ]
+  },
+  {
+    id: "arch-l4",
+    kicker: "LAYER 4 · 地图引擎与几何算法层",
+    title: "Web 墨卡托瓦片 + DEM 等高线 + gpsSmooth 滤波",
+    file: "demAltAt() · marching squares · gpsSmooth()",
+    color: "#4ade80",
+    pills: ["z13-z15 Terrarium DEM", "1px 矢量等高线", "4 层卡尔曼滤波", "二次贝塞尔平滑"],
+    viz: `<svg viewBox="0 0 260 62" width="100%"><g font-size="9" text-anchor="middle"><rect x="4" y="14" width="56" height="34" rx="6" fill="rgba(255,93,93,.15)" stroke="#ff5d5d"/><text x="32" y="34" fill="#edf2f7">原始GPS</text><path d="M62 31 H72" stroke="#4ade80"/><rect x="74" y="14" width="56" height="34" rx="6" fill="rgba(255,180,84,.15)" stroke="#ffb454"/><text x="102" y="34" fill="#edf2f7">自适应卡尔曼</text><path d="M132 31 H142" stroke="#4ade80"/><rect x="144" y="14" width="52" height="34" rx="6" fill="rgba(94,176,255,.15)" stroke="#5eb0ff"/><text x="170" y="34" fill="#edf2f7">门限+折返</text><path d="M198 31 H208" stroke="#4ade80"/><rect x="210" y="14" width="46" height="34" rx="6" fill="rgba(74,222,128,.18)" stroke="#4ade80"/><text x="233" y="34" fill="#4ade80">平滑线</text></g></svg>`,
+    bullets: [
+      "<code>gpsSmooth</code> 包含四层防护：自适应卡尔曼 (<code>Rw=clamp(R,2.5,12)</code>) → 位移门限 (2.5~14m) → 小步急折返剔除 (~117°) → 跳变重播种与 <code>brk</code> 断点。",
+      "Terrarium DEM 高程图按 <code>R×256 + G + B/256 − 32768</code> 解算海拔，每帧限流 2 块防止掉帧。"
+    ]
+  },
+  {
+    id: "arch-l3",
+    kicker: "LAYER 3 · 混合通信协议栈",
+    title: "BLE 17B 广播 + GATT XFT + MQTT + 局域网迁移",
+    file: "0x0D0D 厂商广播 · 0000a1b2 GATT · WSS MQTT",
+    color: "#a78bfa",
+    pills: ["17字节广播包", "XFT分块传输", "A→B→C 多跳中继", "MQTT房间哈希"],
+    viz: `<div class="pkt-bar">
+      <div class="pkt-seg" style="background:rgba(255,180,84,.18);border-color:#ffb454;color:#ffb454">设备ID<span>4B</span></div>
+      <div class="pkt-seg" style="background:rgba(94,176,255,.18);border-color:#5eb0ff;color:#5eb0ff">纬度<span>4B</span></div>
+      <div class="pkt-seg" style="background:rgba(94,176,255,.18);border-color:#5eb0ff;color:#5eb0ff">经度<span>4B</span></div>
+      <div class="pkt-seg" style="background:rgba(167,139,250,.18);border-color:#a78bfa;color:#a78bfa">朝向<span>2B</span></div>
+      <div class="pkt-seg" style="background:rgba(74,222,128,.18);border-color:#4ade80;color:#4ade80">SOS<span>1B</span></div>
+      <div class="pkt-seg" style="background:rgba(244,114,182,.18);border-color:#f472b6;color:#f472b6">房间<span>2B</span></div>
+    </div>`,
+    bullets: [
+      "应用层持久化随机 <code>hg_dev_id</code> 替代系统会轮换的匿名 MAC，根治队友人数抖动；扫描使用 <code>ScanFilter(0x0D0D)</code> 绕开 Android 扫描频控。",
+      "大文件/轨迹通过 GATT <code>XFT/XFQ/XFA/XFD/XFE/XFR/XFO</code> 协议分块+45s 静默缺口修复传输。",
+      "切至互联网模式时自动发 1.7s 哨兵离线包（999/999），让队友端秒级感知失联；连接公共 MQTT 时用 <code>mqttGen</code> 代次防旧 socket 污染。"
+    ]
+  },
+  {
+    id: "arch-l2",
+    kicker: "LAYER 2 · AndroidBridge 原生桥 (93 接口)",
+    title: "JS ↔ Java 双向系统能力桥接层",
+    file: "AndroidBridge.java · MainActivity.java · ShareProvider.java",
+    color: "#38bdf8",
+    pills: ["93 个 JS 接口", "瓦片 Referer 代理", "AGPS 星历注入", "KMZ 直享两步路"],
+    viz: `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10px;font-family:var(--mono)">
+      <div style="flex:1;padding:8px;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid #38bdf8;text-align:center">window.AndroidBridge.*</div>
+      <span style="color:var(--amber)">⇄</span>
+      <div style="flex:1;padding:8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line2);text-align:center">GPS / BLE / File / Notif</div>
+    </div>`,
+    bullets: [
+      "<code>MainActivity.shouldInterceptRequest</code> 伪装天地图 Referer=localhost 并注入 CORS 头，同时将 <code>http://localtiles/...</code> 重定向至本地磁盘瓦片。",
+      "申请 <code>ACCESS_LOCATION_EXTRA_COMMANDS</code> 注入 AGPS 星历缩短野外冷启动时间；<code>ShareProvider</code> 通过 <code>content://</code> 分享 KMZ 给两步路。"
+    ]
+  },
+  {
+    id: "arch-l1",
+    kicker: "LAYER 1 · 后台保活与双写存储层",
+    title: "前台服务保活 + 瓦片下载池 + 本地双写容灾",
+    file: "RecService · RecOverlay · NetKeepService · TileStore · MigServer",
+    color: "#f472b6",
+    pills: ["2万点后台缓冲", "桌面记录浮窗", "5槽自动备份", "局域网HTTP换机"],
+    viz: `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:9.5px;text-align:center">
+      <div style="padding:7px 4px;border-radius:7px;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.35)"><b>RecService</b><br><span style="color:var(--muted)">锁屏大卡+采点</span></div>
+      <div style="padding:7px 4px;border-radius:7px;background:rgba(94,176,255,.12);border:1px solid rgba(94,176,255,.35)"><b>TileStore</b><br><span style="color:var(--muted)">M001/z/x/y</span></div>
+      <div style="padding:7px 4px;border-radius:7px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)"><b>MigServer</b><br><span style="color:var(--muted)">局域网ZIP迁移</span></div>
+    </div>`,
+    bullets: [
+      "轨迹与设置同时写入 WebView <code>localStorage</code> 与原生 <code>SharedPreferences</code>（取较新时间戳恢复），防止闪退丢轨迹。",
+      "退后台期间点位由原生静态缓冲（每 10 点落盘，上限 20,000 点），回前台通过 <code>takeBgFixes()</code> 按原时间戳重放滤波。",
+      "自动备份采用 Download/HikersGo <b>5 槽 ABCDE 轮换</b>，通过前缀匹配兼容 SAF 自动改名的 <code>.bin</code> 文件。"
+    ]
+  }
+];
+  return {UI_ITEMS:UI_ITEMS,ARCH_LAYERS:ARCH_LAYERS};
+})();
+</script>
+<script>
+/* 图示拆解：数据来自 hg3d-data.js（与爆炸图共用），点击通过 postMessage 让 iframe 定位 */
+(function(){
+  var data=window.HG3D_DATA; if(!data) return;
+  var bd=document.getElementById('bd'); if(!bd) return;
+  var frame=document.querySelector('.x3d-embed-frame iframe');
+  var mode='ui', selected='';
+  function list(){
+    if(mode==='ui'){
+      return Object.keys(data.UI_ITEMS).map(function(k){
+        var it=data.UI_ITEMS[k];
+        return {id:k,kicker:it.kicker,title:it.title,color:it.color,art:it.svg||''};
+      });
+    }
+    return data.ARCH_LAYERS.map(function(l){
+      return {id:l.id,kicker:l.kicker,title:l.title,color:l.color,art:l.viz||''};
+    });
+  }
+  function render(){
+    var items=list();
+    bd.innerHTML=
+      '<div class="bd-head"><h3>'+(mode==='ui'?'图示拆解 · 全部图层与按钮':'图示拆解 · 五层架构')+'</h3>'+
+      '<p>点任意一张卡片，上方爆炸图会定位到对应图层，再点一次恢复全层</p></div>'+
+      '<div class="bd-grid">'+items.map(function(it){
+        return '<button class="bd-card'+(it.id===selected?' on':'')+'" data-pick="'+it.id+'">'+
+          '<div class="bd-k" style="color:'+it.color+'">'+it.kicker+'</div>'+
+          '<div class="bd-t">'+it.title+'</div>'+it.art+'</button>';
+      }).join('')+'</div>';
+    bd.querySelectorAll('.bd-card').forEach(function(c){
+      c.addEventListener('click',function(){
+        if(frame&&frame.contentWindow){
+          frame.contentWindow.postMessage({type:'hg3d-select',id:c.dataset.pick},'*');
+        }
+      });
+    });
+  }
+  function mark(){
+    bd.querySelectorAll('.bd-card').forEach(function(c){
+      c.classList.toggle('on',c.dataset.pick===selected);
+    });
+  }
+  window.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type!=='hg3d-state') return;
+    var modeChanged=(d.mode!==mode);
+    mode=d.mode||mode; selected=d.selectedId||'';
+    if(modeChanged) render(); else mark();
+  });
+  render();
+})();
+</script>
+<script data-page-node-id="T5cJJVTBZRznlnNVBnjHkn" src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script data-page-node-id="LLXsQ7zvnkvCvywsu731Fn" data-pnid-children="VWRP0b3YEDi0fBSVTOzex2">
+(function(){
+  var cloud = WorkBuddyCloud.createWorkBuddyCloud({
+    endpoint: 'https://hikers-go.app.workbuddy.host',
+    oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+    publishableKey: 'wbpk_Tu44fbTRw43MgM5E0lUWKY_fIc3cM3Lm1C7bVQGNhCcBU1iTodA5zBd',
+  });
+
+  var session = null;
+
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtTime(t){
+    if(!t)return '';
+    var d=new Date(t);
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  function showMsg(msg){
+    try{ alert(msg); }catch(e){ console.log(msg); }
+  }
+
+  function renderAuth(){
+    var hint=document.getElementById('authHint');
+    var lb=document.getElementById('loginBtn');
+    var ob=document.getElementById('logoutBtn');
+    if(session){
+      var nm=(session.user&&session.user.name)||'驴友';
+      hint.innerHTML='已登录：<span class="un">'+esc(nm)+'</span>';
+      lb.style.display='none';
+      ob.style.display='inline-flex';
+    }else{
+      hint.textContent='登录后即可上传轨迹、发表评论';
+      lb.style.display='inline-flex';
+      ob.style.display='none';
+    }
+  }
+
+  async function login(){
+    var r=await cloud.auth.signInWithOAuth({ provider:'wechat', redirectTo:location.origin });
+    if(r.error){ showMsg(r.error.message); return; }
+    location.assign(r.data.url);
+  }
+
+  async function logout(){
+    await cloud.auth.signOut();
+    session=null;
+    renderAuth();
+  }
+
+  async function restore(){
+    var url=new URL(location.href);
+    if(url.searchParams.has('code') || url.searchParams.has('error')){
+      var provider=url.searchParams.get('provider');
+      if(provider!=='wechat'){ showMsg('登录方式无效，请重新登录'); return; }
+      var r=await cloud.auth.handleWechatWebCallback();
+      if(r.error){ showMsg(r.error.message); }
+      else if(r.data){ 
+        for(var k of ['code','state','provider']) url.searchParams.delete(k);
+        history.replaceState(null,'',url.pathname+url.search+url.hash);
+      }
+    }
+    var s=await cloud.auth.getSession();
+    if(!s.error && s.data){ session=s.data; }
+    renderAuth();
+  }
+
+  /* ===== 评论 ===== */
+  async function loadComments(){
+    var box=document.getElementById('commentList');
+    var r=await cloud.database.from('comments')
+      .select('id,content,owner_name,created_at')
+      .order('created_at',{ascending:false}).limit(50);
+    if(r.error){ box.innerHTML='<div class="com-empty">评论加载失败</div>'; return; }
+    var rows=r.data||[];
+    if(!rows.length){ box.innerHTML='<div class="com-empty">还没有评论，来抢沙发</div>'; return; }
+    box.innerHTML=rows.map(function(c){
+      var nm=c.owner_name||'匿名';
+      return '<div class="comment-item">'+
+        '<div class="av">'+esc((nm[0]||'驴').toUpperCase())+'</div>'+
+        '<div class="body"><div class="c-text">'+esc(c.content)+'</div>'+
+        '<div class="c-meta"><span class="c-name">'+esc(nm)+'</span><span>'+fmtTime(c.created_at)+'</span></div></div></div>';
+    }).join('');
+  }
+
+  async function postComment(){
+    if(!session){ login(); return; }
+    var input=document.getElementById('commentInput');
+    var content=input.value.trim();
+    if(!content){ showMsg('先写点内容再发表'); return; }
+    var r=await cloud.database.from('comments').insert({
+      content:content, owner_name:(session.user&&session.user.name)||null
+    });
+    if(r.error){ showMsg(r.error.message); return; }
+    input.value='';
+    loadComments();
+  }
+
+  /* ===== 轨迹分享 ===== */
+  function fmtSize(b){
+    if(b==null)return '';
+    if(b<1024)return b+' B';
+    if(b<1048576)return (b/1024).toFixed(1)+' KB';
+    return (b/1048576).toFixed(1)+' MB';
+  }
+
+  async function loadTracks(){
+    var box=document.getElementById('trackList');
+    var r=await cloud.database.from('tracks')
+      .select('id,title,description,file_path,file_size,owner_name,owner_id,created_at')
+      .order('created_at',{ascending:false}).limit(50);
+    if(r.error){ box.innerHTML='<div class="com-empty">轨迹加载失败</div>'; return; }
+    var rows=r.data||[];
+    if(!rows.length){ box.innerHTML='<div class="com-empty">还没有人分享轨迹</div>'; return; }
+    box.innerHTML=rows.map(function(t){
+      var nm=t.owner_name||'匿名';
+      var mine=session&&session.user&&t.owner_id===session.user.id;
+      return '<div class="track-item">'+
+        '<div class="ic">GPS</div>'+
+        '<div class="body"><div class="t-name">'+esc(t.title)+'</div>'+
+        '<div class="t-meta"><span>'+esc(nm)+'</span><span>'+fmtSize(t.file_size)+'</span><span>'+fmtTime(t.created_at)+'</span></div></div>'+
+        '<div class="t-act">'+
+          '<a href="javascript:void(0)" data-dl="'+t.id+'">下载</a>'+
+          (mine?' <button class="t-del" data-del="'+t.id+'">删除</button>':'')+
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-dl]').forEach(function(a){
+      a.addEventListener('click',function(){ downloadTrack(a.dataset.dl); });
+    });
+    box.querySelectorAll('[data-del]').forEach(function(b){
+      b.addEventListener('click',function(){ deleteTrack(b.dataset.del); });
+    });
+  }
+
+  async function downloadTrack(id){
+    if(!session){ login(); return; }
+    var r=await cloud.database.from('tracks').select('file_path').eq('id',id).single();
+    if(r.error||!r.data){ showMsg('找不到这条轨迹'); return; }
+    var s=await cloud.storage.createSignedUrl(r.data.file_path,600);
+    if(s.error){ showMsg(s.error.message); return; }
+    window.open(s.data,'_blank');
+  }
+
+  async function deleteTrack(id){
+    if(!session)return;
+    var r=await cloud.database.from('tracks').select('file_path').eq('id',id).single();
+    if(r.error||!r.data){ showMsg('找不到这条轨迹'); return; }
+    if(!confirm('确定删除这条轨迹？'))return;
+    var d=await cloud.database.from('tracks').delete().eq('id',id).select();
+    if(!d.error){ try{ await cloud.storage.remove([r.data.file_path]); }catch(e){} loadTracks(); }
+    else{ showMsg(d.error.message); }
+  }
+
+  async function uploadTrack(file){
+    if(!session){ login(); return; }
+    if(!file){ return; }
+    var safeName=file.name.replace(/[\\/:*?"<>|]/g,'_');
+    var path=cloud.storage.sharedPath(session.user.id,'tracks/'+Date.now()+'_'+safeName);
+    var up=await cloud.storage.upload(path,file,{ contentType: file.type||'application/gpx+xml' });
+    if(up.error){ showMsg('上传失败：'+up.error.message); return; }
+    var r=await cloud.database.from('tracks').insert({
+      title:safeName, file_path:path, file_size:file.size,
+      owner_name:(session.user&&session.user.name)||null
+    });
+    if(r.error){ showMsg('记录失败：'+r.error.message); }
+    else{ loadTracks(); showMsg('上传成功！'); }
+  }
+
+  /* ===== 绑定 ===== */
+  document.getElementById('loginBtn').addEventListener('click',login);
+  document.getElementById('logoutBtn').addEventListener('click',logout);
+
+  /* ===== 手机号登录 ===== */
+  var pendingPhone = null;
+  function phoneErr(msg){ var h=document.getElementById('phoneHint'); h.textContent=msg; h.style.color='#ff7a7a'; }
+  function phoneOk(msg){ var h=document.getElementById('phoneHint'); h.textContent=msg; h.style.color=''; }
+  async function sendPhoneCode(){
+    var phone=document.getElementById('phoneInput').value.trim();
+    if(!/^1\d{10}$/.test(phone)){ phoneErr('请输入正确的 11 位手机号'); return; }
+    var btn=document.getElementById('sendCodeBtn');
+    var r=await cloud.auth.sendOtp({ phone:phone });
+    if(r.error){ phoneErr(r.error.message); return; }
+    pendingPhone={ phone:phone, verificationId:r.data.verificationId, isExistingUser:r.data.isExistingUser };
+    phoneOk('验证码已发送 · '+(r.data.isExistingUser?'欢迎回来':'验证后自动注册'));
+    var s=60; btn.disabled=true; btn.textContent=s+'s 后重发';
+    var t=setInterval(function(){ s--; if(s<=0){ clearInterval(t); btn.disabled=false; btn.textContent='重新发送'; } else { btn.textContent=s+'s 后重发'; } },1000);
+  }
+  async function submitPhoneLogin(){
+    var phone=document.getElementById('phoneInput').value.trim();
+    var code=document.getElementById('codeInput').value.trim();
+    if(!pendingPhone || pendingPhone.phone!==phone){ phoneErr('请先获取验证码'); return; }
+    if(!/^\d{6}$/.test(code)){ phoneErr('请输入 6 位验证码'); return; }
+    var r=await cloud.auth.verifyOtp({ phone:phone, verificationId:pendingPhone.verificationId, isExistingUser:pendingPhone.isExistingUser, token:code });
+    if(r.error){ phoneErr(r.error.message); return; }
+    pendingPhone=null;
+    var s=await cloud.auth.getSession();
+    if(!s.error && s.data){ session=s.data; }
+    renderAuth();
+    closePage('pagePhone');
+    document.getElementById('phoneInput').value='';
+    document.getElementById('codeInput').value='';
+    showMsg('登录成功！');
+  }
+  document.getElementById('phoneBtn').addEventListener('click',function(){ openPage('pagePhone'); });
+  document.getElementById('phoneBack').addEventListener('click',function(){ closePage('pagePhone'); });
+  document.getElementById('sendCodeBtn').addEventListener('click',sendPhoneCode);
+  document.getElementById('phoneLoginBtn').addEventListener('click',submitPhoneLogin);
+
+  document.getElementById('commentBtn').addEventListener('click',postComment);
+  document.getElementById('uploadBtn').addEventListener('click',function(){
+    document.getElementById('trackFile').click();
+  });
+  document.getElementById('trackFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(f)uploadTrack(f);
+    e.target.value='';
+  });
+  // 两个入口 + 子页面返回
+  function openPage(id){ document.getElementById(id).classList.add('on'); }
+  function closePage(id){ document.getElementById(id).classList.remove('on'); }
+  document.getElementById('entryTracks').addEventListener('click',function(){ openPage('pageTracks'); loadTracks(); });
+  document.getElementById('entryComments').addEventListener('click',function(){ openPage('pageComments'); loadComments(); });
+  document.getElementById('tracksBack').addEventListener('click',function(){ closePage('pageTracks'); });
+  document.getElementById('commentsBack').addEventListener('click',function(){ closePage('pageComments'); });
+
+  /* ===== 启动 ===== */
+  // 手机端直接调起微信（一键），电脑端扫码
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  document.getElementById('loginBtn').textContent = isMobile ? '微信一键登录' : '微信扫码登录';
+  restore();
+  loadComments();
+  loadTracks();
+})();
+</script>
+</body>
+</html>

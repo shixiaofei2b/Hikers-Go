@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hikers Go v6.81 · 软件布局与技术架构 3D 爆炸图（可交互旋转）</title>
+<style>
+:root{
+  --bg:#090d11;
+  --bg2:#10171f;
+  --panel:rgba(19,25,33,.88);
+  --panel-solid:#141b24;
+  --card:rgba(255,255,255,.045);
+  --line:rgba(255,255,255,.10);
+  --line2:rgba(255,255,255,.20);
+  --text:#edf2f7;
+  --muted:#95a3b3;
+  --faint:#5f6d7d;
+  --amber:#ffb454;
+  --blue:#5eb0ff;
+  --green:#4ade80;
+  --violet:#a78bfa;
+  --pink:#f472b6;
+  --red:#ff5d5d;
+  --cyan:#38bdf8;
+  --font:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,monospace;
+}
+body.light{
+  --bg:#eef2f6;
+  --bg2:#e3e9f0;
+  --panel:rgba(255,255,255,.90);
+  --panel-solid:#ffffff;
+  --card:rgba(15,23,36,.04);
+  --line:rgba(15,23,36,.10);
+  --line2:rgba(15,23,36,.20);
+  --text:#121821;
+  --muted:#4c5a6a;
+  --faint:#7d8b9b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* 背景网格与光晕 */
+.bg-fx{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 50% at 35% 42%,rgba(94,176,255,.11),transparent 70%),
+    radial-gradient(45% 45% at 72% 65%,rgba(255,180,84,.08),transparent 70%),
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:auto,auto,38px 38px,38px 38px;
+}
+body.light .bg-fx{
+  background:
+    radial-gradient(60% 50% at 35% 42%,rgba(94,176,255,.16),transparent 70%),
+    radial-gradient(45% 45% at 72% 65%,rgba(255,180,84,.12),transparent 70%),
+    linear-gradient(rgba(15,23,36,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(15,23,36,.045) 1px,transparent 1px);
+  background-size:auto,auto,38px 38px,38px 38px;
+}
+
+/* 顶部工具栏 */
+.topbar{
+  position:relative;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 18px;border-bottom:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#ffb454,#ff7a3d);color:#1f1306;
+  font-weight:900;font-style:italic;font-size:11px;line-height:1.05;text-align:center;
+  box-shadow:0 4px 14px rgba(255,180,84,.32);
+}
+.brand-tx h1{font-size:15px;font-weight:800;letter-spacing:-.01em}
+
+.mode-switch{
+  display:flex;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);gap:3px;
+}
+.mode-btn{
+  border:0;background:none;color:var(--muted);padding:7px 13px;border-radius:8px;
+  font-family:var(--font);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .18s;
+}
+.mode-btn.on{
+  background:linear-gradient(135deg,rgba(255,180,84,.22),rgba(94,176,255,.16));
+  color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,180,84,.42);
+}
+
+.top-acts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pill-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;
+}
+.pill-btn:hover{border-color:var(--line2);background:rgba(255,255,255,.08)}
+.pill-btn.on{border-color:rgba(255,180,84,.55);background:rgba(255,180,84,.15);color:var(--amber)}
+
+/* 主工作区布局 */
+.workspace{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:1fr;height:calc(100vh - 57px);
+}
+@media (max-width:960px){
+  body{overflow:auto}
+  .workspace{grid-template-columns:1fr;height:auto;min-height:calc(100vh - 57px)}
+  .stage-pane{height:82vh;min-height:560px}
+}
+
+/* 左侧 3D 舞台 */
+.stage-pane{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.stage-hud-top{
+  position:absolute;top:14px;left:16px;right:16px;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;flex-wrap:wrap;
+}
+.stage-hint{
+  pointer-events:auto;display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);
+  font-size:11.5px;color:var(--muted);backdrop-filter:blur(10px);
+}
+.stage-hint b{color:var(--amber)}
+.state-pills{
+  pointer-events:auto;display:flex;gap:5px;padding:3px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);
+}
+.st-btn{
+  border:0;background:none;color:var(--muted);font-family:var(--font);font-size:11.5px;font-weight:600;
+  padding:5px 9px;border-radius:7px;cursor:pointer;transition:all .15s;
+}
+.st-btn.on{background:rgba(94,176,255,.18);color:var(--blue);box-shadow:inset 0 0 0 1px rgba(94,176,255,.38)}
+
+/* 3D 透视容器 */
+.viewport{
+  flex:1;position:relative;display:grid;place-items:center;
+  perspective:1350px;cursor:grab;overflow:hidden;
+  padding:8px 4px 12px;
+}
+.viewport.dragging{cursor:grabbing}
+.scene-root{
+  position:relative;width:290px;height:550px;   /* 原始尺寸，靠 zoom 适配视口 */
+  transform-style:preserve-3d;
+  transition:transform .06s linear;
+  will-change:transform;
+}
+.scene-root.smooth{transition:transform .52s cubic-bezier(.22,.72,.25,1)}
+
+/* 3D 图层公共样式 */
+.layer3d{
+  position:absolute;inset:0;border-radius:30px;
+  transform-style:preserve-3d;
+  transition:transform .45s cubic-bezier(.22,.72,.25,1),opacity .3s ease,box-shadow .3s ease;
+  pointer-events:auto;cursor:pointer;
+}
+.layer3d.dimmed{opacity:.24}
+.layer3d.below-dim{opacity:.48}
+.layer3d.above-hidden{opacity:0;pointer-events:none;visibility:hidden}
+.layer3d.focused{box-shadow:0 0 0 2px var(--amber),0 20px 60px rgba(255,180,84,.25);opacity:1;visibility:visible;pointer-events:auto;z-index:5}
+
+/* 层号侧边悬浮标牌 */
+.layer-badge3d{
+  position:absolute;left:-14px;top:18px;transform:translateX(-100%) translateZ(14px);
+  display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;
+  background:var(--panel-solid);border:1px solid var(--line2);
+  font-size:11px;font-weight:700;color:var(--text);white-space:nowrap;
+  box-shadow:0 8px 22px rgba(0,0,0,.35);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.layer-badge3d i{
+  width:18px;height:18px;border-radius:5px;display:grid;place-items:center;
+  font-style:normal;font-size:10px;font-weight:800;background:var(--lc,var(--amber));color:#0b1016;
+}
+.layer-badge3d::after{
+  content:"";position:absolute;right:-14px;top:50%;width:14px;height:1px;
+  background:linear-gradient(90deg,var(--lc,var(--amber)),transparent);
+}
+
+/* ====== UI 模式各层细节 ====== */
+/* L0: 手机机身与原生底层 */
+.l-chassis{
+  background:linear-gradient(155deg,#19212c,#0d1218);
+  border:1.5px solid rgba(255,255,255,.16);
+  box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 0 0 6px #070a0e;
+}
+body.light .l-chassis{
+  background:linear-gradient(155deg,#2a3441,#161d26);
+}
+.l-chassis .hw-inner{
+  position:absolute;inset:14px;border-radius:20px;border:1px dashed rgba(94,176,255,.28);
+  background:radial-gradient(circle at 50% 45%,rgba(94,176,255,.08),transparent 70%);
+  padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#a7bdd3;
+}
+.hw-chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hw-chip{
+  padding:9px 8px;border-radius:10px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.10);font-size:10px;line-height:1.4;
+}
+.hw-chip b{display:block;color:#5eb0ff;font-size:10.5px;margin-bottom:2px}
+.hw-chip span{color:#8fa4b8;font-family:var(--mono);font-size:9px}
+
+/* L1: 地图 Canvas 与轨迹渲染层 */
+.l-map{
+  background:
+    radial-gradient(circle at 38% 42%,rgba(74,222,128,.12),transparent 46%),
+    radial-gradient(circle at 72% 66%,rgba(255,180,84,.10),transparent 42%),
+    linear-gradient(165deg,#0f1d19 0%,#0b1518 55%,#0e1824 100%);
+  border:1px solid rgba(74,222,128,.35);
+  box-shadow:0 18px 42px rgba(0,0,0,.45);
+  overflow:visible;
+}
+.map-surface{position:absolute;inset:8px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.map-surface svg{width:100%;height:100%;display:block}
+
+/* L2: 顶部感知 + 罗盘 + 记录 HUD */
+.l-top{
+  background:rgba(18,24,31,.18);
+  border:1px solid rgba(167,139,250,.32);
+  backdrop-filter:blur(2px);
+}
+/* 真实软件顶部 UI */
+.ui-topbar{position:absolute;top:14px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;transform-style:preserve-3d}
+.ui-pill{
+  height:28px;padding:0 9px;border-radius:10px;background:rgba(24,27,31,.88);
+  border:1px solid rgba(255,255,255,.16);color:#eef2f5;display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+.ui-chips{display:flex;gap:5px}
+.ui-chip{
+  height:26px;padding:0 7px;border-radius:9px;background:rgba(20,25,30,.88);
+  border:1px solid rgba(255,255,255,.14);display:inline-flex;align-items:center;gap:4px;
+  font-size:9.5px;color:#dbe4ec;font-family:var(--mono);
+}
+.ui-chip i{width:6px;height:6px;border-radius:50%;display:block}
+.ui-compass{
+  position:absolute;top:52px;left:50%;transform:translateX(-50%) translateZ(8px);
+  width:68px;height:68px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(255,180,84,.10),rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.22);
+}
+.ui-leftstack{
+  position:absolute;top:52px;left:12px;display:flex;flex-direction:column;gap:6px;
+  transition:opacity .25s ease,transform .25s ease;
+}
+.ui-ls-row{display:flex;gap:5px}
+.ui-ls-card{
+  padding:5px 8px;border-radius:10px;background:rgba(20,24,29,.90);
+  border:1px solid rgba(255,255,255,.15);color:#fff;font-family:var(--mono);font-size:10.5px;font-weight:700;
+  box-shadow:0 6px 14px rgba(0,0,0,.35);
+}
+.ui-ls-card span{font-size:8.5px;color:#9aa7b4;margin-left:1px}
+.ui-wpquick{
+  position:absolute;top:52px;right:12px;width:36px;height:36px;border-radius:10px;
+  background:rgba(24,27,31,.9);border:1px solid rgba(255,180,84,.45);color:var(--amber);
+  display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.38);
+}
+
+/* L3: 右侧径向工具组 */
+.l-fabs{
+  background:rgba(255,180,84,.05);
+  border:1px solid rgba(255,180,84,.36);
+}
+.ui-fab-anchor{
+  position:absolute;right:12px;top:40%;width:40px;height:40px;
+  transform-style:preserve-3d;
+}
+.ui-fab-peek{
+  position:absolute;inset:0;border-radius:11px;
+  background:linear-gradient(135deg,#242a32,#171b21);
+  border:1.5px solid rgba(255,180,84,.65);color:var(--amber);
+  display:grid;place-items:center;font-weight:800;font-size:13px;
+  box-shadow:0 8px 20px rgba(0,0,0,.45);
+}
+.ui-fab-item{
+  position:absolute;right:0;top:0;width:38px;height:38px;border-radius:11px;
+  background:rgba(24,29,36,.94);border:1px solid rgba(255,255,255,.20);color:#f3f7fa;
+  display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.45);
+  transition:transform .38s cubic-bezier(.18,.9,.28,1.12),opacity .25s ease;
+}
+.ui-fab-item .flbl{
+  position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);
+  font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,.68);
+  padding:1px 5px;border-radius:4px;white-space:nowrap;
+}
+
+/* L4: 底部 HUD + 定位 + 缩放 + 三段底栏 */
+.l-bottom{
+  background:rgba(94,176,255,.04);
+  border:1px solid rgba(94,176,255,.35);
+}
+.ui-scale{
+  position:absolute;left:14px;bottom:112px;display:flex;align-items:center;gap:5px;
+  font-size:9.5px;color:#e5eef5;font-family:var(--mono);
+}
+.ui-scale i{width:34px;height:3px;border-left:1.5px solid #fff;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;display:block}
+.ui-coord{
+  position:absolute;left:12px;bottom:68px;padding:5px 9px;border-radius:10px;
+  background:rgba(14,19,24,.88);border:1px solid rgba(255,255,255,.15);
+  color:#e8f0f6;font-size:9.5px;line-height:1.35;font-family:var(--mono);
+}
+.ui-coord b{color:var(--amber);font-size:11px}
+.ui-centerbtn{
+  position:absolute;left:50%;bottom:68px;transform:translateX(-50%);
+  width:38px;height:38px;border-radius:11px;background:rgba(22,27,34,.92);
+  border:1.5px solid rgba(255,255,255,.8);color:#fff;display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+}
+.ui-zoombtns{
+  position:absolute;right:12px;bottom:68px;display:flex;flex-direction:column;gap:5px;
+}
+.ui-zoom{
+  width:36px;height:25px;border-radius:9px;background:rgba(22,27,34,.92);
+  border:1px solid rgba(255,255,255,.20);color:#fff;display:grid;place-items:center;
+  font-size:14px;font-weight:700;
+}
+.ui-tabs{
+  position:absolute;left:12px;right:12px;bottom:14px;height:44px;border-radius:14px;
+  background:rgba(12,15,19,.94);border:1px solid rgba(255,255,255,.14);
+  display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;padding:4px;gap:4px;
+  box-shadow:0 10px 26px rgba(0,0,0,.5);
+}
+.ui-tab{
+  height:100%;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:10.5px;font-weight:700;color:#b8c4d0;position:relative;
+}
+.ui-tab.on{background:rgba(255,255,255,.11);color:#fff}
+.ui-tab .cnt{
+  position:absolute;top:4px;right:12px;font-size:8.5px;background:rgba(74,222,128,.2);
+  color:var(--green);padding:0 4px;border-radius:6px;
+}
+
+/* 按钮热点高亮 */
+.hotspot{
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+  cursor:pointer;
+}
+.hotspot:hover{transform:translateZ(12px) scale(1.06);border-color:var(--amber)!important;box-shadow:0 0 0 2px rgba(255,180,84,.45),0 10px 24px rgba(0,0,0,.5)!important}
+.hotspot.active{
+  border-color:var(--amber)!important;
+  box-shadow:0 0 0 2.5px var(--amber),0 0 24px rgba(255,180,84,.55)!important;
+  transform:translateZ(16px) scale(1.09);
+}
+.ui-compass.hotspot:hover{transform:translateX(-50%) translateZ(16px) scale(1.06)}
+.ui-compass.hotspot.active{transform:translateX(-50%) translateZ(20px) scale(1.08)}
+.ui-centerbtn.hotspot:hover{transform:translateX(-50%) translateZ(12px) scale(1.06)}
+.ui-centerbtn.hotspot.active{transform:translateX(-50%) translateZ(16px) scale(1.09)}
+
+/* ====== 架构模式 3D 层 ====== */
+.arch-card{
+  position:absolute;left:-25px;right:-25px;top:70px;height:390px;
+  border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(145deg,rgba(22,30,40,.94),rgba(13,18,25,.92));
+  border:1.5px solid var(--lc,var(--blue));
+  box-shadow:0 24px 55px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.12);
+}
+body.light .arch-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(236,242,248,.94));
+}
+.arch-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.arch-tag{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--lc,var(--blue));font-family:var(--mono)}
+.arch-title{font-size:16px;font-weight:800;margin-top:3px}
+.arch-file{font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+.arch-viz{
+  flex:1;margin:12px 0;border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.22);padding:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;
+}
+body.light .arch-viz{background:rgba(15,23,36,.04)}
+.arch-foot{display:flex;gap:6px;flex-wrap:wrap}
+.arch-pill{font-size:10px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-family:var(--mono)}
+
+/* 底部控制条 */
+.stage-controls{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 18px;border-top:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(12px);
+}
+.slider-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:210px}
+.slider-wrap label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.slider-wrap input[type=range]{flex:1;accent-color:var(--amber);cursor:pointer}
+.slider-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--amber);min-width:38px;text-align:right}
+.cam-presets{display:flex;gap:5px;flex-wrap:wrap}
+
+/* 右侧详情图文面板 */
+.inspector{
+  display:flex;flex-direction:column;border-left:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);overflow-y:auto;
+}
+.insp-head{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.insp-kicker{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--amber);font-family:var(--mono)}
+.insp-title{font-size:18px;font-weight:800;margin-top:4px;line-height:1.25}
+.insp-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.insp-body{padding:14px 18px 22px;display:flex;flex-direction:column;gap:14px}
+
+
+.insp-card{
+  border-radius:14px;padding:13px 14px;background:var(--card);border:1px solid var(--line);
+}
+.insp-card h4{font-size:12.5px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:6px;color:var(--text)}
+.insp-card h4::before{content:"";width:4px;height:13px;border-radius:2px;background:var(--amber)}
+.insp-card p,.insp-card li{font-size:12px;line-height:1.65;color:var(--muted)}
+.insp-card ul{margin-left:16px}
+.insp-card code{font-family:var(--mono);font-size:11px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--blue)}
+
+.index-list{display:flex;flex-direction:column;gap:6px}
+.idx-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:11px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  font-family:var(--font);text-align:left;cursor:pointer;transition:all .15s;
+}
+.idx-item:hover{border-color:var(--line2)}
+.idx-item.on{border-color:var(--amber);background:rgba(255,180,84,.12)}
+.idx-dot{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;color:#0b1016}
+.idx-tx{flex:1;min-width:0}
+.idx-tx b{display:block;font-size:12.5px;font-weight:700}
+.idx-tx i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 字节图 */
+.pkt-bar{display:grid;grid-template-columns:4fr 4fr 4fr 2fr 1fr 2fr;gap:3px}
+.pkt-seg{padding:7px 2px;border-radius:6px;text-align:center;font-size:9.5px;font-weight:700;border:1px solid}
+.pkt-seg span{display:block;font-size:8px;opacity:.78;font-family:var(--mono);font-weight:500}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">Hikers<br>Go</div>
+    <div class="brand-tx">
+      <h1>Hikers Go · 3D 爆炸图</h1>
+    </div>
+  </div>
+
+  <div class="mode-switch" role="tablist">
+    <button class="mode-btn on" data-mode="ui">软件布局</button>
+    <button class="mode-btn" data-mode="arch">技术架构</button>
+  </div>
+
+  <div class="top-acts">
+    <button class="pill-btn on" id="btnAutoSpin">自动巡航</button>
+    <button class="pill-btn" id="btnShowAll">复位</button>
+    <button class="pill-btn" id="btnTheme">浅色 / 深色</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="stage-pane">
+    <div class="stage-hud-top">
+      <div class="stage-hint"><span>拖动旋转 · 双指或滚轮缩放 · 点击图层看解析，再点一次恢复全层</span></div>
+      <div class="state-pills" id="uiStateBar">
+        <button class="st-btn" data-uistate="normal">地图常态</button>
+        <button class="st-btn on" data-uistate="radial">工具展开态 (T)</button>
+        <button class="st-btn" data-uistate="rec">轨迹记录态</button>
+      </div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div class="scene-root" id="sceneRoot"></div>
+    </div>
+
+    <div class="stage-controls">
+      <div class="slider-wrap">
+        <label for="explodeRange">3D 爆炸展开度</label>
+        <input type="range" id="explodeRange" min="0" max="300" value="72">
+        <span class="slider-val" id="explodeVal">72%</span>
+      </div>
+      <div class="cam-presets">
+        <button class="pill-btn" data-cam="iso">等轴 3D</button>
+        <button class="pill-btn" data-cam="front">正视合拢</button>
+        <button class="pill-btn" data-cam="side">侧翼分层</button>
+        <button class="pill-btn" data-cam="top">俯视角度</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<script>
+/* Hikers Go 3D 爆炸图数据：UI 图层/按钮 + 技术架构分层（爆炸图页与官网共用） */
+window.HG3D_DATA=(function(){
+const UI_ITEMS = {
+  "layer-chassis": {
+    kicker: "Z0 · 底层硬件与原生容器",
+    title: "Android WebView 壳 + 原生保活底座",
+    sub: "MainActivity.java / RecService.java / TileStore.java / MigServer.java",
+    color: "#5eb0ff",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(94,176,255,.08)" stroke="rgba(94,176,255,.35)"/><g font-size="9" font-family="monospace" text-anchor="middle"><rect x="12" y="14" width="72" height="26" rx="6" fill="rgba(94,176,255,.18)" stroke="#5eb0ff"/><text x="48" y="30" fill="#edf2f7">LocationMgr</text><rect x="94" y="14" width="72" height="26" rx="6" fill="rgba(255,180,84,.18)" stroke="#ffb454"/><text x="130" y="30" fill="#edf2f7">BLE 0x0D0D</text><rect x="176" y="14" width="72" height="26" rx="6" fill="rgba(74,222,128,.18)" stroke="#4ade80"/><text x="212" y="30" fill="#edf2f7">TileStore</text><rect x="12" y="48" width="112" height="26" rx="6" fill="rgba(167,139,250,.18)" stroke="#a78bfa"/><text x="68" y="64" fill="#edf2f7">RecService 2万点缓冲</text><rect x="134" y="48" width="114" height="26" rx="6" fill="rgba(244,114,182,.18)" stroke="#f472b6"/><text x="191" y="64" fill="#edf2f7">SharedPrefs + 5槽备份</text></g></svg>`,
+    bullets: [
+      "<code>MainActivity</code> 托管全屏 WebView，并拦截瓦片请求补齐天地图 <code>Referer</code> 与本地 <code>http://localtiles/</code>。",
+      "<code>AndroidBridge</code> 提供 <b>93 个 @JavascriptInterface</b> 接口打通 GPS、BLE 广播/GATT、照片与文件分享。",
+      "<code>RecService</code> + <code>RecOverlay</code> 实现锁屏/后台持续采样与桌面浮窗卡。"
+    ]
+  },
+  "layer-map": {
+    kicker: "Z1 · 地图画布与矢量渲染层",
+    title: "Canvas 瓦片地图 + 等高线 + 轨迹/箭头",
+    sub: "#map · gpsSmooth 卡尔曼滤波 · marching squares",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.35)"/><path d="M18 68 Q65 24 118 48 T215 26" fill="none" stroke="#ff5d5d" stroke-width="2.6" stroke-linecap="round"/><path d="M22 30 Q90 12 160 36 T245 55" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 3"/><path d="M118 48 L184 58" fill="none" stroke="#ffb454" stroke-width="1.6" stroke-dasharray="4 4"/><circle cx="72" cy="40" r="11" fill="rgba(255,180,84,.2)"/><path d="M72 31 L77 45 L72 42 L67 45 Z" fill="#ffb454" stroke="#fff" stroke-width="1"/><path d="M184 50 L188 62 L184 60 L180 62 Z" fill="#5eb0ff" stroke="#fff" stroke-width="1"/><text x="130" y="79" text-anchor="middle" font-size="9" fill="#95a3b3">长按地图 0.65s 落标点 · 贝塞尔圆润轨迹 · 双指捏合/双击缩放</text></svg>`,
+    bullets: [
+      "支持天地图卫星/矢量、Esri 全球卫星、暗/亮网格板与 <b>Terrarium DEM 矢量等高线</b>。",
+      "<b>琥珀色带呼吸圈箭头</b>是自己，<b>蓝/紫色箭头</b>是队友（15s 无广播变灰，45s 离线）。",
+      "支持<b>标点串联引导</b>：按序号连成流动虚线，走散时沿引导线找回。"
+    ]
+  },
+  "btn-brand": {
+    kicker: "Z2 · 左上角主入口 (#brand)",
+    title: "关于 / 技术介绍与操作说明",
+    sub: "点击左上角 ⓘ 圆形揭示转场 → 打开 #reveal 菜单",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(255,180,84,.08)" stroke="rgba(255,180,84,.35)"/><circle cx="38" cy="33" r="16" fill="rgba(255,180,84,.16)" stroke="#ffb454" stroke-width="1.6"/><text x="38" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#ffb454">i</text><path d="M64 33 H96" stroke="#ffb454" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="104" y="14" width="140" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.15)"/><text x="174" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#edf2f7">圆形揭示面板 (#reveal)</text><text x="174" y="44" text-anchor="middle" font-size="8.5" fill="#95a3b3">技术介绍 · 操作说明 · 赞助支持</text></svg>`,
+    bullets: [
+      "点击 <code>#brand</code> 触发以按钮圆心扩散的圆形揭示动效 <code>rvOpen()</code>。",
+      "内部包含三大钻取页：<b>技术介绍</b>、<b>操作说明</b>、<b>赞助支持</b>。",
+      "开启「标点串联引导」时，其右侧会动态出现 <code>取消串导</code> 胶囊按钮。"
+    ]
+  },
+  "btn-chips": {
+    kicker: "Z2 · 顶部状态感应灯 (.chips)",
+    title: "网络 / 蓝牙 / GPS 精度三联胶囊",
+    sub: "#chipWifi · #chipBt · #chipGpsChip（异常自动滑落告警）",
+    color: "#38bdf8",
+    svg: `<svg viewBox="0 0 260 64" width="100%"><rect x="2" y="2" width="256" height="60" rx="10" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.32)"/><rect x="24" y="18" width="58" height="28" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><circle cx="37" cy="32" r="4" fill="#4ade80"/><text x="58" y="36" text-anchor="middle" font-size="10" fill="#edf2f7">WiFi</text><rect x="92" y="18" width="58" height="28" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><circle cx="105" cy="32" r="4" fill="#5eb0ff"/><text x="126" y="36" text-anchor="middle" font-size="10" fill="#edf2f7">BLE</text><rect x="160" y="18" width="76" height="28" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><circle cx="173" cy="32" r="4" fill="#ffb454"/><text x="204" y="36" text-anchor="middle" font-size="10" fill="#edf2f7">±3m</text></svg>`,
+    bullets: [
+      "<b>智能隐藏（v6.14）</b>：信号全绿正常时自动向上收起不遮挡地图；蓝牙关闭、无网络或定位弱时自动滑落提醒。",
+      "点击状态灯可逐项弹出具体诊断说明与权限引导。"
+    ]
+  },
+  "btn-settings": {
+    kicker: "Z2 · 右上角偏好总控 (#setTopBtn)",
+    title: "全屏分类设置（含 8 套主题 & 备份迁移）",
+    sub: "#settings · 昵称/头像 · 天地图密钥 · 轨迹平滑 · 数据迁移",
+    color: "#a78bfa",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(167,139,250,.08)" stroke="rgba(167,139,250,.35)"/><g font-size="9.5" text-anchor="middle" fill="#edf2f7"><rect x="14" y="14" width="54" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="41" y="37">8套主题</text><rect x="74" y="14" width="54" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="101" y="37">平滑/线宽</text><rect x="134" y="14" width="54" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="161" y="37">面对面迁移</text><rect x="194" y="14" width="52" height="38" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="220" y="37">5槽备份</text></g></svg>`,
+    bullets: [
+      "支持 8 套配色（深灰/白色/墨蓝/暖砂/灰色/咖色/雾蓝/苔绿）及中/英文切换。",
+      "内置 <b>面对面迁移 (MigServer)</b> 局域网免流量换机、<b>5 槽自动备份 (ABCDE)</b> 与 <b>图源连通性诊断</b>。"
+    ]
+  },
+  "btn-compass": {
+    kicker: "Z2 · 顶部实时罗盘 (#compass)",
+    title: "60fps 磁力计罗盘 & 全屏校准表盘",
+    sub: "轻点展开 #cmpPanel 大表盘 + 8 字校准动效",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 72" width="100%"><rect x="2" y="2" width="256" height="68" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.32)"/><circle cx="52" cy="36" r="22" fill="none" stroke="#ffb454" stroke-width="1.5"/><path d="M52 19 L56 36 L52 33 L48 36 Z" fill="#ffb454"/><text x="52" y="12" text-anchor="middle" font-size="8" fill="#ffb454">N</text><text x="162" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#edf2f7">指针实时随手机方位旋转</text><text x="162" y="47" text-anchor="middle" font-size="9.5" fill="#95a3b3">点一下打开高精度刻度盘与「8 字挥动」校准提示</text></svg>`,
+    bullets: [
+      "由原生 <code>SensorManager</code> 采集加速度与磁力计方向，60fps 驱动刻度盘与指针。",
+      "导航/引导模式下，罗盘外圈会亮起<b>目标方位三角标</b>指引方向。"
+    ]
+  },
+  "btn-rec-hud": {
+    kicker: "Z2 · 记录中浮层 (#leftStack + #wpQuick)",
+    title: "运动计时 / 里程 / 距目标 / 路况笔记",
+    sub: "开始记录轨迹后自动显现 · 退后台自动变桌面悬浮窗",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.32)"/><rect x="14" y="15" width="78" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="53" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#edf2f7">00:12:34</text><rect x="98" y="15" width="66" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="131" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#4ade80">3.42 km</text><rect x="170" y="15" width="76" height="36" rx="8" fill="rgba(255,180,84,.16)" stroke="#ffb454"/><text x="208" y="37" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffb454">✎ 路况记录</text></svg>`,
+    bullets: [
+      "左侧显示实时 <b>用时</b>、<b>里程</b>，开启轨迹导航时下方增加 <b>距终点/选点剩余距离</b>。",
+      "右上角快捷按钮 <code>#wpQuick</code> 可随时拍照+文字记录路况，照片原图存 <code>files/photos/</code>。"
+    ]
+  },
+  "btn-fab-peek": {
+    kicker: "Z3 · 右侧弧形总控键 (#fabPeek)",
+    title: "工具轮盘总开关（T / 双弧按键）",
+    sub: "点击向左侧半圆径向弹出 5 大户外工具；收起态先唤醒底栏",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 76" width="100%"><rect x="2" y="2" width="256" height="72" rx="10" fill="rgba(255,180,84,.08)" stroke="rgba(255,180,84,.35)"/><circle cx="205" cy="38" r="14" fill="rgba(255,180,84,.2)" stroke="#ffb454" stroke-width="1.5"/><text x="205" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#ffb454">T</text><path d="M188 12 A42 42 0 0 0 188 64" fill="none" stroke="rgba(255,180,84,.5)" stroke-dasharray="4 3"/><circle cx="152" cy="38" r="8" fill="#5eb0ff"/><circle cx="166" cy="18" r="8" fill="#4ade80"/><circle cx="166" cy="58" r="8" fill="#a78bfa"/><text x="74" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#edf2f7">单手拇指半圆展开</text><text x="74" y="50" text-anchor="middle" font-size="9" fill="#95a3b3">平时折叠节省视野，一点即出</text></svg>`,
+    bullets: [
+      "采用<b>半圆径向布局</b>（--dx/-96px, -68px），无需长条遮挡地图右侧。",
+      "若底部导航栏处于下滑隐藏状态（<code>tabs-hidden</code>），点一下它先恢复底栏，再点展开工具。"
+    ]
+  },
+  "btn-mark": {
+    kicker: "Z3 · 径向工具 ① (#markBtn)",
+    title: "标定点位 · 坐标标记与串联引导",
+    sub: "径向正上方 (dx:0, dy:-96) · 或长按地图 0.65 秒直接落点",
+    color: "#f472b6",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(244,114,182,.07)" stroke="rgba(244,114,182,.35)"/><path d="M52 60 L104 38 L158 54 L214 26" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M40 34 c6 9 9 14 9 19 a9 9 0 0 1 -18 0 c0 -5 3 -10 9 -19z" fill="#f472b6"/><g fill="#0b1016" stroke="#f472b6" stroke-width="1.4"><circle cx="104" cy="38" r="8"/><circle cx="158" cy="54" r="8"/><circle cx="214" cy="26" r="8"/></g><g font-size="9" font-family="monospace" text-anchor="middle" fill="#edf2f7"><text x="104" y="41">1</text><text x="158" y="57">2</text><text x="214" y="29">3</text></g><text x="130" y="79" text-anchor="middle" font-size="9" fill="#95a3b3">长按 0.65s 落点 · 序号串联流动虚线</text></svg>`,
+    bullets: [
+      "在当前坐标或地图中心放置彩色水滴标点，支持自定义名称、颜色与备注。",
+      "多点按顺序开启「串联引导」后，地图用动态流动虚线依次指引，走散也能循线找回。"
+    ]
+  },
+  "btn-measure": {
+    kicker: "Z3 · 径向工具 ② (#measureBtn)",
+    title: "测距量尺 · 折线距离测算",
+    sub: "径向左上 45° (dx:-68, dy:-68) · 点击地图连续打点",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.35)"/><path d="M34 50 L84 24 L138 44 L200 18" fill="none" stroke="#4ade80" stroke-width="1.6"/><g fill="#0b1016" stroke="#4ade80" stroke-width="1.4"><circle cx="34" cy="50" r="4"/><circle cx="84" cy="24" r="4"/><circle cx="138" cy="44" r="4"/><circle cx="200" cy="18" r="4"/></g><rect x="20" y="62" width="220" height="16" rx="6" fill="rgba(74,222,128,.14)" stroke="rgba(74,222,128,.4)"/><text x="32" y="73" font-size="9" font-family="monospace" fill="#edf2f7">4 点 · 2.36 km</text><text x="228" y="73" font-size="9" font-family="monospace" fill="#95a3b3" text-anchor="end">撤回 / 清除 / 完成</text></svg>`,
+    bullets: [
+      "进入测距模式后，底部弹出 <code>#measureBar</code>，实时统计点数与累计直线距离。",
+      "支持单步「撤回」、一键「清除」与「完成」保留/退出。"
+    ]
+  },
+  "btn-layer": {
+    kicker: "Z3 · 径向工具 ③ (#layerBtn)",
+    title: "底图选择 · 11 种图层卡片浮窗",
+    sub: "径向正左方 (dx:-96, dy:0) · 含卫星/等高线/网格板/矢量",
+    color: "#5eb0ff",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(94,176,255,.07)" stroke="rgba(94,176,255,.35)"/><g stroke="rgba(94,176,255,.4)" fill="rgba(94,176,255,.12)"><rect x="14" y="14" width="52" height="44" rx="6"/><rect x="74" y="14" width="52" height="44" rx="6"/><rect x="134" y="14" width="52" height="44" rx="6"/><rect x="194" y="14" width="52" height="44" rx="6"/></g><circle cx="40" cy="36" r="11" fill="rgba(94,176,255,.35)"/><circle cx="36" cy="32" r="3" fill="#edf2f7"/><g stroke="rgba(237,242,247,.45)" stroke-width="1"><path d="M84 24 h32 M84 34 h32 M84 44 h32 M92 20 v32 M108 20 v32"/></g><g fill="none" stroke="#edf2f7" stroke-width="1.2"><path d="M142 30 q12 -10 24 0 t14 2"/><path d="M142 42 q12 -10 24 0 t14 2"/></g><path d="M202 48 L214 26 L228 40 L240 22" fill="none" stroke="#ffb454" stroke-width="1.6"/><g font-size="8.5" fill="#95a3b3" text-anchor="middle"><text x="40" y="72">卫星</text><text x="100" y="72">网格板</text><text x="160" y="72">等高线</text><text x="220" y="72">矢量</text></g></svg>`,
+    bullets: [
+      "支持天地图卫星、Esri 全球卫星（免密钥）、黑/白网格板、天地图矢量，均可选叠 <b>DEM 矢量等高线</b>。",
+      "采用 <code>marching squares</code> 实时解算等高线，任意缩放保持 1px 清晰矢量线。"
+    ]
+  },
+  "btn-offline": {
+    kicker: "Z3 · 径向工具 ④ (#offBtn)",
+    title: "离线地图 · 卫星瓦片 + DEM 打包下载",
+    sub: "径向左下 45° (dx:-68, dy:+68) · 进山前无网准备核心",
+    color: "#38bdf8",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.35)"/><circle cx="62" cy="46" r="28" fill="rgba(56,189,248,.08)" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="62" cy="46" r="3.5" fill="#38bdf8"/><text x="62" y="22" font-size="9" font-family="monospace" fill="#edf2f7" text-anchor="middle">25 km</text><g fill="rgba(56,189,248,.16)" stroke="rgba(56,189,248,.45)"><rect x="120" y="24" width="32" height="22" rx="3"/><rect x="156" y="24" width="32" height="22" rx="3"/><rect x="192" y="24" width="32" height="22" rx="3"/><rect x="120" y="50" width="32" height="22" rx="3"/><rect x="156" y="50" width="32" height="22" rx="3"/></g><rect x="192" y="50" width="32" height="22" rx="3" fill="none" stroke="rgba(237,242,247,.3)" stroke-width="1" stroke-dasharray="3 3"/><text x="120" y="18" font-size="9" font-family="monospace" fill="#edf2f7">z14</text><rect x="120" y="76" width="104" height="5" rx="2.5" fill="rgba(255,255,255,.1)"/><rect x="120" y="76" width="70" height="5" rx="2.5" fill="#38bdf8"/></svg>`,
+    bullets: [
+      "点击地图选中心或选已有标定点，设定清晰度 <b>z13–z15</b> 与半径 <b>10–100 km</b>。",
+      "原生 <code>TileStore</code> 线程池并发下载并持锁息屏续传，离线后 <code>shouldInterceptRequest</code> 自动从本地读盘。"
+    ]
+  },
+  "btn-search": {
+    kicker: "Z3 · 径向工具 ⑤ (#spFab)",
+    title: "搜索地点 · 山峰/村庄/城市胶囊",
+    sub: "径向正下方 (dx:0, dy:+96) · 天地图双路 + OSM 兜底",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.35)"/><rect x="16" y="12" width="228" height="20" rx="10" fill="rgba(255,180,84,.10)" stroke="rgba(255,180,84,.45)"/><circle cx="30" cy="22" r="4.5" fill="none" stroke="#ffb454" stroke-width="1.4"/><path d="M33.5 25.5 L37 29" stroke="#ffb454" stroke-width="1.4"/><text x="46" y="25.5" font-size="9" font-family="monospace" fill="#edf2f7">理塘</text><g font-size="9" fill="#edf2f7"><circle cx="24" cy="45" r="2.5" fill="#ffb454"/><text x="34" y="48">理塘县 · 四川甘孜</text><circle cx="24" cy="60" r="2.5" fill="rgba(237,242,247,.4)"/><text x="34" y="63">理塘 · 甲洼乡</text><circle cx="24" cy="75" r="2.5" fill="rgba(237,242,247,.4)"/><text x="34" y="78">理塘 · 禾尼乡</text></g><g font-size="9" font-family="monospace" fill="#95a3b3" text-anchor="end"><text x="238" y="48">30.00°N 100.27°E</text><text x="238" y="63">29.98°N 100.31°E</text><text x="238" y="78">30.12°N 100.22°E</text></g></svg>`,
+    bullets: [
+      "展开底部胶囊搜索栏 <code>#searchDock</code>，同时并发检索「视野 ±8°」与「全国行政区」。",
+      "天地图无结果时自动回退 OpenStreetMap Nominatim，点击结果平滑飞往并闪烁呼吸定位标。"
+    ]
+  },
+  "btn-hud-coord": {
+    kicker: "Z4 · 左下读数区 (#coord + #scalebar)",
+    title: "比例尺 + 海拔（3D 地球入口）+ 经纬度",
+    sub: "点击海拔进 3D 地球大字页 · 向下滑隐藏底栏进入沉浸视图",
+    color: "#5eb0ff",
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(94,176,255,.08)" stroke="rgba(94,176,255,.35)"/><text x="20" y="26" font-size="11" font-weight="800" fill="#ffb454">海拔 3842 m ›</text><text x="20" y="45" font-size="9.5" font-family="monospace" fill="#cbd5e1">31.0300°N  102.8700°E  ±3m</text><line x1="168" y1="33" x2="244" y2="33" stroke="#5eb0ff" stroke-dasharray="3 2"/><text x="206" y="25" text-anchor="middle" font-size="9" fill="#5eb0ff">点海拔看 3D 地球</text><text x="206" y="48" text-anchor="middle" font-size="9" fill="#95a3b3">下滑手势隐藏底栏</text></svg>`,
+    bullets: [
+      "海拔采用四级兜底：GPS 原生高程 → <code>hg_last_alt</code> 缓存 → 本地离线 DEM → 在线 DEM 拉取。",
+      "点击海拔数字可打开 <b>3D 地球页</b>（含日/夜主题与大号高程显示）；在经纬度区向下滑动可收起底栏。"
+    ]
+  },
+  "btn-center": {
+    kicker: "Z4 · 底部居中定位键 (#centerBtn)",
+    title: "回到我的位置 · 一键回中",
+    sub: "位于底栏正上方 · 自动居中防走丢",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.35)"/><path d="M36 62 C92 62 126 44 172 44" fill="none" stroke="rgba(237,242,247,.3)" stroke-width="1.2" stroke-dasharray="4 4"/><circle cx="36" cy="62" r="3.5" fill="rgba(237,242,247,.45)"/><text x="36" y="50" font-size="9" fill="#95a3b3">拖动浏览后</text><circle cx="200" cy="44" r="20" fill="rgba(255,180,84,.10)" stroke="#ffb454" stroke-width="1.4"/><circle cx="200" cy="44" r="9" fill="none" stroke="#ffb454" stroke-width="1.2"/><circle cx="200" cy="44" r="3" fill="#ffb454"/><path d="M200 18 v-6 M200 70 v6 M174 44 h-6 M226 44 h6" stroke="#ffb454" stroke-width="1.4"/><text x="200" y="84" font-size="9" fill="#95a3b3" text-anchor="middle">轻点回中</text></svg>`,
+    bullets: [
+      "拖动地图浏览远处山体后，轻点靶心按钮即可平滑飞回当前 GPS 位置。",
+      "可在设置中开启「1–30 分钟无操作自动回中」。"
+    ]
+  },
+  "btn-zoom": {
+    kicker: "Z4 · 右下角缩放键 (#zoomBtns)",
+    title: "地图放大 / 缩小（分析态切换速度曲线）",
+    sub: "#zoomInBtn / #zoomOutBtn · 与底栏隐藏联动下移",
+    color: "#95a3b3",
+    svg: `<svg viewBox="0 0 260 88" width="100%"><rect x="2" y="2" width="256" height="84" rx="10" fill="rgba(149,163,179,.07)" stroke="rgba(149,163,179,.35)"/><rect x="18" y="16" width="26" height="26" rx="7" fill="rgba(149,163,179,.12)" stroke="rgba(149,163,179,.45)"/><path d="M31 23 v12 M25 29 h12" stroke="#edf2f7" stroke-width="1.6"/><rect x="18" y="48" width="26" height="26" rx="7" fill="rgba(149,163,179,.12)" stroke="rgba(149,163,179,.45)"/><path d="M25 61 h12" stroke="#edf2f7" stroke-width="1.6"/><path d="M70 62 C96 36 122 56 148 34 S196 30 240 20" fill="none" stroke="#ffb454" stroke-width="1.8" stroke-linecap="round"/><path d="M70 68 h170" stroke="rgba(237,242,247,.14)" stroke-width="1"/><text x="70" y="79" font-size="9" font-family="monospace" fill="#95a3b3">z3</text><text x="240" y="79" font-size="9" font-family="monospace" fill="#95a3b3" text-anchor="end">z18</text><text x="240" y="14" font-size="9" fill="#95a3b3" text-anchor="end">速度曲线</text></svg>`,
+    bullets: [
+      "单手握持时大拇指可直接点按缩放地图层级（z3–z18）。",
+      "进入「轨迹分析」模式后，旁边会显示「速度」开关按钮，叠加速度变化曲线。"
+    ]
+  },
+  "btn-tabs": {
+    kicker: "Z4 · 底部三段导航栏 (#tabs)",
+    title: "组队频道 / 主地图 / 轨迹库与记录",
+    sub: "左：#chat 组队 · 中：地图主视图 · 右：#tracks 轨迹库",
+    color: "#ffb454",
+    svg: `<svg viewBox="0 0 260 64" width="100%"><rect x="2" y="2" width="256" height="60" rx="10" fill="rgba(255,180,84,.07)" stroke="rgba(255,180,84,.32)"/><rect x="14" y="13" width="72" height="38" rx="9" fill="rgba(74,222,128,.12)" stroke="#4ade80"/><text x="50" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#4ade80">组队频道</text><text x="50" y="43" text-anchor="middle" font-size="8" fill="#95a3b3">BLE/MQTT/SOS</text><rect x="94" y="13" width="72" height="38" rx="9" fill="rgba(255,180,84,.18)" stroke="#ffb454"/><text x="130" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#ffb454">Hikers Go</text><text x="130" y="43" text-anchor="middle" font-size="8" fill="#edf2f7">主地图界面</text><rect x="174" y="13" width="72" height="38" rx="9" fill="rgba(94,176,255,.12)" stroke="#5eb0ff"/><text x="210" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#5eb0ff">轨迹库</text><text x="210" y="43" text-anchor="middle" font-size="8" fill="#95a3b3">长按1s记录/分析</text></svg>`,
+    bullets: [
+      "<b>左 · 组队频道</b>：填相同组队密码建房、查看队友距离/方位/电量/跳数、发送 Mesh 短消息与 <b>SOS 一键求救</b>。",
+      "<b>中 · Hikers Go</b>：返回主地图视角。",
+      "<b>右 · 轨迹库</b>：长按 1 秒「开始记录」防误触；管理层叠文件夹、海拔剖面分析、生成 1080×1520 分享海报、导出 GPX/KMZ（支持两步路）。"
+    ]
+  }
+};
+
+const ARCH_LAYERS = [
+  {
+    id: "arch-l5",
+    kicker: "LAYER 5 · 表现与交互层",
+    title: "单文件前端 UI / 8 套主题 / 海报与 3D 地球",
+    file: "trailmesh/index.html (~16,600 行)",
+    color: "#ffb454",
+    pills: ["CSS3 变量主题", "Canvas 3D 地球", "1080×1520 离屏海报", "双图轮播查看器"],
+    viz: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px">
+      <div style="padding:8px;border-radius:8px;background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.35)"><b>无打包器零依赖</b><div style="color:var(--muted);margin-top:2px">HTML+CSS+JS 单文件，秒开秒编译</div></div>
+      <div style="padding:8px;border-radius:8px;background:rgba(94,176,255,.12);border:1px solid rgba(94,176,255,.35)"><b>双语 + 8 主题</b><div style="color:var(--muted);margin-top:2px">深灰/墨蓝/暖砂/苔绿/中英文动态替换</div></div>
+    </div>`,
+    bullets: [
+      "完整 UI 仅靠一个 <code>trailmesh/index.html</code> 承载，打包时由 <code>build-apk.sh</code> 自动同步进 <code>android/assets/</code>。",
+      "照片查看器 <code>#pv</code> 仿微信双图轮播，海报渲染使用离屏 Canvas 优先读 IndexedDB 缓存瓦片。"
+    ]
+  },
+  {
+    id: "arch-l4",
+    kicker: "LAYER 4 · 地图引擎与几何算法层",
+    title: "Web 墨卡托瓦片 + DEM 等高线 + gpsSmooth 滤波",
+    file: "demAltAt() · marching squares · gpsSmooth()",
+    color: "#4ade80",
+    pills: ["z13-z15 Terrarium DEM", "1px 矢量等高线", "4 层卡尔曼滤波", "二次贝塞尔平滑"],
+    viz: `<svg viewBox="0 0 260 62" width="100%"><g font-size="9" text-anchor="middle"><rect x="4" y="14" width="56" height="34" rx="6" fill="rgba(255,93,93,.15)" stroke="#ff5d5d"/><text x="32" y="34" fill="#edf2f7">原始GPS</text><path d="M62 31 H72" stroke="#4ade80"/><rect x="74" y="14" width="56" height="34" rx="6" fill="rgba(255,180,84,.15)" stroke="#ffb454"/><text x="102" y="34" fill="#edf2f7">自适应卡尔曼</text><path d="M132 31 H142" stroke="#4ade80"/><rect x="144" y="14" width="52" height="34" rx="6" fill="rgba(94,176,255,.15)" stroke="#5eb0ff"/><text x="170" y="34" fill="#edf2f7">门限+折返</text><path d="M198 31 H208" stroke="#4ade80"/><rect x="210" y="14" width="46" height="34" rx="6" fill="rgba(74,222,128,.18)" stroke="#4ade80"/><text x="233" y="34" fill="#4ade80">平滑线</text></g></svg>`,
+    bullets: [
+      "<code>gpsSmooth</code> 包含四层防护：自适应卡尔曼 (<code>Rw=clamp(R,2.5,12)</code>) → 位移门限 (2.5~14m) → 小步急折返剔除 (~117°) → 跳变重播种与 <code>brk</code> 断点。",
+      "Terrarium DEM 高程图按 <code>R×256 + G + B/256 − 32768</code> 解算海拔，每帧限流 2 块防止掉帧。"
+    ]
+  },
+  {
+    id: "arch-l3",
+    kicker: "LAYER 3 · 混合通信协议栈",
+    title: "BLE 17B 广播 + GATT XFT + MQTT + 局域网迁移",
+    file: "0x0D0D 厂商广播 · 0000a1b2 GATT · WSS MQTT",
+    color: "#a78bfa",
+    pills: ["17字节广播包", "XFT分块传输", "A→B→C 多跳中继", "MQTT房间哈希"],
+    viz: `<div class="pkt-bar">
+      <div class="pkt-seg" style="background:rgba(255,180,84,.18);border-color:#ffb454;color:#ffb454">设备ID<span>4B</span></div>
+      <div class="pkt-seg" style="background:rgba(94,176,255,.18);border-color:#5eb0ff;color:#5eb0ff">纬度<span>4B</span></div>
+      <div class="pkt-seg" style="background:rgba(94,176,255,.18);border-color:#5eb0ff;color:#5eb0ff">经度<span>4B</span></div>
+      <div class="pkt-seg" style="background:rgba(167,139,250,.18);border-color:#a78bfa;color:#a78bfa">朝向<span>2B</span></div>
+      <div class="pkt-seg" style="background:rgba(74,222,128,.18);border-color:#4ade80;color:#4ade80">SOS<span>1B</span></div>
+      <div class="pkt-seg" style="background:rgba(244,114,182,.18);border-color:#f472b6;color:#f472b6">房间<span>2B</span></div>
+    </div>`,
+    bullets: [
+      "应用层持久化随机 <code>hg_dev_id</code> 替代系统会轮换的匿名 MAC，根治队友人数抖动；扫描使用 <code>ScanFilter(0x0D0D)</code> 绕开 Android 扫描频控。",
+      "大文件/轨迹通过 GATT <code>XFT/XFQ/XFA/XFD/XFE/XFR/XFO</code> 协议分块+45s 静默缺口修复传输。",
+      "切至互联网模式时自动发 1.7s 哨兵离线包（999/999），让队友端秒级感知失联；连接公共 MQTT 时用 <code>mqttGen</code> 代次防旧 socket 污染。"
+    ]
+  },
+  {
+    id: "arch-l2",
+    kicker: "LAYER 2 · AndroidBridge 原生桥 (93 接口)",
+    title: "JS ↔ Java 双向系统能力桥接层",
+    file: "AndroidBridge.java · MainActivity.java · ShareProvider.java",
+    color: "#38bdf8",
+    pills: ["93 个 JS 接口", "瓦片 Referer 代理", "AGPS 星历注入", "KMZ 直享两步路"],
+    viz: `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10px;font-family:var(--mono)">
+      <div style="flex:1;padding:8px;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid #38bdf8;text-align:center">window.AndroidBridge.*</div>
+      <span style="color:var(--amber)">⇄</span>
+      <div style="flex:1;padding:8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line2);text-align:center">GPS / BLE / File / Notif</div>
+    </div>`,
+    bullets: [
+      "<code>MainActivity.shouldInterceptRequest</code> 伪装天地图 Referer=localhost 并注入 CORS 头，同时将 <code>http://localtiles/...</code> 重定向至本地磁盘瓦片。",
+      "申请 <code>ACCESS_LOCATION_EXTRA_COMMANDS</code> 注入 AGPS 星历缩短野外冷启动时间；<code>ShareProvider</code> 通过 <code>content://</code> 分享 KMZ 给两步路。"
+    ]
+  },
+  {
+    id: "arch-l1",
+    kicker: "LAYER 1 · 后台保活与双写存储层",
+    title: "前台服务保活 + 瓦片下载池 + 本地双写容灾",
+    file: "RecService · RecOverlay · NetKeepService · TileStore · MigServer",
+    color: "#f472b6",
+    pills: ["2万点后台缓冲", "桌面记录浮窗", "5槽自动备份", "局域网HTTP换机"],
+    viz: `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:9.5px;text-align:center">
+      <div style="padding:7px 4px;border-radius:7px;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.35)"><b>RecService</b><br><span style="color:var(--muted)">锁屏大卡+采点</span></div>
+      <div style="padding:7px 4px;border-radius:7px;background:rgba(94,176,255,.12);border:1px solid rgba(94,176,255,.35)"><b>TileStore</b><br><span style="color:var(--muted)">M001/z/x/y</span></div>
+      <div style="padding:7px 4px;border-radius:7px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)"><b>MigServer</b><br><span style="color:var(--muted)">局域网ZIP迁移</span></div>
+    </div>`,
+    bullets: [
+      "轨迹与设置同时写入 WebView <code>localStorage</code> 与原生 <code>SharedPreferences</code>（取较新时间戳恢复），防止闪退丢轨迹。",
+      "退后台期间点位由原生静态缓冲（每 10 点落盘，上限 20,000 点），回前台通过 <code>takeBgFixes()</code> 按原时间戳重放滤波。",
+      "自动备份采用 Download/HikersGo <b>5 槽 ABCDE 轮换</b>，通过前缀匹配兼容 SAF 自动改名的 <code>.bin</code> 文件。"
+    ]
+  }
+];
+  return {UI_ITEMS:UI_ITEMS,ARCH_LAYERS:ARCH_LAYERS};
+})();
+</script>
+<script>
+"use strict";
+
+/* =========================================================
+   真实源码数据模型：UI 布局按钮 & 技术架构分层
+   ========================================================= */
+const UI_ITEMS = window.HG3D_DATA.UI_ITEMS;
+const ARCH_LAYERS = window.HG3D_DATA.ARCH_LAYERS;
+
+
+/* =========================================================
+   交互状态 & 3D 渲染引擎
+   ========================================================= */
+let mode = "ui";          // 'ui' | 'arch'
+let uiState = "radial";   // 'normal' | 'radial' | 'rec'
+let explodePct = 72;      // 0..300（>100 为加宽展开）
+let rotX = 24, rotY = -30, zoom = 1.0;
+let autoSpin = true;
+let selectedId = "btn-fab-peek";
+let dragging = false, lastX = 0, lastY = 0;
+let focusLayerIdx = -1;   // 当前聚焦的图层序号（0=最底）；-1 表示不隐藏上层
+let hideAboveOn = true;   // 点击图层时自动隐藏其上的图层（再点同一目标恢复，无需开关）
+const focusToLayer = new Map();  // data-focus -> layer index
+
+const sceneRoot = document.getElementById("sceneRoot");
+const viewport = document.getElementById("viewport");
+const inspector = document.getElementById("inspector");
+const explodeRange = document.getElementById("explodeRange");
+const explodeVal = document.getElementById("explodeVal");
+const uiStateBar = document.getElementById("uiStateBar");
+
+function applyTransform(smooth){
+  sceneRoot.classList.toggle("smooth", !!smooth);
+  sceneRoot.style.transform = `scale(${zoom.toFixed(3)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+}
+
+function updateExplodeZ(){
+  const k = explodePct / 100;
+  if(mode === "ui"){
+    const gaps = [-115*k, -45*k, 28*k, 96*k, 162*k];
+    document.querySelectorAll("#sceneRoot .layer3d").forEach((el, idx) => {
+      el.style.transform = `translateZ(${(gaps[idx]||0).toFixed(1)}px)`;
+    });
+  } else {
+    const step = 76 * k;
+    document.querySelectorAll("#sceneRoot .layer3d").forEach((el, idx) => {
+      const z = (idx - 2) * step;
+      el.style.transform = `translateZ(${z.toFixed(1)}px)`;
+    });
+  }
+}
+
+function renderScene(){
+  if(mode === "ui"){
+    uiStateBar.style.display = "flex";
+    const isRadial = uiState === "radial";
+    const isRec = uiState === "rec";
+    sceneRoot.innerHTML = `
+      <!-- Z0: 硬件与原生底座 -->
+      <div class="layer3d l-chassis" data-focus="layer-chassis" style="--lc:#5eb0ff">
+        <div class="layer-badge3d"><i>Z0</i>原生容器 & 离线存储</div>
+        <div class="hw-inner">
+          <div>
+            <div style="font-size:10px;letter-spacing:.14em;color:#5eb0ff;font-weight:800">ANDROID NATIVE SHELL</div>
+            <div style="font-size:13px;font-weight:800;color:#fff;margin-top:2px">MainActivity · WebView 壳</div>
+          </div>
+          <div class="hw-chip-grid">
+            <div class="hw-chip"><b>AndroidBridge</b><span>93 JS 接口桥</span></div>
+            <div class="hw-chip"><b>BLE 广播/GATT</b><span>0x0D0D · 17B</span></div>
+            <div class="hw-chip"><b>TileStore</b><span>离线瓦片/DEM</span></div>
+            <div class="hw-chip"><b>RecService</b><span>2万点后台缓存</span></div>
+            <div class="hw-chip"><b>MigServer</b><span>局域网换机</span></div>
+            <div class="hw-chip"><b>SharedPrefs</b><span>双写 + 5槽备份</span></div>
+          </div>
+          <div style="font-size:9.5px;color:#72889c;text-align:center;font-family:var(--mono)">com.hikersgps · minSdk 21 · targetSdk 34</div>
+        </div>
+      </div>
+
+      <!-- Z1: 地图画布与渲染层 -->
+      <div class="layer3d l-map" data-focus="layer-map" style="--lc:#4ade80">
+        <div class="layer-badge3d"><i>Z1</i>地图引擎 & 矢量层</div>
+        <div class="map-surface">
+          <svg viewBox="0 0 274 534" preserveAspectRatio="none">
+            <defs>
+              <pattern id="gpat" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(94,176,255,.10)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="274" height="534" fill="url(#gpat)"/>
+            <!-- 矢量等高线 -->
+            <g fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1">
+              <path d="M-10 140 Q70 95 140 130 T290 100"/>
+              <path d="M-10 170 Q80 120 155 155 T290 135"/>
+              <path d="M-10 205 Q90 160 165 190 T290 175" stroke-width="1.5" stroke="rgba(255,180,84,.32)"/>
+              <path d="M-10 380 Q95 340 175 370 T290 345"/>
+              <path d="M-10 415 Q100 375 185 400 T290 385"/>
+            </g>
+            <!-- 已记录红色轨迹 -->
+            <path d="M54 385 Q92 315 112 275 T146 218 T196 156" fill="none" stroke="#ff5d5d" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- 标点串联引导虚线 -->
+            <path d="M146 218 L208 242 L222 178" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/>
+            <!-- 标定点小旗 -->
+            <circle cx="208" cy="242" r="5" fill="#f472b6" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="222" cy="178" r="5" fill="#f472b6" stroke="#fff" stroke-width="1.3"/>
+            <!-- 我（琥珀箭头 + 呼吸圈） -->
+            <circle cx="146" cy="218" r="22" fill="rgba(255,180,84,.14)" stroke="rgba(255,180,84,.5)" stroke-width="1.2"/>
+            <path d="M146 204 L154 226 L146 221 L138 226 Z" fill="#ffb454" stroke="#fff" stroke-width="1.4"/>
+            <!-- 队友箭头 -->
+            <circle cx="88" cy="176" r="14" fill="rgba(94,176,255,.15)" stroke="rgba(94,176,255,.45)"/>
+            <path d="M88 166 L94 182 L88 179 L82 182 Z" fill="#5eb0ff" stroke="#fff" stroke-width="1.2"/>
+            <text x="88" y="196" text-anchor="middle" font-size="9" font-weight="700" fill="#a8d5ff">老周 · 86m</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Z2: 顶部栏 + 罗盘 + 记录 HUD -->
+      <div class="layer3d l-top" data-focus="btn-brand" style="--lc:#a78bfa">
+        <div class="layer-badge3d"><i>Z2</i>顶部栏 / 罗盘 / 状态HUD</div>
+        <div class="ui-topbar">
+          <div class="ui-pill hotspot" data-focus="btn-brand" title="关于 Hikers Go">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffb454" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1" fill="#ffb454" stroke="none"/></svg>
+            <span>关于</span>
+          </div>
+          <div class="ui-chips hotspot" data-focus="btn-chips" title="网络 / 蓝牙 / GPS 状态">
+            <div class="ui-chip"><i style="background:#4ade80"></i><span>NET</span></div>
+            <div class="ui-chip"><i style="background:#5eb0ff"></i><span>BLE</span></div>
+            <div class="ui-chip"><i style="background:#ffb454"></i><span>±3m</span></div>
+          </div>
+          <div class="ui-pill hotspot" data-focus="btn-settings" title="设置">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.87a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+          </div>
+        </div>
+
+        <div class="ui-compass hotspot" data-focus="btn-compass" style="${isRec?'top:96px':''}">
+          <svg viewBox="0 0 100 100" width="58" height="58">
+            <path d="M62 27 A26 26 0 1 1 38 27" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linecap="round"/>
+            <text x="50" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#ffb454">N</text>
+            <path d="M50 33 L54 60 L46 60 Z" fill="#ffb454"/>
+          </svg>
+        </div>
+
+        <div class="ui-leftstack hotspot" data-focus="btn-rec-hud" style="opacity:${isRec?1:.32};transform:scale(${isRec?1:.94})">
+          <div class="ui-ls-row">
+            <div class="ui-ls-card">00<span>h</span>12<span>m</span>34<span>s</span></div>
+            <div class="ui-ls-card">3.42<span>km</span></div>
+          </div>
+          <div class="ui-ls-card" style="width:max-content;font-size:9.5px;color:#ffb454">距目标 1.85 km</div>
+        </div>
+        <div class="ui-wpquick hotspot" data-focus="btn-rec-hud" style="opacity:${isRec?1:.32}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4.5 6.5h10.5v13H6.5a2 2 0 0 1-2-2v-11z"/><path d="M14.2 9.2 19.6 3.8l2.1 2.1-5.4 5.4-2.7.6.6-2.7z"/></svg>
+        </div>
+      </div>
+
+      <!-- Z3: 右侧径向工具组 -->
+      <div class="layer3d l-fabs" data-focus="btn-fab-peek" style="--lc:#ffb454">
+        <div class="layer-badge3d"><i>Z3</i>右侧径向工具组 (T)</div>
+        <div class="ui-fab-anchor">
+          <div class="ui-fab-peek hotspot" data-focus="btn-fab-peek" title="工具主控 T">T</div>
+
+          <div class="ui-fab-item hotspot" data-focus="btn-mark" style="transform:${isRadial?'translate(0px,-84px) scale(1)':'scale(.2)'};opacity:${isRadial?1:0}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><path d="M4 21V5a1 1 0 0 1 1-1h11l-3 4 3 4H5"/></svg>
+            <span class="flbl">标定点位</span>
+          </div>
+
+          <div class="ui-fab-item hotspot" data-focus="btn-measure" style="transform:${isRadial?'translate(-60px,-60px) scale(1)':'scale(.2)'};opacity:${isRadial?1:0}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><rect x="2" y="8" width="20" height="8" rx="1.6"/><path d="M6 8v3M10 8v4.5M14 8v3M18 8v4.5"/></svg>
+            <span class="flbl">测距量尺</span>
+          </div>
+
+          <div class="ui-fab-item hotspot" data-focus="btn-layer" style="transform:${isRadial?'translate(-86px,0px) scale(1)':'scale(.2)'};opacity:${isRadial?1:0}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5eb0ff" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <span class="flbl">底图选择</span>
+          </div>
+
+          <div class="ui-fab-item hotspot" data-focus="btn-offline" style="transform:${isRadial?'translate(-60px,60px) scale(1)':'scale(.2)'};opacity:${isRadial?1:0}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>
+            <span class="flbl">离线地图</span>
+          </div>
+
+          <div class="ui-fab-item hotspot" data-focus="btn-search" style="transform:${isRadial?'translate(0px,84px) scale(1)':'scale(.2)'};opacity:${isRadial?1:0}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffb454" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.3"/><path d="M15.2 15.2 20 20"/></svg>
+            <span class="flbl">搜索地点</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Z4: 底部 HUD + 定位 + 缩放 + 三段底栏 -->
+      <div class="layer3d l-bottom" data-focus="btn-tabs" style="--lc:#5eb0ff">
+        <div class="layer-badge3d"><i>Z4</i>底部 HUD & 三段导航栏</div>
+        <div class="ui-scale"><i></i><span>200m</span></div>
+        <div class="ui-coord hotspot" data-focus="btn-hud-coord">
+          <div>海拔 <b>3842 m</b> ›</div>
+          <div>31.0300°N · 102.8700°E</div>
+        </div>
+        <div class="ui-centerbtn hotspot" data-focus="btn-center" title="回到我的位置">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="6.1"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="ui-zoombtns hotspot" data-focus="btn-zoom">
+          <div class="ui-zoom">+</div>
+          <div class="ui-zoom">−</div>
+        </div>
+        <div class="ui-tabs hotspot" data-focus="btn-tabs">
+          <div class="ui-tab">组队<span class="cnt">3</span></div>
+          <div class="ui-tab on">Hikers Go</div>
+          <div class="ui-tab">轨迹库</div>
+        </div>
+      </div>
+    `;
+  } else {
+    uiStateBar.style.display = "none";
+    sceneRoot.innerHTML = ARCH_LAYERS.map((l, i) => `
+      <div class="layer3d arch-card hotspot" data-focus="${l.id}" style="--lc:${l.color}">
+        <div class="layer-badge3d"><i>L${5-i}</i>${l.title.split(' ')[0]}</div>
+        <div class="arch-head">
+          <div>
+            <div class="arch-tag">${l.kicker}</div>
+            <div class="arch-title">${l.title}</div>
+          </div>
+          <div class="arch-file">${l.file.split('·')[0].trim()}</div>
+        </div>
+        <div class="arch-viz">${l.viz}</div>
+        <div class="arch-foot">${l.pills.map(p => `<span class="arch-pill">${p}</span>`).join('')}</div>
+      </div>
+    `).reverse().join("");
+  }
+
+  buildFocusMap();
+  bindSceneEvents();
+  updateExplodeZ();
+  syncSelectionUI();
+}
+
+/** 把每个 data-focus 映射到所属 .layer3d 的序号（0=最底层） */
+function buildFocusMap(){
+  focusToLayer.clear();
+  sceneRoot.querySelectorAll(".layer3d").forEach((layer, idx) => {
+    focusToLayer.set(layer.dataset.focus, idx);
+    layer.querySelectorAll("[data-focus]").forEach(h => {
+      focusToLayer.set(h.dataset.focus, idx);
+    });
+  });
+}
+
+/** 根据 selectedId 找到所属图层序号 */
+function layerIdxOf(id){
+  if(focusToLayer.has(id)) return focusToLayer.get(id);
+  // 兜底：ARCH/UI 的 id 可能只写在 layer 上
+  const el = sceneRoot.querySelector(`.layer3d[data-focus="${id}"]`);
+  if(el){
+    return [...sceneRoot.querySelectorAll(".layer3d")].indexOf(el);
+  }
+  return -1;
+}
+
+/** 隐藏选中图层之上的图层，让视线穿透到目标层 */
+function applyHideAbove(){
+  const layers = [...sceneRoot.querySelectorAll(".layer3d")];
+  const hide = hideAboveOn && focusLayerIdx >= 0;
+  layers.forEach((el, idx) => {
+    el.classList.remove("above-hidden", "below-dim", "focused");
+    if(!hide){
+      return;
+    }
+    if(idx > focusLayerIdx){
+      el.classList.add("above-hidden");
+    }else if(idx < focusLayerIdx){
+      el.classList.add("below-dim");
+    }else{
+      el.classList.add("focused");
+    }
+  });
+}
+
+function bindSceneEvents(){
+  sceneRoot.querySelectorAll("[data-focus]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      if(moved) return;              // 刚拖动旋转过，不算点击
+      const id = el.dataset.focus;
+      // 再次点击已选中的目标 → 恢复显示全部图层（方便对比）
+      if(id === selectedId && focusLayerIdx >= 0){
+        focusLayerIdx = -1;
+        applyHideAbove();
+        renderInspector();
+        return;
+      }
+      selectedId = id;
+      // 按开关决定是否隐藏其上的图层
+      focusLayerIdx = hideAboveOn ? layerIdxOf(id) : -1;
+      syncSelectionUI();
+    });
+  });
+}
+
+function syncSelectionUI(){
+  sceneRoot.querySelectorAll(".hotspot,.layer3d").forEach(el => {
+    el.classList.toggle("active", el.dataset.focus === selectedId);
+  });
+  // focusLayerIdx 由点击/开关维护；这里只负责渲染隐藏效果
+  applyHideAbove();
+  renderInspector();
+  notifyParent();
+}
+
+/* 与父页面（官网）通信：汇报当前模式与选中项，并接受父页面点卡片发来的定位请求 */
+function notifyParent(){
+  try{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:"hg3d-state", mode:mode, selectedId:selectedId}, "*");
+    }
+  }catch(e){}
+}
+window.addEventListener("message", e => {
+  const d = (e && e.data) || {};
+  if(d.type !== "hg3d-select" || !d.id) return;
+  if(d.id === selectedId && focusLayerIdx >= 0){
+    focusLayerIdx = -1;
+    syncSelectionUI();
+    return;
+  }
+  selectedId = d.id;
+  focusLayerIdx = hideAboveOn ? layerIdxOf(d.id) : -1;
+  syncSelectionUI();
+});
+
+/* 爆炸图下方的「图示拆解」：把当前模式下所有图层/按钮的图示全部列出来，点卡片可定位 */
+
+function renderInspector(){
+  if(!inspector) return;          // 右侧面板已移除（图示拆解移到官网 iframe 之外）
+  if(mode === "ui"){
+    const item = UI_ITEMS[selectedId] || UI_ITEMS["btn-fab-peek"];
+    const keys = Object.keys(UI_ITEMS);
+    inspector.innerHTML = `
+      <div class="insp-head">
+        <div class="insp-kicker" style="color:${item.color}">${item.kicker}</div>
+        <div class="insp-title">${item.title}</div>
+        <div class="insp-sub">${item.sub}</div>
+      </div>
+      <div class="insp-body">
+        <div class="insp-card">
+          <h4>交互与实现要点</h4>
+          <ul>${item.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        </div>
+      </div>
+    `;
+  } else {
+    const item = ARCH_LAYERS.find(x => x.id === selectedId) || ARCH_LAYERS[0];
+    inspector.innerHTML = `
+      <div class="insp-head">
+        <div class="insp-kicker" style="color:${item.color}">${item.kicker}</div>
+        <div class="insp-title">${item.title}</div>
+        <div class="insp-sub">${item.file}</div>
+      </div>
+      <div class="insp-body">
+        <div class="insp-card">
+          <h4>核心技术解读</h4>
+          <ul>${item.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        </div>
+      </div>
+    `;
+  }
+
+  inspector.querySelectorAll("[data-pick]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.pick;
+      if(id === selectedId && focusLayerIdx >= 0){
+        focusLayerIdx = -1;
+        applyHideAbove();
+        renderInspector();
+        return;
+      }
+      selectedId = id;
+      focusLayerIdx = hideAboveOn ? layerIdxOf(id) : -1;
+      syncSelectionUI();
+    });
+  });
+}
+
+/* 3D 指针：单指拖动旋转 · 双指捏合缩放 · 滚轮缩放 */
+const ptrs = new Map();          // pointerId -> {x,y}
+let pinchDist0 = 0, pinchZoom0 = 1;
+
+function clampZoom(z){ return Math.max(0.42, Math.min(2.1, z)); }
+
+/** 视口尺寸变化时，保证场景在原始比例下尽量完整可见 */
+function fitZoom(){
+  const vw = viewport.clientWidth - 12, vh = viewport.clientHeight - 20;
+  if(vw < 40 || vh < 40) return;
+  // 场景 290×550，旋转时包围盒更大，留 8% 余量
+  const fit = Math.min(vw / (290 * 1.08), vh / (550 * 1.08));
+  // 只在当前 zoom 大于适配值时不要强改用户缩放；初始/过窗过小则拉到 fit
+  const z = clampZoom(Math.min(1.05, fit));
+  if(!userZoomed || zoom > z + 0.35 || zoom < z - 0.45) {
+    zoom = z;
+    applyTransform(true);
+  }
+}
+let userZoomed = false;
+
+let downX = 0, downY = 0, pending = false, moved = false;
+
+viewport.addEventListener("pointerdown", e => {
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  // 双指：进入捏合，停止单指旋转
+  if(ptrs.size === 2){
+    dragging = false; pending = false;
+    viewport.classList.remove("dragging");
+    const pts = [...ptrs.values()];
+    pinchDist0 = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    pinchZoom0 = zoom;
+    return;
+  }
+  if(ptrs.size > 2) return;
+  // 只记下起点：按下时不能 setPointerCapture，否则指针被视口抢走，
+  // 图层/按钮收不到 click —— 表现就是「点图层没反应，只有热区能点」。
+  pending = true; moved = false;
+  downX = lastX = e.clientX; downY = lastY = e.clientY;
+});
+viewport.addEventListener("pointermove", e => {
+  if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  // 双指捏合缩放
+  if(ptrs.size === 2 && pinchDist0 > 0){
+    const pts = [...ptrs.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if(dist > 2){
+      userZoomed = true;
+      zoom = clampZoom(pinchZoom0 * (dist / pinchDist0));
+      applyTransform(false);
+    }
+    return;
+  }
+  if(!pending && !dragging) return;
+  // 位移超过 4px 才算拖动旋转，此时才捕获指针
+  if(!dragging){
+    if(Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) <= 4) return;
+    dragging = true; moved = true; pending = false;
+    autoSpin = false;
+    document.getElementById("btnAutoSpin").classList.remove("on");
+    viewport.classList.add("dragging");
+    try{ viewport.setPointerCapture(e.pointerId); }catch(_e){}
+  }
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  rotY = ((rotY + dx * 0.48) % 360);
+  rotX = Math.max(-72, Math.min(72, rotX - dy * 0.42));
+  applyTransform(false);
+});
+function endDrag(e){
+  if(e && e.pointerId != null){
+    ptrs.delete(e.pointerId);
+    if(ptrs.size < 2) pinchDist0 = 0;
+    try{ viewport.releasePointerCapture(e.pointerId); }catch(_e){}
+  }
+  if(ptrs.size === 0){
+    dragging = false; pending = false;
+    viewport.classList.remove("dragging");
+    // moved 留到 click 之后再清，保证 click 先读到
+    setTimeout(() => { moved = false; }, 0);
+  }
+}
+viewport.addEventListener("pointerup", endDrag);
+viewport.addEventListener("pointercancel", endDrag);
+viewport.addEventListener("wheel", e => {
+  e.preventDefault();
+  userZoomed = true;
+  zoom = clampZoom(zoom - e.deltaY * 0.0008);
+  applyTransform(false);
+}, {passive:false});
+// 容器尺寸变化时重新适配（iframe 缩放、手机转屏）
+window.addEventListener("resize", () => { fitZoom(); });
+setTimeout(fitZoom, 60);
+
+/* 控件绑定 */
+explodeRange.addEventListener("input", () => {
+  explodePct = +explodeRange.value;
+  explodeVal.textContent = explodePct + "%";
+  updateExplodeZ();
+});
+
+document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".mode-btn").forEach(x => x.classList.toggle("on", x === b));
+  mode = b.dataset.mode;
+  selectedId = mode === "ui" ? "btn-fab-peek" : "arch-l5";
+  renderScene();
+}));
+
+document.querySelectorAll(".st-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".st-btn").forEach(x => x.classList.toggle("on", x === b));
+  uiState = b.dataset.uistate;
+  if(uiState === "rec") selectedId = "btn-rec-hud";
+  if(uiState === "radial") selectedId = "btn-fab-peek";
+  renderScene();
+}));
+
+document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => {
+  autoSpin = false;
+  document.getElementById("btnAutoSpin").classList.remove("on");
+  const c = b.dataset.cam;
+  if(c === "iso"){ rotX = 24; rotY = -30; zoom = 1; explodePct = 72; }
+  if(c === "front"){ rotX = 0; rotY = 0; zoom = 1; explodePct = 0; }
+  if(c === "side"){ rotX = 12; rotY = -62; zoom = 0.94; explodePct = 95; }
+  if(c === "top"){ rotX = 58; rotY = -18; zoom = 0.96; explodePct = 85; }
+  explodeRange.value = explodePct;
+  explodeVal.textContent = explodePct + "%";
+  updateExplodeZ();
+  applyTransform(true);
+}));
+
+document.getElementById("btnAutoSpin").addEventListener("click", e => {
+  autoSpin = !autoSpin;
+  e.currentTarget.classList.toggle("on", autoSpin);
+});
+document.getElementById("btnShowAll").addEventListener("click", () => {
+  // 复位：视角、展开度、隐藏上层一起还原
+  explodePct = 80; explodeRange.value = 80; explodeVal.textContent = "80%";
+  rotX = 22; rotY = -32; zoom = 1;
+  focusLayerIdx = -1;
+  updateExplodeZ(); applyTransform(true); applyHideAbove();
+});
+document.getElementById("btnTheme").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+/* 自动巡航循环 */
+let lastT = performance.now();
+function tick(t){
+  const dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+  if(autoSpin && !dragging){
+    rotY = (rotY + dt * 16) % 360;
+    applyTransform(false);
+  }
+  requestAnimationFrame(tick);
+}
+
+renderScene();
+applyTransform(false);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

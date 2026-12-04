@@ -1,0 +1,24 @@
+# 忽略构建产物与本地密钥（签名私钥绝不能提交）
+*.apk
+*.idsig
+*.keystore
+*.jks
+release.keystore
+
+# 工具链 / 中转目录
+/hb-build/
+/out/
+/build/
+*.class
+*.dex
+
+# 本地缓存
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+*.iml

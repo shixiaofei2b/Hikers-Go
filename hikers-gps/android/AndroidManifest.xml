@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.hikersgps"
+    android:versionCode="230"
+    android:versionName="6.90">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- AGPS 星历/时间注入（sendExtraCommand force_xtra_injection），大幅缩短首次定位 -->
+    <uses-permission android:name="android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" />
+    <!-- Android 10+：没有「始终允许」，退到后台/锁屏后系统会直接切断定位 -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Android 9 及以下：导出文件到「下载」需要写外部存储 -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- Android 11+：扫描 Download/HikersGo 下被系统改名成 .bin 的备份文件需要「所有文件访问」 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- 桌面记录浮窗（记录中回到桌面时显示用时/里程，点击回 App） -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 轨迹记录前台服务（退到后台仍持续采集 GPS） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <!-- 蓝牙（Android 5-11） -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- 蓝牙（Android 12+，运行时） -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- 需要判断两步路是否安装（Android 11+ 必须显式声明可见性） -->
+    <queries>
+        <package android:name="com.lolaage.tbulu.tools" />
+    </queries>
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+
+    <application
+        android:usesCleartextTraffic="true"
+        android:label="Hikers Go"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:enableOnBackInvokedCallback="false"
+        android:theme="@android:style/Theme.NoTitleBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|smallestScreenSize|density"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 文件管理器里「用其他应用打开」GPX / KMZ / KML -->
+            <intent-filter android:label="用 Hikers Go 打开轨迹">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="application/gpx+xml" />
+                <data android:scheme="content" android:mimeType="application/vnd.google-earth.kmz" />
+                <data android:scheme="content" android:mimeType="application/vnd.google-earth.kml+xml" />
+                <data android:scheme="content" android:mimeType="text/xml" />
+                <data android:scheme="content" android:mimeType="application/xml" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="file" android:mimeType="*/*" android:pathPattern=".*\.gpx" />
+                <data android:scheme="file" android:mimeType="*/*" android:pathPattern=".*\.kml" />
+                <data android:scheme="file" android:mimeType="*/*" android:pathPattern=".*\.kmz" />
+            </intent-filter>
+            <!-- 文件管理器「分享」给 Hikers Go -->
+            <intent-filter android:label="用 Hikers Go 导入轨迹">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/vnd.google-earth.kmz" />
+                <data android:mimeType="application/vnd.google-earth.kml+xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".RecService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- 组队保持服务：锁屏后保持 WebView 后台运行，MQTT 不断连、蓝牙广播/扫描不停 -->
+        <service
+            android:name=".NetKeepService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|location" />
+
+        <!-- 把导出的 KMZ 递给两步路等第三方 App（content:// 授权读取） -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="com.hikersgps.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
