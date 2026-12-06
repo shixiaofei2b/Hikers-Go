@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hikers Go 站点地图
+     注意：本网址必须带 ?sharecode= 才能访问（裸路径返回 403 + noindex），
+     所以这里列出的都是带 sharecode 的完整地址；提交到各站长平台时也请提交 sitemap.xml?sharecode=YYRSZ2OSUC -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://hikers-go.app.workbuddy.host/?sharecode=YYRSZ2OSUC</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://hikers-go.app.workbuddy.host/hg3d-exploded.html?sharecode=YYRSZ2OSUC</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>

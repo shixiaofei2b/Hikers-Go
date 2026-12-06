@@ -2,7 +2,64 @@
 <html lang="zh-CN"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hikers Go · 户外离线组队导航</title>
+<title>Hikers Go · 户外离线组队导航 App（无网蓝牙组队 / 离线地图 / 等高线 / 轨迹记录）</title>
+<meta name="description" content="Hikers Go 是一款为无信号山区设计的 Android 户外导航 App：蓝牙 Mesh 自组网无网组队、离线卫星图与矢量等高线、轨迹记录与实时共享、标定点串联引导。免费下载，Android 5.0+。">
+<meta name="keywords" content="Hikers Go,HikersGo,Hikers Go App,户外导航,离线地图,无网组队,蓝牙Mesh,自组网,等高线,轨迹记录,轨迹分享,标定点,徒步,登山,露营,越野跑,离线导航">
+<meta name="author" content="Hikers Go">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<!-- 规范化网址：站点必须带 sharecode 才能访问，裸域名会 403 + noindex，
+     所以必须把带 sharecode 的完整地址声明为唯一规范网址，否则搜索引擎只会抓到 403 页 -->
+<link rel="canonical" href="https://hikers-go.app.workbuddy.host/?sharecode=YYRSZ2OSUC">
+<!-- 社交分享卡片 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hikers Go">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Hikers Go · 户外离线组队导航 App">
+<meta property="og:description" content="没有信号的山里，队友和地图都在你手机上。蓝牙自组网无网组队、离线地图与等高线、轨迹记录与实时共享。">
+<meta property="og:url" content="https://hikers-go.app.workbuddy.host/?sharecode=YYRSZ2OSUC">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Hikers Go · 户外离线组队导航 App">
+<meta name="twitter:description" content="没有信号的山里，队友和地图都在你手机上。蓝牙自组网无网组队、离线地图与等高线、轨迹记录与实时共享。">
+<!-- 站长平台验证：把各家给你的验证码填进 content 再去掉注释即可
+<meta name="google-site-verification" content="在这里填 Google Search Console 给的验证码">
+<meta name="msvalidate.01" content="在这里填 Bing Webmaster 给的验证码">
+<meta name="baidu-site-verification" content="在这里填百度搜索资源平台给的验证码">
+-->
+<!-- 结构化数据：让搜索引擎把页面识别为「安卓应用」而不是普通网页 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hikers Go",
+  "alternateName": ["HikersGo", "Hikers Go 户外导航", "Hikers Go 离线组队导航"],
+  "applicationCategory": "NavigationApplication",
+  "applicationSubCategory": "户外导航 / 离线地图 / 徒步登山",
+  "operatingSystem": "Android 5.0 及以上",
+  "softwareVersion": "6.97",
+  "dateModified": "2026-12-06",
+  "inLanguage": "zh-CN",
+  "isAccessibleForFree": true,
+  "url": "https://hikers-go.app.workbuddy.host/?sharecode=YYRSZ2OSUC",
+  "downloadUrl": "https://hikers-go.app.workbuddy.host/Hikers_Go.apk?sharecode=YYRSZ2OSUC",
+  "installUrl": "https://hikers-go.app.workbuddy.host/Hikers_Go.apk?sharecode=YYRSZ2OSUC",
+  "fileSize": "713 KB",
+  "description": "为无信号山区设计的 Android 户外导航 App。蓝牙 Mesh 自组网实现无网组队，队友位置、方向、电量实时可见；进山前下载离线卫星图与矢量等高线；支持轨迹记录、轨迹实时共享、标定点串联引导。",
+  "featureList": [
+    "无网组队：蓝牙广播自组网，直连约 170 米，支持多跳中继",
+    "离线地图：按中心点、层级、半径下载卫星图与等高线，最高 z15",
+    "轨迹记录：四层滤波，锁屏后台持续采点",
+    "矢量等高线：基于全球 DEM 高程数据实时解算",
+    "标点串联引导：多标定点按顺序生成引导折线",
+    "轨迹实时共享：队友可看到你正在走的路"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -216,6 +273,8 @@ a{color:inherit}
   #community .com-entries{grid-template-columns:1fr}
   .x3d-embed-frame{height:560px}
 }
+/* 只给读屏软件和搜索引擎看的补充说明，视觉上不占位置 */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -234,7 +293,7 @@ a{color:inherit}
 <header class="hero">
   <div class="wrap">
     <div>
-      <h1>没有信号的山里，<br>队友和地图都在你手机上</h1>
+      <h1><span class="sr-only">Hikers Go 户外离线组队导航 App：</span>没有信号的山里，<br>队友和地图都在你手机上</h1>
       <p class="lede">蓝牙自组网让队友的位置和方向实时可见；离线地图与等高线进山前下好，无网照常导航、记录轨迹、标点引导。</p>
       <div class="cta">
         <a class="btn primary" href="#download">下载 APK</a>
@@ -395,7 +454,7 @@ a{color:inherit}
     <div class="stage">
       <div>
         <div class="x3d-embed-frame">
-          <iframe src="hg3d-exploded.html?sharecode=YYRSZ2OSUC&v=20261206f" title="Hikers Go 3D 交互爆炸图" loading="lazy" allow="fullscreen"></iframe>
+          <iframe src="hg3d-exploded.html?sharecode=YYRSZ2OSUC&v=20261206g" title="Hikers Go 3D 交互爆炸图" loading="lazy" allow="fullscreen"></iframe>
         </div>
         <div class="x3d-embed-note">单指拖动旋转 · 双指捏合缩放 · 滚轮缩放 · 点击图层隐藏其上的层</div>
       </div>
@@ -481,9 +540,9 @@ a{color:inherit}
       <div>
         <h2>进山之前把它装好</h2>
         <p>免费下载，纯本地运行：不注册、不联网、不上传任何位置数据。</p>
-        <div class="ver">当前版本 v6.96 · Android 5.0+ · 约 0.7 MB</div>
+        <div class="ver">当前版本 v6.97 · Android 5.0+ · 约 0.7 MB</div>
       </div>
-      <a class="btn primary" href="Hikers_Go.apk?sharecode=YYRSZ2OSUC&v=20261206f" download>下载 Hikers Go APK</a>
+      <a class="btn primary" href="Hikers_Go.apk?sharecode=YYRSZ2OSUC&v=20261206g" download>下载 Hikers Go APK</a>
     </div>
   </div>
 </section>
@@ -575,7 +634,7 @@ a{color:inherit}
       <p>户外离线组队导航 · 你的位置只属于你自己</p>
     </div>
     <div class="right">
-      <a class="btn ghost sm" href="Hikers_Go.apk?sharecode=YYRSZ2OSUC&v=20261206f" download>下载 APK</a>
+      <a class="btn ghost sm" href="Hikers_Go.apk?sharecode=YYRSZ2OSUC&v=20261206g" download>下载 APK</a>
     </div>
   </div>
 </footer>
