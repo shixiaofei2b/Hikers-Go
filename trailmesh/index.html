@@ -3668,7 +3668,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
     <div class="m-head">
       <div class="ab-logo">Hikers<br>Go</div>
       <div class="ab-name">Hikers Go</div>
-      <div class="ab-ver" id="aboutVer">版本 6.93 · 无网组队 · 离线地图 · 轨迹库</div>
+      <div class="ab-ver" id="aboutVer">版本 6.94 · 无网组队 · 离线地图 · 轨迹库</div>
       <div class="ab-tabs">
         <div class="ab-tab on" data-ab="tech">技术介绍</div>
         <div class="ab-tab" data-ab="guide">操作说明</div>
@@ -3730,7 +3730,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
   <div class="rv-list">
     <button class="rv-item" data-rv="ver">
       <span class="rv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.2"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></span>
-      <span class="rv-tx"><b>技术介绍</b><i>6.93 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
+      <span class="rv-tx"><b>技术介绍</b><i>6.94 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
       <span class="rv-arrow">›</span>
     </button>
     <button class="rv-item" data-rv="guide">
@@ -3744,7 +3744,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v6.93</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v6.94</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -4381,8 +4381,12 @@ function renderMarkList(){
         const idx=parseInt(btn.dataset.idx,10);
         if(isNaN(idx)||idx<0||idx>=marks.length)return;
         const nm=marks[idx].name||'标定点';
+        const doomed=marks[idx];                 // 先抓住对象引用：删除后要靠它清详情/引导线
         askConfirm('删除标定点','确定删除「'+nm+'」？','删除',()=>{
-          marks.splice(idx,1);saveMarks();renderMarkList();
+          const at=marks.indexOf(doomed);
+          if(at<0)return;                         // 列表已经变过（又删了别的），别按旧下标误删
+          marks.splice(at,1);saveMarks();renderMarkList();
+          purgeMarkRefs(doomed);                  // 详情卡片、引导线、串联折线一起清掉
           toast('已删除「'+nm+'」');
         },'取消',true);
       });
@@ -5089,6 +5093,27 @@ function select(id){selected=id;selectedMark=null;selectedLine=null;selectedTrac
 function selectMark(mk){selectedMark=mk;selected=null;selectedLine=null;selectedTrack=null;guiding=null;if(guidingMark!==mk)guidingMark=null;syncGuideButtons();const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
 function selectLine(ln){selectedLine=ln;selected=null;selectedMark=null;selectedTrack=null;const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
 function selectTrack(t){selectedTrack=t;selected=null;selectedMark=null;selectedLine=null;const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
+/* 标定点被删除后：清掉所有指向它的引用 —— 详情卡片、单点引导线、串联引导折线。
+   不清的话回到主界面还会显示已删除标定点的详情，点「引导」还能拉出引导线，
+   而且关掉详情卡片后引导线会一直留着关不掉（guidingMark 独立于 selectedMark）。 */
+function purgeMarkRefs(mk){
+  if(!mk)return;
+  if(selectedMark===mk)selectedMark=null;
+  if(guidingMark===mk)guidingMark=null;
+  if(Array.isArray(guideRoute)){
+    const i=guideRoute.indexOf(mk);
+    if(i>=0){guideRoute.splice(i,1);if(!guideRoute.length)guideRoute=null;}
+  }
+  if(Array.isArray(routePicks)){
+    const j=routePicks.indexOf(mk);
+    if(j>=0)routePicks.splice(j,1);
+  }
+  try{syncGuideButtons();}catch(e){}
+  try{syncRouteBar();}catch(e){}
+  try{updateMarkFoot();}catch(e){}
+  try{renderDetail();}catch(e){}
+  try{draw();}catch(e){}
+}
 function bearingTo(m){const me=members[0],dx=m.pos[0]-me.pos[0],dy=m.pos[1]-me.pos[1];return(Math.atan2(dx,dy)*180/Math.PI+360)%360;}
 
 /* ============ 真实设备接入（GPS + BLE 桥 + 原生指南针） ============ */
@@ -7825,7 +7850,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='6.93';
+let appVer='6.94';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
