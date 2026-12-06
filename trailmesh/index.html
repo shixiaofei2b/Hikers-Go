@@ -3668,7 +3668,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
     <div class="m-head">
       <div class="ab-logo">Hikers<br>Go</div>
       <div class="ab-name">Hikers Go</div>
-      <div class="ab-ver" id="aboutVer">版本 6.95 · 无网组队 · 离线地图 · 轨迹库</div>
+      <div class="ab-ver" id="aboutVer">版本 6.96 · 无网组队 · 离线地图 · 轨迹库</div>
       <div class="ab-tabs">
         <div class="ab-tab on" data-ab="tech">技术介绍</div>
         <div class="ab-tab" data-ab="guide">操作说明</div>
@@ -3730,7 +3730,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
   <div class="rv-list">
     <button class="rv-item" data-rv="ver">
       <span class="rv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.2"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></span>
-      <span class="rv-tx"><b>技术介绍</b><i>6.95 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
+      <span class="rv-tx"><b>技术介绍</b><i>6.96 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
       <span class="rv-arrow">›</span>
     </button>
     <button class="rv-item" data-rv="guide">
@@ -3744,7 +3744,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v6.95</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v6.96</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -5089,7 +5089,7 @@ function pushMsg(fromId,text,hops,ch){const m=members.find(x=>x.id===fromId);con
 function emitRandom(){const reach=members.filter(m=>m.reachable&&m.id!=='me');if(!reach.length)return;const m=reach[Math.floor(Math.random()*reach.length)];pushMsg(m.id,POOL[Math.floor(Math.random()*POOL.length)],m.hop);}
 
 /* ============ 选择 / 方位 ============ */
-function select(id){selected=id;selectedMark=null;selectedLine=null;selectedTrack=null;if(guiding!==id)guiding=null;guidingMark=null;syncGuideButtons();const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
+function select(id){selected=id;selectedMark=null;selectedLine=null;selectedTrack=null;if(id!=='me'){if(guiding!==id)guiding=null;guidingMark=null;}syncGuideButtons();const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
 function selectMark(mk){selectedMark=mk;selected=null;selectedLine=null;selectedTrack=null;guiding=null;if(guidingMark!==mk)guidingMark=null;syncGuideButtons();const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
 function selectLine(ln){selectedLine=ln;selected=null;selectedMark=null;selectedTrack=null;const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
 function selectTrack(t){selectedTrack=t;selected=null;selectedMark=null;selectedLine=null;const ts=document.getElementById('dTrackSub');if(ts)ts.style.display='none';renderDetail();}
@@ -7853,7 +7853,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='6.95';
+let appVer='6.96';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
