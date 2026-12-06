@@ -3668,7 +3668,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
     <div class="m-head">
       <div class="ab-logo">Hikers<br>Go</div>
       <div class="ab-name">Hikers Go</div>
-      <div class="ab-ver" id="aboutVer">版本 6.92 · 无网组队 · 离线地图 · 轨迹库</div>
+      <div class="ab-ver" id="aboutVer">版本 6.93 · 无网组队 · 离线地图 · 轨迹库</div>
       <div class="ab-tabs">
         <div class="ab-tab on" data-ab="tech">技术介绍</div>
         <div class="ab-tab" data-ab="guide">操作说明</div>
@@ -3730,7 +3730,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
   <div class="rv-list">
     <button class="rv-item" data-rv="ver">
       <span class="rv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.2"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></span>
-      <span class="rv-tx"><b>技术介绍</b><i>6.92 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
+      <span class="rv-tx"><b>技术介绍</b><i>6.93 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
       <span class="rv-arrow">›</span>
     </button>
     <button class="rv-item" data-rv="guide">
@@ -3744,7 +3744,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v6.92</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v6.93</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -7825,7 +7825,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='6.92';
+let appVer='6.93';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -16282,12 +16282,17 @@ document.getElementById('trackFileBtn').addEventListener('click',()=>document.ge
   });
 })();
 (function bindDeckBlank(){
-  const sc=document.querySelector('#tracks .m-scroll');
+  // 挂在整个面板上而不是只挂 .m-scroll：开始记录按钮在 .m-fix 里，它下面那块空白
+  // 不属于 .m-scroll，只监听滚动区的话点那里不会折叠。
+  const sc=document.querySelector('#tracks .modal')||document.getElementById('tracks');
   if(!sc)return;
   sc.addEventListener('click',e=>{
     if(!deckOpen||tracksFocus)return;
     if(e.target.closest('.folder-group'))return;
     if(e.target.closest('.sec-head')||e.target.closest('.btn')||e.target.closest('.swipe-acts'))return;
+    // 头部里的导入/搜索/信息按钮、文件选择框、「支持的文件类型」说明面板都不是空白
+    if(e.target.closest('button')||e.target.closest('input')||e.target.closest('a'))return;
+    if(e.target.closest('.tr-info'))return;
     setDeck(false);
   });
 })();
