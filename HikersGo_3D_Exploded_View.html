@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Hikers Go v6.91 · 软件布局与技术架构 3D 爆炸图（可交互旋转）</title>
+<title>Hikers Go v6.81 · 软件布局与技术架构 3D 爆炸图（可交互旋转）</title>
 <style>
 :root{
   --bg:#090d11;
@@ -142,7 +142,6 @@ body.light .bg-fx{
 .viewport.dragging{cursor:grabbing}
 .scene-root{
   position:relative;width:290px;height:550px;   /* 原始尺寸，靠 zoom 适配视口 */
-  margin-left:56px;                              /* 左侧留白：层号标牌在图层外侧，不留会被 overflow:hidden 裁掉 */
   transform-style:preserve-3d;
   transition:transform .06s linear;
   will-change:transform;
@@ -558,7 +557,7 @@ const UI_ITEMS = {
     title: "运动计时 / 里程 / 距目标 / 路况笔记",
     sub: "开始记录轨迹后自动显现 · 退后台自动变桌面悬浮窗",
     color: "#4ade80",
-    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.32)"/><rect x="14" y="15" width="78" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="53" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#edf2f7">00:12:34</text><rect x="98" y="15" width="66" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="131" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#4ade80">3.42 km</text><rect x="170" y="15" width="76" height="36" rx="8" fill="rgba(255,180,84,.16)" stroke="#ffb454"/><path d="M181 39.5l.9-3 5.2-5.2 2.1 2.1-5.2 5.2z" fill="none" stroke="#ffb454" stroke-width="1.2" stroke-linejoin="round"/><text x="212" y="37" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffb454">路况记录</text></svg>`,
+    svg: `<svg viewBox="0 0 260 66" width="100%"><rect x="2" y="2" width="256" height="62" rx="10" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.32)"/><rect x="14" y="15" width="78" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="53" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#edf2f7">00:12:34</text><rect x="98" y="15" width="66" height="36" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="131" y="37" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#4ade80">3.42 km</text><rect x="170" y="15" width="76" height="36" rx="8" fill="rgba(255,180,84,.16)" stroke="#ffb454"/><text x="208" y="37" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffb454">✎ 路况记录</text></svg>`,
     bullets: [
       "左侧显示实时 <b>用时</b>、<b>里程</b>，开启轨迹导航时下方增加 <b>距终点/选点剩余距离</b>。",
       "右上角快捷按钮 <code>#wpQuick</code> 可随时拍照+文字记录路况，照片原图存 <code>files/photos/</code>。"
