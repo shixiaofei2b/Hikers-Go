@@ -3668,7 +3668,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
     <div class="m-head">
       <div class="ab-logo">Hikers<br>Go</div>
       <div class="ab-name">Hikers Go</div>
-      <div class="ab-ver" id="aboutVer">版本 6.94 · 无网组队 · 离线地图 · 轨迹库</div>
+      <div class="ab-ver" id="aboutVer">版本 6.95 · 无网组队 · 离线地图 · 轨迹库</div>
       <div class="ab-tabs">
         <div class="ab-tab on" data-ab="tech">技术介绍</div>
         <div class="ab-tab" data-ab="guide">操作说明</div>
@@ -3730,7 +3730,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
   <div class="rv-list">
     <button class="rv-item" data-rv="ver">
       <span class="rv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.2"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></span>
-      <span class="rv-tx"><b>技术介绍</b><i>6.94 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
+      <span class="rv-tx"><b>技术介绍</b><i>6.95 · 3D 架构爆炸图 · 无网协议与核心算法</i></span>
       <span class="rv-arrow">›</span>
     </button>
     <button class="rv-item" data-rv="guide">
@@ -3744,7 +3744,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v6.94</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v6.95</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -6049,15 +6049,18 @@ function drawOverlays(){
   const gDashOff=-(simT*26)%26;                     // 虚线流动
   const gBlink=0.58+0.42*(0.5+0.5*Math.sin(simT*4.2));  // 闪烁脉动
   const gColor=(a)=>{const light=document.body.classList.contains('light');return light?('rgba(20,25,22,'+(a*gBlink).toFixed(3)+')'):accentRGBA(a*gBlink);};
+  /* 引导线颜色跟箭头走：指向队友用队友箭头的颜色，指向标定点用自己箭头的颜色。
+     这样一眼能看出这条线是通向谁的；颜色实时取，对方换色/自己换主题色线也跟着变。 */
+  const gColorOf=(hex,a)=>hexToRgba(hex||themeAccentColor(),a*gBlink);
   ctx.lineDashOffset=gDashOff;
   // 导航虚线
-  if(navigating&&selected){const m=members.find(x=>x.id===selected);if(m&&m.reachable){const a=mToScreen(me),b=mToScreen(m);ctx.strokeStyle=gColor(0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}}
+  if(navigating&&selected){const m=members.find(x=>x.id===selected);if(m&&m.reachable){const a=mToScreen(me),b=mToScreen(m);ctx.strokeStyle=gColorOf(m.color,0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}}
   // 引导线：指向选中的队友（虚线连接）
-  if(guiding&&!navigating){const gm=members.find(x=>x.id===guiding);if(gm){const a=mToScreen(me),b=mToScreen(gm);ctx.strokeStyle=gColor(0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}}
+  if(guiding&&!navigating){const gm=members.find(x=>x.id===guiding);if(gm){const a=mToScreen(me),b=mToScreen(gm);ctx.strokeStyle=gColorOf(gm.color,0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}}
   // 单点引导线：指向选中的标定点（虚线）
-  if(guidingMark&&!navigating){const gm=guidingMark;const a=mToScreen(me),g=geoToScreen(gm.lng,gm.lat);ctx.strokeStyle=gColor(0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(g[0],g[1]);ctx.stroke();ctx.setLineDash([]);}
+  if(guidingMark&&!navigating){const gm=guidingMark;const a=mToScreen(me),g=geoToScreen(gm.lng,gm.lat);ctx.strokeStyle=gColorOf(me.color,0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(g[0],g[1]);ctx.stroke();ctx.setLineDash([]);}
   // 串联引导：从我的位置依次串联多个标定点（虚线折线）
-  if(guideRoute&&guideRoute.length&&!navigating){ctx.strokeStyle=gColor(0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();const a0=mToScreen(me);ctx.moveTo(a0[0],a0[1]);for(const mk of guideRoute){const g=geoToScreen(mk.lng,mk.lat);ctx.lineTo(g[0],g[1]);}ctx.stroke();ctx.setLineDash([]);}
+  if(guideRoute&&guideRoute.length&&!navigating){ctx.strokeStyle=gColorOf(me.color,0.92);ctx.lineWidth=2.2;ctx.setLineDash([8,6]);ctx.beginPath();const a0=mToScreen(me);ctx.moveTo(a0[0],a0[1]);for(const mk of guideRoute){const g=geoToScreen(mk.lng,mk.lat);ctx.lineTo(g[0],g[1]);}ctx.stroke();ctx.setLineDash([]);}
   ctx.lineDashOffset=0;
   // 脉冲
   for(const p of pulses){const A=members[p.a],B=members[p.b];const t=p.dir?p.t:1-p.t;const a=mToScreen(A),b=mToScreen(B);const x=lerp(a[0],b[0],t),y=lerp(a[1],b[1],t);ctx.beginPath();ctx.arc(x,y,3.2,0,TAU);ctx.fillStyle=accentRGBA(0.90);ctx.fill();}
@@ -7850,7 +7853,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='6.94';
+let appVer='6.95';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
