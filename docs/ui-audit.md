@@ -990,3 +990,22 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 保留 | 地图数据色（队友箭头、图例、轨迹缩略图、成员头像=身份色）、语义状态点/角标、SOS 实底红、主题色选择器色块 |
 
 验证：Playwright 全套截图（dark/light/sand/mist/SOS/globe），pageerror=0。
+
+---
+
+# 第五十七轮：impeccable 配色系统重构（v6.99）
+
+用户要求按 impeccable 知识库对主题配色全面审查并修改（覆盖此前个人偏好）。场景句：正午山脊强光下扫一眼航向 / 深夜帐篷头灯下看等高线 → 浅色抗眩光高对比、深色禁纯黑防泛光。
+
+| 处理 | 内容 |
+|---|---|
+| 令牌架构 | 两层令牌：原始层（bg/panel-solid/card/sunken/text/muted/faint/accent/on-accent + 语义 6 色）每主题只改原始层；派生层（panel/line/line2/accent-soft/accent-bd）用 color-mix 全局定义一次 |
+| OKLCH 设计空间 | 8 套主题全部按 OKLCH 感知均匀设计（脚本 scratch/palette.py 转换+验证），写入 hex 令牌；中性色带 0.003–0.02 微色度朝主题色相，不读作彩色块；**全表无纯 #000/#fff** |
+| 表面层级 | 深色 sunken<bg<panel<card（oklch L≈12/16/21/25），符合暗色 3 级抬升；浅色 sunken>bg<panel≈card（L≈90/95/98/97） |
+| 对比度（脚本+Playwright 双验证） | 8 主题全过：text ≥13:1、muted ≥5:1、faint ≥4.5:1、on-accent ≥4.6:1；修复此前 light 各主题 faint 仅 2.x:1 的硬伤 |
+| 语义色 | 深色略降饱和、浅色略压深（小字可读）；SOS 实底红保留=紧急语义；语义色只承载状态 |
+| 取反 chrome 令牌化 | 拖动滑块 / 底栏选中底板：`background:var(--text);color:var(--bg)` 自动取反（深=暖白块深字/浅=深块浅字），清除纯 #fff/#15201a/#000 硬编码；注意 `body.light #tabInd` 等历史高特异性规则需同特异性后置覆盖 |
+| 按钮面白 | .btn.navbtn.on / hold-fill / wp-fill 纯白 → 暖微色度白 #f6f3ee；地图家具（比例尺/日间地球球体/媒体画布）的功能性黑白保留 |
+| 主题选择器 | 8 个预览色块 --tb/--tb-bg 同步新色板 |
+
+版本：appVer=6.99 / rvVer / Manifest versionCode 239。产物 APK 解包校验内嵌 6.99 与新令牌。
