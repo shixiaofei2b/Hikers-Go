@@ -32,11 +32,11 @@
   --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,monospace;
 }
 body.light.theme-mist{
-  --sunken:#8fabc7;
-  --bg:#b0c5da;
-  --panel:rgba(232,241,250,.96);
-  --panel-solid:#e7f0f9;
-  --card:#dbe8f4;
+  --sunken:#a0b5c8;
+  --bg:#c2d1df;
+  --panel:rgba(238,244,250,.96);
+  --panel-solid:#eaf2f8;
+  --card:#e2ecf4;
   --line:rgba(18,40,62,.14);
   --line2:rgba(18,40,62,.28);
   --text:#101f2d;
@@ -49,11 +49,11 @@ body.light.theme-mist{
   --accent-bd:rgba(47,99,148,.32);
 }
 body.light.theme-moss{
-  --sunken:#9fb181;
-  --bg:#bccb9f;
-  --panel:rgba(238,244,226,.96);
-  --panel-solid:#edf3e1;
-  --card:#e0e9cf;
+  --sunken:#aebd95;
+  --bg:#cbd6b6;
+  --panel:rgba(243,247,234,.96);
+  --panel-solid:#f0f4e8;
+  --card:#e7eeda;
   --line:rgba(34,52,24,.14);
   --line2:rgba(34,52,24,.28);
   --text:#1a2512;
@@ -67,11 +67,11 @@ body.light.theme-moss{
 }
 body.light.theme-grey{
   /* 中性中灰：整体压暗、去掉偏蓝的调子，面板/卡片逐级递深 */
-  --sunken:#7b8188;
-  --bg:#989da3;
-  --panel:rgba(210,213,216,.96);
-  --panel-solid:#d1d4d7;
-  --card:#bfc2c6;
+  --sunken:#8a9095;
+  --bg:#aaafb4;
+  --panel:rgba(222,224,227,.96);
+  --panel-solid:#dddfe2;
+  --card:#cdd0d3;
   --line:rgba(18,22,26,.16);
   --line2:rgba(18,22,26,.30);
   --text:#111417;
@@ -84,11 +84,11 @@ body.light.theme-grey{
   --accent-bd:rgba(77,92,107,.33);
 }
 body.light.theme-coffee{
-  --sunken:#ad8a6a;
-  --bg:#c8ab91;
-  --panel:rgba(243,231,219,.96);
-  --panel-solid:#f2e6d8;
-  --card:#e7d4bf;
+  --sunken:#b99a80;
+  --bg:#d6c0ab;
+  --panel:rgba(247,239,231,.96);
+  --panel-solid:#f5ebe1;
+  --card:#eee0cf;
   --line:rgba(56,36,20,.14);
   --line2:rgba(56,36,20,.28);
   --text:#281d13;
@@ -2691,6 +2691,114 @@ body.light .badge.relay,body.light .set-item .si-ic,body.light .btn.amberline,bo
 body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i{
   color:color-mix(in srgb, var(--accent) 82%, #000)
 }
+
+/* =====================================================================
+   v6.98 · UI 美化：SOS 实底 / 开始记录拖动填充 / 轨迹页毛玻璃 + 地球背景
+   ===================================================================== */
+
+/* ---------- 1. 组队页 SOS：不透明实底（紧急按钮要一眼可见） ---------- */
+.team-act.sos{background:#e04545;border-color:#e04545;box-shadow:0 4px 16px rgba(224,69,69,.32)}
+.team-act.sos .ta-ic{background:rgba(255,255,255,.22);color:#fff}
+.team-act.sos .ta-tx b{color:#fff}
+.team-act.sos .ta-tx i{color:rgba(255,255,255,.85)}
+.team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
+.team-act.sos.active .ta-ic{background:rgba(255,255,255,.26);color:#fff}
+.team-act.sos.active .ta-tx b,.team-act.sos.active .ta-tx i{color:#fff}
+body.light .team-act.sos{background:#e04545;border-color:#e04545}
+body.light .team-act.sos .ta-ic{background:rgba(255,255,255,.22);color:#fff}
+body.light .team-act.sos .ta-tx b{color:#fff}
+body.light .team-act.sos .ta-tx i{color:rgba(255,255,255,.85)}
+body.light .team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
+
+/* ---------- 2. 开始记录：拖动填充滑块（圆角方形，贴合原凹坑按钮） ---------- */
+#trStart{touch-action:none}
+#trStart .sw-knob{position:absolute;left:0;top:50%;width:52px;height:45px;margin-top:-22.5px;
+  border-radius:12px;background:#fff;color:#15201a;display:grid;place-items:center;z-index:3;
+  pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.38);will-change:transform;transform:translate(3px,0)}
+#trStart .sw-knob svg{width:20px;height:20px;display:block;stroke:currentColor;fill:none;
+  stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#trStart .hold-fill{border-radius:12px}
+/* 浅色界面用黑色拖动按钮 */
+body.light #trStart .sw-knob{background:#15201a;color:#fff}
+
+/* ---------- 3. 轨迹页：毛玻璃卡片 ---------- */
+#trackList .pack-item,
+#trackList .folder-row{
+  background:color-mix(in srgb, var(--card) 76%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  backdrop-filter:blur(20px) saturate(1.4);
+}
+body.light #trackList .folder-row{background:color-mix(in srgb, var(--panel-solid) 78%, transparent)}
+body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, transparent)}
+/* 文字截断的渐隐底要跟毛玻璃卡同色，不然会露一条实色 */
+#trackList .p-name-t.fade::after{background:linear-gradient(to right,transparent 0%,color-mix(in srgb, var(--card) 76%, transparent) 82%)}
+#trackList .p-name-t.fade::before{background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb, var(--card) 76%, transparent) 72%)}
+
+/* 右上角：查找 / 导入轨迹 / 文件类型 I —— 半透明毛玻璃 */
+#tracks .tr-import,#tracks .tr-search-btn,#tracks .tr-info-btn{
+  background:color-mix(in srgb, var(--card) 42%, transparent);
+  border-color:var(--line2);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);
+  backdrop-filter:blur(12px) saturate(1.3);
+}
+#tracks .tr-import:active,#tracks .tr-search-btn:active{background:color-mix(in srgb, var(--card) 62%, transparent)}
+#tracks .tr-info-btn[aria-expanded="true"]{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 42%, transparent);
+  background:color-mix(in srgb, var(--accent) 14%, transparent)}
+
+/* ---------- 4. 文件夹列表后面的地球背景：照抄海拔三维地球（globePage）线框样式 ---------- */
+#tracks .m-scroll{position:relative}
+.tr-globe-bg{position:sticky;top:0;height:0;z-index:0;pointer-events:none}
+.tr-globe-cv{position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:min(410px,100%);height:auto;aspect-ratio:1;display:block;opacity:.92}
+#trackList{position:relative;z-index:1}
+
+/* ---------- 5. 底栏选中底板：与拖动滑块同规则（深色白 / 浅色黑） ---------- */
+#tabInd{background:#fff}
+#tabs .tab.active,#tabs .tab.main.active{background:none;border-color:transparent;color:#15201a}
+#tabs .tab.active .hg-tab,#tabs .tab.main.active .hg-tab{color:#15201a}
+body.light #tabInd{background:#15201a}
+body.light #tabs .tab.active,body.light #tabs .tab.main.active{color:#fff}
+body.light #tabs .tab.active .hg-tab,body.light #tabs .tab.main.active .hg-tab{color:#fff}
+
+/* ---------- 6. 颜色收敛（unslop · Color pass）：去光晕/径向洗/色相渐变/彩色阴影；语义色只留状态；图标取文字角色色 ---------- */
+/* 光晕 → 无 */
+.chip.ok .dot{box-shadow:none}
+.btn.guide-on{box-shadow:none}
+body.light .btn.guide-on{box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#foldDropLine{box-shadow:none}
+#modeMenu .mm-dot{box-shadow:none}
+/* SOS 呼吸光：全 App 唯一保留的循环动效（活体信号），收敛成安静的环 */
+@keyframes sosPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,93,93,.40)}50%{box-shadow:0 0 0 8px rgba(255,93,93,0)}}
+/* 径向色洗 → 平面/近中性微渐变 */
+#reveal{background:linear-gradient(163deg,#0d110e 0%,#090d0a 58%,#050806 100%)}
+body.light #reveal{background:linear-gradient(163deg,#fbfdfb 0%,#f3f6f4 56%,#eaf0ec 100%)}
+.hg3d-box{background:rgba(255,255,255,.035)}
+body.light .hg3d-box{background:rgba(18,22,26,.03)}
+/* 色相渐变 → 单色 */
+.folder-group{background:color-mix(in srgb, var(--panel-solid) 55%, transparent);border-color:var(--line2)}
+.prog-bar i{background:var(--accent)}
+#about .m-head,#keyguide .m-head{background:none}
+/* 彩色阴影 → 中性阴影（SOS 实底红保留：语义=紧急） */
+#sosbanner{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.team-act.sos{box-shadow:0 4px 14px rgba(0,0,0,.22)}
+body.light .team-act.sos{box-shadow:0 4px 14px rgba(0,0,0,.14)}
+/* 彩色图标瓷砖 → 中性面 + 文字角色色（--c 系色留给地图数据与状态点） */
+.rv-ic{background:rgba(255,255,255,.07);color:var(--muted)}
+body.light .rv-ic{background:rgba(18,22,26,.05);color:var(--muted)}
+.rv-gest-ic{background:rgba(255,255,255,.07);color:var(--muted)}
+body.light .rv-gest-ic{background:rgba(18,22,26,.05);color:var(--muted)}
+.rv-tool-cell svg{color:var(--muted)}
+.rv-feat svg{color:var(--muted)}
+#about .ab-feat svg{color:var(--muted)}
+.com-entry-ic{background:rgba(255,255,255,.07);color:var(--muted)}
+body.light .com-entry-ic{background:rgba(18,22,26,.05);color:var(--muted)}
+/* 步骤卡彩条 → 中性卡 + 单一 accent 序号 */
+.rv-flow-step{background:rgba(255,255,255,.05);border-color:var(--line)}
+.rv-flow-step .n{background:var(--accent);color:var(--on-accent)}
+body.light .rv-flow-step{background:rgba(18,22,26,.035);border-color:rgba(18,22,26,.12)}
+/* 通信模式卡图标瓷砖 → 中性（状态小圆点保留语义色） */
+.team-act.mode .ta-ic{background:rgba(255,255,255,.07);color:var(--muted)}
+body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3283,9 +3391,9 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
     </div>
     <div class="m-fix">
       <div class="field">
-      <label>轨迹记录<span class="tr-hint" id="trHint">长按开始记录</span></label>
+      <label>轨迹记录<span class="tr-hint" id="trHint">滑动开始记录</span></label>
       <div class="d-btns">
-        <button class="btn white hold" id="trStart" title="长按 1 秒开始记录"><span class="hold-fill"></span><span class="hold-lbl">开始记录</span><span class="hold-txt-dark" aria-hidden="true">开始记录</span></button>
+        <button class="btn white hold" id="trStart" title="拖动滑块开始记录"><span class="hold-fill"></span><span class="hold-lbl">开始记录</span><span class="hold-txt-dark" aria-hidden="true">开始记录</span><span class="sw-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5.5 12.5 12 6 18.5"/><path d="M12 5.5 18.5 12 12 18.5"/></svg></span></button>
         <button class="btn amberline hold" id="trPause" title="长按暂停 / 继续" style="display:none"><span class="hold-fill"></span><span class="hold-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.5"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.5"/></svg></span></button>
         <button class="btn white" id="trWp" style="display:none">路况记录</button>
         <button class="btn red hold" id="trStop" title="长按 1.5 秒结束并保存" style="display:none"><span class="hold-fill"></span><span class="hold-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.6"/></svg></span></button>
@@ -3295,9 +3403,9 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
       <div class="sec-head fold-head"><label>文件夹<span class="sec-n" id="foldCount">0</span></label><button class="btn small" id="newFolderBtn">新增文件夹</button></div>
     </div>
     <div class="m-scroll">
+    <div class="tr-globe-bg" aria-hidden="true"><canvas class="tr-globe-cv" id="trGlobeCv"></canvas></div>
     <div class="field">
       <div id="trackList"></div>
-      <div class="hint2" style="margin-top:8px">点文件夹进入查看；左滑文件夹可以重命名或删除。自己记录的进「本机记录」，导入的进「外部导入」。</div>
     </div>
     </div>
     <div class="m-foot"><button class="btn close" id="tracksClose">关闭</button></div>
@@ -3744,7 +3852,7 @@ body.light .pk-opt.on,body.light #tracks .tr-type b,body.light .ts-item .ts-tx i
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v6.97</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v6.98</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -3913,7 +4021,7 @@ function unproject(x,y,z){
 
 /* ============ 设置（localStorage + 原生备份） ============ */
 const LS_KEY='trailmesh_settings_v2';
-const DEFAULT_KEY='YOUR_TIANDITU_KEY';
+const DEFAULT_KEY='57f1c9747dbbb84f4dc70a969923a7bb';
 let nativeSettingsOk=false;
 let settings={name:'Me',key:DEFAULT_KEY,layer:'sat',theme:'dark',room:'',compass:true,avatar:'',avatarMini:'',avatarTiny:'',recenterMin:3,smooth:1,lineW:4,tipScale:125,arrowSize:3,fabMode:'btn',lang:'zh',foverlay:true,fovAsked:false,anSpeed:true,altSrc:'dem'};
 /* settingsDirty/settingsBase/settingsStaging/settingsSnap 必须声明在下面 _v16 迁移的
@@ -7898,7 +8006,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='6.97';
+let appVer='6.98';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -8062,7 +8170,7 @@ const HG3D_UI_META={
   'coord':{k:'Z4 · 左下读数 (#coord + #scalebar)',t:'比例尺 + 海拔（3D地球入口）+ 经纬度',d:'点海拔数字进入 3D 地球大字高程页；在经纬度区向下轻滑可收起底栏，获得更大地图视野。'},
   'ctr':{k:'Z4 · 居中定位 (#centerBtn)',t:'回到我的位置（一键对齐当前坐标）',d:'浏览远处地形后点一下靶心键立即飞回自身位置，可在设置中开启超时自动回中。'},
   'zoom':{k:'Z4 · 缩放控制 (#zoomBtns)',t:'放大 / 缩小（分析态切换速度曲线）',d:'单手点按缩放地图层级；进入轨迹分析模式后旁边会出现「速度」开关按钮。'},
-  'tabs':{k:'Z4 · 底部三段胶囊 (#tabs)',t:'组队频道 / Hikers Go 主图 / 轨迹库与记录',d:'左：密码组队、Mesh 拓扑与 SOS 求救；中：主地图；右：长按 1s 开始记录、文件夹层叠、分析与海报导出。'}
+  'tabs':{k:'Z4 · 底部三段胶囊 (#tabs)',t:'组队频道 / Hikers Go 主图 / 轨迹库与记录',d:'左：密码组队、Mesh 拓扑与 SOS 求救；中：主地图；右：滑动开始记录、文件夹层叠、分析与海报导出。'}
 };
 const HG3D_ARCH_META={
   'l5':{k:'L5 · 表现与交互层',t:'单文件前端 UI · 8 套主题 · 3D 地球与海报',d:'trailmesh/index.html 单文件承载地图引擎、双图照片查看器与 1080×1520 离屏海报渲染，免打包器零依赖。'},
@@ -8332,7 +8440,7 @@ function rvDetailHTML(k){
     '<div class="rv-flow">'+
       '<div class="rv-flow-step" style="--c:#5eb0ff"><span class="n">1</span><b>下载离线地图</b><i>右侧 T → 离线 → 点中心与半径</i></div>'+
       '<div class="rv-flow-step" style="--c:#ffb454"><span class="n">2</span><b>同密码组队</b><i>底栏左「组队」填相同密码</i></div>'+
-      '<div class="rv-flow-step" style="--c:#4ade80"><span class="n">3</span><b>长按 1s 开记</b><i>底栏右「轨迹」长按开始记录</i></div>'+
+      '<div class="rv-flow-step" style="--c:#4ade80"><span class="n">3</span><b>滑动开记</b><i>底栏右「轨迹」滑动开始记录</i></div>'+
       '<div class="rv-flow-step" style="--c:#ff7a3d"><span class="n">4</span><b>求救与找回</b><i>SOS 一键广播 · 标点串联引导</i></div>'+
     '</div>'+
     '<div class="rv-sec-t">二、右侧径向工具组（点 T 半圆展开）</div>'+
@@ -8346,7 +8454,7 @@ function rvDetailHTML(k){
     '<div class="rv-sec-t">三、高频手势与防误触动效</div>'+
     '<div class="rv-gest-grid">'+
       '<div class="rv-gest" style="--c:#f472b6"><div class="rv-gest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></div><div><b>长按地图 0.65s</b><i>原地落标定点，可改名拍照</i></div></div>'+
-      '<div class="rv-gest" style="--c:#4ade80"><div class="rv-gest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="4"/><path d="M8 12h8"/></svg></div><div><b>长按 1s 开始记录</b><i>填满防误触；结束需按 1.5s</i></div></div>'+
+      '<div class="rv-gest" style="--c:#4ade80"><div class="rv-gest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="4"/><path d="M8 12h8"/></svg></div><div><b>滑动开始记录</b><i>拖满整条防误触；结束需按 1.5s</i></div></div>'+
       '<div class="rv-gest" style="--c:#5eb0ff"><div class="rv-gest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M7 14l5 5 5-5"/></svg></div><div><b>经纬度区下滑</b><i>收起底栏进全屏，点 T 唤醒</i></div></div>'+
       '<div class="rv-gest" style="--c:#ffb454"><div class="rv-gest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 12H6M10 8l-4 4 4 4"/></svg></div><div><b>左滑轨迹/文件夹</b><i>原地改名或两下确认删除</i></div></div>'+
     '</div>'+
@@ -8671,28 +8779,10 @@ function gbDraw(ts){
       const y2=y*ct-z*stl, z2=y*stl+z*ct;
       return {x:cx+x*R, y:cy-y2*R, z:z2};
     }
-    function gridPathD(front){
-      g.beginPath();
-      const add=(a0,o0,a1,o1,steps)=>{
-        let pv=null;
-        for(let i=0;i<=steps;i++){
-          const t=i/steps, p=projD(a0+(a1-a0)*t,o0+(o1-o0)*t);
-          if(pv&&((pv.z>0)===front)&&((p.z>0)===front)){g.moveTo(pv.x,pv.y);g.lineTo(p.x,p.y);}
-          pv=p;
-        }
-      };
-      for(let lon=0;lon<360;lon+=15)add(-90,lon,90,lon,36);
-      for(let la=-75;la<=75;la+=15)add(la,0,la,360,72);
-    }
-    // 背面网格
-    g.lineWidth=1;
-    g.strokeStyle='rgba(0,0,0,'+(0.07*e)+')';gridPathD(false);g.stroke();
-    // 球体：与背景同色（白），靠黑色轮廓线成形
+    // 球体：与背景同色（白），靠黑色轮廓线成形（v6.98：去掉经纬度网格）
     g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);
     g.fillStyle='rgba(255,255,255,'+(0.95*e)+')';g.fill();
     g.strokeStyle='rgba(0,0,0,'+(0.62*e)+')';g.lineWidth=1.4;g.stroke();
-    // 正面网格
-    g.strokeStyle='rgba(0,0,0,'+(0.20*e)+')';g.lineWidth=1;gridPathD(true);g.stroke();
     // 陆地轮廓（黑色线条）
     const c=gbBuild(), A=c.A, B=c.B, C=c.C, rings=c.rings;
     g.beginPath();
@@ -8775,31 +8865,10 @@ function gbDraw(ts){
       const y2=y*ct-z*stl, z2=y*stl+z*ct;
       return {x:cx+x*R, y:cy-y2*R, z:z2};
     }
-    function gridPath(front){
-      g.beginPath();
-      const add=(a0,o0,a1,o1,steps)=>{
-        let pv=null;
-        for(let i=0;i<=steps;i++){
-          const t=i/steps, p=proj(a0+(a1-a0)*t,o0+(o1-o0)*t);
-          if(pv&&((pv.z>0)===front)&&((p.z>0)===front)){g.moveTo(pv.x,pv.y);g.lineTo(p.x,p.y);}
-          pv=p;
-        }
-      };
-      for(let lon=0;lon<360;lon+=15)add(-90,lon,90,lon,36);
-      for(let la=-75;la<=75;la+=15)add(la,0,la,360,72);
-    }
-
-    // 背面网格
-    g.lineWidth=1;
-    g.strokeStyle='rgba(160,180,230,'+(0.07*e)+')';gridPath(false);g.stroke();
-
-    // 球体
+    // 球体（v6.98：去掉经纬度网格）
     g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);
     g.fillStyle='rgba(9,14,26,'+(0.80*e)+')';g.fill();
     g.strokeStyle='rgba(206,220,250,'+(0.30*e)+')';g.lineWidth=1;g.stroke();
-
-    // 正面网格
-    g.strokeStyle='rgba(200,216,250,'+(0.20*e)+')';g.lineWidth=1;gridPath(true);g.stroke();
 
     // 陆地：所有环一条 path，只画朝向镜头的点
     const c=gbBuild(), A=c.A, B=c.B, C=c.C, rings=c.rings;
@@ -10308,7 +10377,7 @@ function applyRecUI(){
   const wasRec=document.getElementById('trStop').style.display==='block';
   document.getElementById('trStart').style.display=rec.on?'none':'block';
   const th=document.getElementById('trHint');
-  if(th)th.textContent=rec.on?'长按结束记录':'长按开始记录';
+  if(th)th.textContent=rec.on?'长按结束记录':'滑动开始记录';
   document.getElementById('trPause').style.display=rec.on?'block':'none';
   document.getElementById('trStop').style.display=rec.on?'block':'none';
   if(rec.on&&!wasRec){
@@ -11715,7 +11784,7 @@ function trackCardEl(t){
           (analyzing?'<span class="p-name-tag" style="color:var(--accent)">· 分析中</span>':(active?'<span class="p-name-tag" style="color:var(--accent)">· 地图显示中</span>':''))+
         '</div>')+
       '<div class="p-sub">'+(authorOf(t).name?('作者 '+escHtml(authorOf(t).name)+' · '):'')+fmtDateTime(t.created)+'</div>'+
-      '<div class="p-meta">'+fmtLen(t.dist)+' · '+(t.noTime?'无时间标签':fmtDur(t.dur))+((t.wp&&t.wp.length)?(' · '+t.wp.length+' 条路况'):'')+' · <span style="color:var(--accent);font-weight:600">'+fmtSize(trackSizeBytes(t))+'</span></div>'+
+      '<div class="p-meta">'+fmtLen(t.dist)+' · '+(t.noTime?'无时间标签':fmtDur(t.dur))+((t.wp&&t.wp.length)?(' · '+t.wp.length+' 条路况'):'')+' · <span>'+fmtSize(trackSizeBytes(t))+'</span></div>'+
     '</div></div>'+
     '<span class="p-grip" aria-hidden="true"></span>'+
     '<div class="p-btns">'+
@@ -12181,8 +12250,68 @@ function trackSwipeWrap(t){
   tw.appendChild(trackCardEl(t));
   return tw;
 }
+/* 轨迹页背景地球（v6.98）：照抄海拔三维地球（gbDraw）的线框样式与 GBLAND 大陆数据，静态一帧 */
+function drawTracksGlobe(){
+  const cv=document.getElementById('trGlobeCv');if(!cv||!cv.clientWidth)return;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  const w=cv.clientWidth,h=cv.clientHeight||w;
+  // 地球在列表可视区垂直居中（sticky 贴滚动区顶，偏移半个视口减半个球）
+  const sc=cv.closest?cv.closest('.m-scroll'):null;
+  if(sc&&sc.clientHeight)cv.style.top=Math.round(Math.max(0,(sc.clientHeight-h)/2))+'px';
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext('2d');if(!g)return;
+  g.setTransform(dpr,0,0,dpr,0,0);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)*0.46;
+  const spin=0.35,tilt=0.5;                 // 固定视角：欧洲/非洲朝前、微微俯视
+  const cS=Math.cos(spin),sS=Math.sin(spin),ct=Math.cos(tilt),stl=Math.sin(tilt);
+  // 配色跟着主题走（v6.98）：球体填充=主题背景色 --bg（球体与背景同色的思路），
+  // 大陆描边=--text 调透明度，光晕=--accent；深浅 8 套主题自动协调
+  const cs=getComputedStyle(document.body);
+  const v=n=>(cs.getPropertyValue(n)||'').trim();
+  const aOf=(col,a)=>{
+    col=(col||'').trim();
+    if(col[0]==='#'){
+      let h=col.slice(1);
+      if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+      const n=parseInt(h,16);
+      if(isFinite(n))return'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+    }
+    const m=col.match(/rgba?\(([^)]+)\)/);
+    if(m){const p=m[1].split(',').map(s=>parseFloat(s));
+      return'rgba('+(p[0]|0)+','+(p[1]|0)+','+(p[2]|0)+','+a+')';}
+    return col;
+  };
+  const bgC=v('--bg')||'#131518';
+  const textC=v('--text')||'#eceef1';
+  const accentC=v('--accent')||'#c9a26b';
+  // 球体 + 大陆线条（v6.98：不画经纬度网格、不画光晕——光晕铺满方形画布会露出「方框」）
+  g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);
+  g.fillStyle=aOf(bgC,.78);g.fill();
+  g.strokeStyle=aOf(textC,.30);g.lineWidth=1;g.stroke();
+  const c=gbBuild(),A=c.A,B=c.B,C=c.C,rings=c.rings;
+  g.beginPath();
+  for(let r=0;r<rings.length;r++){
+    const a0=rings[r][0],a1=rings[r][1];
+    let down=false;
+    for(let i=a0;i<a1;i++){
+      const a=A[i],b=B[i],cc=C[i];
+      const z0=b*cS-a*sS;
+      const y2=cc*ct-z0*stl;
+      const z2=cc*stl+z0*ct;
+      if(z2>0){
+        const xx=cx+(a*cS+b*sS)*R,yy=cy-y2*R;
+        if(!down){g.moveTo(xx,yy);down=true;}else g.lineTo(xx,yy);
+      }else down=false;
+    }
+  }
+  g.strokeStyle=aOf(textC,.66);
+  g.lineWidth=1.1;g.lineJoin='round';g.lineCap='round';g.stroke();
+}
+let __trGlobeRT=0;
+window.addEventListener('resize',()=>{clearTimeout(__trGlobeRT);__trGlobeRT=setTimeout(()=>{try{drawTracksGlobe();}catch(e){}},200);});
 function bindTrackListTails(box){
   fitTrackThumbs();
+  try{drawTracksGlobe();}catch(e){}
   // 改名输入框：绑定回车/Esc/失焦确认 + 填入当前名称
   // （之前只有文件夹分支绑过，轨迹卡输入框是"死"的：回车失焦都不生效，永远卡在输入框）
   box.querySelectorAll('.in-name').forEach(ie=>{
@@ -14923,7 +15052,7 @@ function importTrackText(){
 function openTracks(){
   deckOpen=false;trInfoClose();
   if(batchMode){batchMode=false;batchSel.clear();document.body.classList.remove('batch-on');}
-  if(pageCur==='tracks'){renderTracks();document.getElementById('tracks').classList.add('open');try{fitTrackThumbs();}catch(e){}return;}
+  if(pageCur==='tracks'){renderTracks();document.getElementById('tracks').classList.add('open');try{fitTrackThumbs();}catch(e){}try{drawTracksGlobe();}catch(e){}return;}
   setPage('tracks');
 }
 /* ===== 三页切换：主界面 / 组队 / 轨迹 ===== */
@@ -16292,7 +16421,68 @@ function bindHold(btn,ms,cb,hapticMs,noPrevent,syncEl){
   });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,reset));
 }
-bindHold(document.getElementById('trStart'),1000,startRec,800);   // 长按 1 秒开始
+/* 拖动填充（v6.98）：滑块拖满触发，不到阈值像皮筋弹回；形状仍是原来的凹坑按钮 */
+function bindSwipeFill(btn,cb,threshold){
+  if(!btn)return;
+  threshold=threshold||0.92;
+  const knob=btn.querySelector('.sw-knob');
+  const fill=btn.querySelector('.hold-fill');
+  let dragging=false,prog=0,pid=-1,x0=0,p0=0,moved=0;
+  const metrics=()=>{
+    const r=btn.getBoundingClientRect();
+    const kw=knob?knob.offsetWidth:52;
+    return{r,kw,travel:Math.max(1,r.width-kw-6)};
+  };
+  const setProg=k=>{
+    prog=Math.max(0,Math.min(1,k));
+    const{kw,travel}=metrics();
+    if(fill)fill.style.width=(prog*100).toFixed(2)+'%';
+    btn.style.setProperty('--fill',(prog*100).toFixed(2)+'%');
+    if(knob)knob.style.transform='translate('+(3+prog*travel).toFixed(1)+'px,0)';
+  };
+  const springBack=()=>{
+    const from=prog,t0=performance.now(),dur=260;
+    const tick=t=>{
+      const p=Math.min(1,(t-t0)/dur);
+      setProg(from*Math.pow(1-p,2.1));
+      if(p<1)requestAnimationFrame(tick);
+      else{setProg(0);btn.style.setProperty('--fill','0%');}
+    };
+    requestAnimationFrame(tick);
+  };
+  const fire=()=>{
+    dragging=false;
+    vib(150);
+    setProg(1);
+    if(fill)fill.style.width='100%';
+    btn.style.setProperty('--fill','100%');
+    setTimeout(()=>{setProg(0);btn.style.setProperty('--fill','0%');},240);
+    cb();
+  };
+  btn.addEventListener('pointerdown',e=>{
+    if(dragging)return;
+    e.preventDefault();e.stopPropagation();
+    dragging=true;pid=e.pointerId;x0=e.clientX;p0=prog;moved=0;
+    try{btn.setPointerCapture(pid);}catch(err){}
+    if(fill){clearTimeout(fill.__rt);fill.style.transition='none';}
+  });
+  btn.addEventListener('pointermove',e=>{
+    if(!dragging||e.pointerId!==pid)return;
+    e.preventDefault();
+    moved=Math.abs(e.clientX-x0);
+    const{travel}=metrics();
+    setProg(p0+(e.clientX-x0)/travel);
+    if(prog>=threshold&&moved>18)fire();
+  });
+  ['pointerup','pointercancel'].forEach(ev=>btn.addEventListener(ev,e=>{
+    if(!dragging||(e.pointerId!==undefined&&e.pointerId!==pid))return;
+    dragging=false;
+    try{btn.releasePointerCapture(pid);}catch(err){}
+    if(prog>=threshold&&moved>18){fire();return;}
+    springBack();
+  }));
+}
+bindSwipeFill(document.getElementById('trStart'),startRec);        // 拖动滑块开始记录（v6.98）
 bindHold(document.getElementById('trStop'),1500,stopRec,530);     // 长按 1.5 秒结束（震动 0.8s 的 2/3）
 bindHold(document.getElementById('trPause'),800,togglePauseRec,24);   // 长按 0.8 秒暂停/继续，防误触
 

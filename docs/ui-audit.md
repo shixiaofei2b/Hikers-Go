@@ -953,3 +953,40 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 只能绕自己转，不能平移看远处 | 单指拖动改成**平移地面**（和谷歌地球一致）：取拖动起点/终点用 `screenToGeo()` 打到地面 y=0 求交，差值加到相机目标点上；双指仍是转向（画圈）/俯仰（上下）/缩放（捏合） |
 | 等高线凌乱不清晰 | 换成**高程分层配色 + 光照阴影**的山体：100×100 网格逐面片着色，按海拔取色带（暗绿谷地→黄褐山坡→灰白雪顶），再用西北方向光源算 Lambert 明暗；等高线只保留**每 5 条一条**的索引线，用淡色描一遍。逐面片远→近绘制保证遮挡正确 |
 | 性能 | 10000 个面片，实测单帧 4ms（桌面无 GPU 加速），拖动时也够用 |
+
+---
+
+# 第五十五轮：UI 美化 —— SOS 实底 / 拖动开始记录 / 轨迹页毛玻璃（v6.98）
+
+| 需求 | 处理 |
+|---|---|
+| 组队页 SOS 按钮做成不透明 | `.team-act.sos` 从半透明红改为实底 `#e04545`（active 态 `#ff5d5d`），图标/文字全白，深浅两套主题一致 |
+| 开始记录改拖动填充（不再长按） | 新增 `bindSwipeFill()`：**圆角方形**滑块（52×45、r12，贴合凹坑内壁 3px；深色主题白色、浅色主题黑色），拖动时琥珀填充跟手，拖满 92% 触发 `startRec`，中途松手皮筋弹回；按钮外框/凹坑形状不变。暂停/结束仍是长按（防误触） |
+| 文件夹页卡片全部透明毛玻璃 | `#trackList .folder-row`、`#trackList .pack-item` 改 `color-mix(var(--card) 55%, transparent)` + `backdrop-filter:blur(16px) saturate(1.35)`；文字截断渐隐底同步改半透明，避免露实色条 |
+| 右上角三键毛玻璃 | 查找 / 导入轨迹 / I 按钮：半透明底 + blur(12px)，展开态换琥珀描边 |
+| 文件夹列表背景加地球 | `.m-scroll` 内 sticky 定位的 canvas，**照抄海拔三维地球（gbDraw）样式**：复用 GBLAND 真实海岸线数据 + 同款投影/图层顺序（背网→球体→正网→陆地描边）；球体填充=主题背景色 --bg、大陆描边=--text 透明度、光晕=--accent（跟随主题，不写死颜色）；**不画经纬度网格，只留大陆线条**；光晕渐变曾铺满方形画布露出「方框」边界，已删掉光晕。海拔三维地球界面（gbDraw）的经纬网格同步去掉（日夜两种模式）。注意 `openTracks` 先 render 后加 `open`，canvas 在 display:none 下宽度为 0 会跳过绘制——已在 add('.open') 后补画一帧 |
+| 删掉文件夹列表下面小字 | 移除「点文件夹进入查看……」提示行 |
+| 底栏选中按钮背景 | `#tabInd` 滑动底板与拖动滑块同规则：深色主题实底白（字/图标 `#15201a`）、浅色主题实底黑 `#15201a`（字/图标白）；替换原半透明 `rgba(255,255,255,.12)` / `rgba(18,22,26,.075)` |
+
+版本同步：`appVer=6.98` + `rvVer` + Manifest versionCode 238。手势文案（`trHint`、操作说明）「长按 1s 开始记录」→「滑动开始记录」。
+
+验收：Playwright 移动端视口（390×844@2），pageerror=0；拖动中填充 51% 跟手、中途松手回弹 0%、拖满触发 rec.on；SOS computed background = rgb(224,69,69) 不透明。
+
+---
+
+# 第五十六轮：颜色收敛（unslop · Color pass，v6.98 同版）
+
+用户判定主题配色不符合简约设计规范，按 unslop 流程做 Color pass（方向：沉稳、精确、耐候；石墨仪器面板 + 黄昏山路琥珀；签名=线框地球+单一琥珀 accent）。
+
+| 处理 | 内容 |
+|---|---|
+| 浅色主题表面软化 | mist/moss/grey/coffee 的 --bg/panel/panel-solid/card/sunken 饱和度约降一半（保留明显色相、不刺眼）；dark/navy/sand/light 不动 |
+| 去光晕 | chip.ok dot / .btn.guide-on / #foldDropLine / #modeMenu .mm-dot / lg-card 系；sosPulse 收敛为安静的环（全 App 唯一循环动效=活体信号） |
+| 去径向色洗 | #reveal 琥珀径向、hg3d-box accent 径向 → 平面/近中性微渐变 |
+| 去色相渐变 | .folder-group 琥珀渐变背板、.prog-bar i accent→白、about/keyguide 头部 accent 渐变 → 单色 |
+| 彩色阴影 → 中性 | #sosbanner 红阴影、.team-act.sos 红阴影（SOS 实底红保留：语义=紧急） |
+| 彩色图标瓷砖 → 中性面+文字角色色 | rv-ic / rv-gest-ic / rv-tool-cell svg / rv-feat svg / ab-feat svg / com-entry-ic / team-act.mode .ta-ic；rv-flow-step 彩条→中性卡+accent 序号 |
+| accent 收敛 | 轨迹卡文件大小的 accent 文字降为 muted；accent 留给主操作/选中态/序号 |
+| 保留 | 地图数据色（队友箭头、图例、轨迹缩略图、成员头像=身份色）、语义状态点/角标、SOS 实底红、主题色选择器色块 |
+
+验证：Playwright 全套截图（dark/light/sand/mist/SOS/globe），pageerror=0。
