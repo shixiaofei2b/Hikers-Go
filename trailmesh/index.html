@@ -87,16 +87,16 @@ body.theme-coffee{ /* 咖色＝深咖主体 + 浅米色按钮（v7.12：色调�
   --accent:#f2e2bd;
   --on-accent:#221808;
 }
-body.theme-navy{         /* oklch 墨蓝：L16 C0.022 250 */
-  --sunken:#02060c;
-  --bg:#060e17;
-  --panel-solid:#0f1923;
-  --card:#18222d;
-  --text:#e5eaf0;
-  --muted:#acb2b7;
-  --faint:#888d92;
-  --accent:#85a9cc;
-  --on-accent:#090e12;
+body.light.theme-navy{   /* 白兰（v7.13）：白色主体 + 蓝色点缀（原墨蓝反转） */
+  --sunken:#e3ebf4;
+  --bg:#f4f8fc;
+  --panel-solid:#ffffff;
+  --card:#e9f0f7;
+  --text:#0d1520;
+  --muted:#51637a;
+  --faint:#63748a;
+  --accent:#2d6cb5;     /* 蓝色点缀 */
+  --on-accent:#ffffff;
 }
 body.light.theme-sand{   /* oklch 暖砂：微暖白 L95 C0.014 85 */
   --sunken:#e1dcd1;
@@ -536,7 +536,7 @@ body.light #chat .c-input input{background:var(--sunken);border-color:var(--line
 .theme-radios .rbtn.active{color:var(--text)}
 .theme-btn[data-theme="dark"]{--tb:#ffffff;--tb-bg:#000000}
 .theme-btn[data-theme="light"]{--tb:#000000;--tb-bg:#ffffff}
-.theme-btn[data-theme="navy"]{--tb:#85a9cc;--tb-bg:#060e17}
+.theme-btn[data-theme="navy"]{--tb:#2d6cb5;--tb-bg:#f4f8fc}
 .theme-btn[data-theme="sand"]{--tb:#94643a;--tb-bg:#f3efe5}
 .theme-btn[data-theme="grey"]{--tb:#e4e8eb;--tb-bg:#292d32}
 .theme-btn[data-theme="coffee"]{--tb:#f2e2bd;--tb-bg:#302513}
@@ -2001,19 +2001,21 @@ body.light .rv-mini-card{background:rgba(18,22,26,.035)}
   transition:transform .38s cubic-bezier(.22,.7,.25,1),opacity .2s ease}
 #settings.set-detail-open .set-detail{transform:none;opacity:1;pointer-events:auto}
 #settings.set-detail-open .set-home{opacity:0;pointer-events:none}
-#settings .set-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin:0 0 8px;
-  border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);
-  font-family:var(--font);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+/* v7.13：首页两列方卡（与下方 set-list 网格配套，此旧块仅兜底） */
+#settings .set-item{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;min-height:148px;padding:20px 12px 18px;
+  border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--text);
+  font-family:var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:background .15s ease,transform .12s ease}
-#settings .set-item:active{transform:scale(.99);background:color-mix(in srgb, var(--accent) 7%, transparent)}
-#settings .set-item .si-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+#settings .set-item:active{transform:scale(.97);background:color-mix(in srgb, var(--accent) 8%, transparent)}
+#settings .set-item .si-ic{flex:none;width:56px;height:56px;border-radius:17px;display:grid;place-items:center;
   background:color-mix(in srgb, var(--accent) 12%, transparent);color:var(--accent)}
-#settings .set-item .si-ic svg{width:18px;height:18px}
-#settings .set-item .si-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#settings .set-item .si-tx b{font-size:13.5px;font-weight:600;letter-spacing:.01em}
-#settings .set-item .si-tx i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#settings .set-item .si-n{flex:none;font-size:10.5px;font-family:var(--mono);color:var(--faint)}
-#settings .set-item .si-arrow{flex:none;font-size:17px;line-height:1;color:var(--faint);padding-left:1px}
+#settings .set-item .si-ic svg{width:28px;height:28px}
+#settings .set-item .si-tx{flex:none;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center}
+#settings .set-item .si-tx b{font-size:13px;font-weight:650;letter-spacing:.01em}
+#settings .set-item .si-tx i{font-style:normal;font-size:10px;line-height:1.35;color:var(--muted);
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings .set-item .si-n,#settings .set-item .si-arrow{display:none}
 #settings .set-tip{margin:18px 4px 0;text-align:center;font-size:10.5px;line-height:1.7;color:var(--faint)}
 #settings .set-head{display:flex;align-items:flex-start}
 #settings .set-back{flex:none;width:0;height:28px;margin-top:1px;border:0;background:none;color:var(--text);
@@ -2029,8 +2031,8 @@ body.light .rv-mini-card{background:rgba(18,22,26,.035)}
   color:var(--text);line-height:1.1;transform-origin:0 0;will-change:transform;
   transition:transform .3s cubic-bezier(.22,.7,.25,1)}
 body.light #settings .set-item{background:var(--panel-solid);border-color:var(--line)}
-body.light #settings .set-item:active{background:rgba(214,140,20,.06)}
-body.light #settings .set-item .si-ic{background:rgba(214,140,20,.10);color:var(--accent)}
+body.light #settings .set-item:active{background:color-mix(in srgb, var(--accent) 7%, transparent)}
+body.light #settings .set-item .si-ic{background:color-mix(in srgb, var(--accent) 10%, transparent);color:var(--accent)}
 #setSave[disabled]{background:color-mix(in srgb, var(--accent) 10%, transparent);border-color:color-mix(in srgb, var(--accent) 18%, transparent);color:color-mix(in srgb, var(--accent) 42%, transparent);box-shadow:none;cursor:default}
 body.light #setSave[disabled]{background:rgba(214,140,20,.07);border-color:rgba(214,140,20,.16);color:rgba(168,100,0,.45)}
 
@@ -2093,12 +2095,13 @@ body.light #tabs{background:var(--panel)!important;border-color:var(--line)!impo
 #hud{bottom:calc(72px + var(--sab))}
 
 /* ---------- 3. 设置：全屏 + 齿轮变叉 + 标题上飞 ---------- */
-#settings{padding:calc(17vh + var(--sat)) 12px calc(10px + var(--sab));align-items:flex-start;background:rgba(5,9,7,.62);z-index:38}
-#settings .modal{position:relative;width:min(440px,100%);height:auto;max-height:calc(100dvh - (17vh + var(--sat)) - 16px);
-  border:1px solid var(--line);border-radius:18px;
-  box-shadow:0 26px 64px rgba(0,0,0,.58);background:var(--panel-solid);padding:0}
-#settings.open .modal{animation:setWinIn .26s cubic-bezier(.2,.82,.24,1) both}
-@keyframes setWinIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+/* v7.13：设置改「关于」同款圆形揭示 + 全屏——圆心=右上齿轮按钮，半径 0→屏角 */
+#settings{padding:0;align-items:stretch;justify-content:stretch;
+  background:var(--panel-solid);z-index:92;
+  clip-path:circle(0px at calc(100% - 40px) 42px);will-change:clip-path}
+#settings .modal{position:relative;width:100%;height:100%;max-height:none;
+  border:0;border-radius:0;box-shadow:none;background:var(--panel-solid);padding:0}
+#settings.open .modal{animation:none}
 #settings .set-back{position:absolute;left:12px;top:12px;width:34px;height:30px;margin:0;padding:0;
   border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);
   display:grid;place-items:center;cursor:pointer;z-index:5;
@@ -2108,7 +2111,7 @@ body.light #tabs{background:var(--panel)!important;border-color:var(--line)!impo
 #settings.back-on .set-back{opacity:1;pointer-events:auto;transform:none}
 #settings .set-back:active{transform:scale(.94)}
 #settings .m-head{padding:12px 16px 12px 18px;min-height:56px;display:flex;align-items:center;
-  border-bottom:0;background:none;border-radius:18px 18px 0 0}
+  border-bottom:0;background:none;border-radius:0}
 #settings .set-head{display:flex;align-items:center;width:100%}
 #settings .set-head-tx{width:100%}
 #settings.back-on .m-head{padding-left:54px}
@@ -2117,24 +2120,26 @@ body.light #tabs{background:var(--panel)!important;border-color:var(--line)!impo
 #settings .m-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;padding:0;
   transition:height .26s cubic-bezier(.2,.82,.24,1)}
 #settings.set-detail-open .m-body{height:min(560px,calc(86dvh - 150px))}
-#settings .set-home{position:static;padding:2px 16px 18px;transition:opacity .2s ease}
+#settings .set-home{position:static;padding:14px 16px 18px;transition:opacity .2s ease;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #settings.closing-detail .set-detail{transition:transform .2s cubic-bezier(.3,.8,.3,1),opacity .12s ease}
 #settings.closing-detail .set-home{transition:opacity .16s ease .04s}
-#settings .set-list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-#settings .set-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin:0;
-  border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--text);
-  font-family:var(--font);text-align:left;cursor:pointer;
-  transition:background .14s ease}
-#settings .set-item:first-child{border-top:0}
-#settings .set-item:active{background:rgba(255,255,255,.05);transform:none}
-#settings .set-item .si-ic{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
-  background:color-mix(in srgb, var(--accent) 10%, transparent);color:var(--accent)}
-#settings .set-item .si-ic svg{width:17px;height:17px}
-#settings .set-item .si-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-#settings .set-item .si-tx b{font-size:13.5px;font-weight:600;letter-spacing:.01em;color:var(--text)}
-#settings .set-item .si-tx i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#settings .set-item .si-n{flex:none;font-size:11px;font-family:var(--mono);color:var(--faint)}
-#settings .set-item .si-arrow{flex:none;font-size:16px;line-height:1;color:var(--faint);opacity:.7}
+/* v7.13 首页：两列圆角方卡，大图标在上、文字在下 */
+#settings .set-list{display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  background:none;border:0;border-radius:0;overflow:visible}
+#settings .set-item{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;min-height:148px;padding:20px 12px 18px;
+  border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);
+  font-family:var(--font);text-align:center;cursor:pointer;
+  transition:background .14s ease,transform .12s ease}
+#settings .set-item:active{transform:scale(.97);background:color-mix(in srgb, var(--accent) 8%, transparent)}
+#settings .set-item .si-ic{flex:none;width:56px;height:56px;border-radius:17px;display:grid;place-items:center;
+  background:color-mix(in srgb, var(--accent) 12%, transparent);color:var(--accent)}
+#settings .set-item .si-ic svg{width:28px;height:28px}
+#settings .set-item .si-tx{flex:none;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center}
+#settings .set-item .si-tx b{font-size:13px;font-weight:650;letter-spacing:.01em;color:var(--text)}
+#settings .set-item .si-tx i{font-style:normal;font-size:10px;line-height:1.35;color:var(--muted);
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings .set-item .si-n,#settings .set-item .si-arrow{display:none}
 #settings .set-tip{margin:16px 4px 0;text-align:center;font-size:10.5px;line-height:1.7;color:var(--faint)}
 #settings .set-detail{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:2px 18px 22px;background:var(--panel-solid);
@@ -2534,7 +2539,7 @@ body.light .btn.hold.amberline .hold-fill{background:color-mix(in srgb, var(--ac
 
 /* ---------- 3. 设置底栏重排：上面一行安静的「恢复默认」，下面主次两键 ---------- */
 #settings .set-foot{flex-direction:column;align-items:stretch;gap:8px;
-  padding:10px 16px 12px;border-radius:0 0 18px 18px}
+  padding:10px 16px calc(12px + var(--sab));border-radius:0}
 #settings .set-reset{align-self:center;background:none;border:0;padding:3px 8px;
   font-family:var(--font);font-size:11.5px;font-weight:500;letter-spacing:.02em;
   color:var(--faint);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -3318,7 +3323,7 @@ body.theme-moss #trackList .btn.navbtn.on,body.theme-moss #wp .btn.wp-fill{
       <div class="hint2">天地图密钥要求：<b>① 应用类型选「浏览器端」</b>；<b>② 域名白名单【留空】</b>（不填 = 无域名限制，本地调试与手机端都能出图）。<b>注意：平台不接受 localhost/127.0.0.1</b>；日后上线再填正式域名（如 www.example.com）。配好后切卫星/矢量底图即联网加载。</div>
     </div>
     <div class="field"><label>图源诊断</label><button class="btn" id="testBtn">测试图源连通性</button><div class="hint2" id="testInfo">点击测试 Esri / 必应 / 天地图 是否可访问</div></div>
-    <div class="field"><label>界面主题</label><div class="radios theme-radios"><button class="rbtn theme-btn" data-theme="dark">黑色</button><button class="rbtn theme-btn" data-theme="light">白色</button><button class="rbtn theme-btn" data-theme="navy">墨蓝</button><button class="rbtn theme-btn" data-theme="sand">暖砂</button><button class="rbtn theme-btn" data-theme="grey">灰色</button><button class="rbtn theme-btn" data-theme="coffee">咖色</button><button class="rbtn theme-btn" data-theme="mist">雾蓝</button><button class="rbtn theme-btn" data-theme="moss">苔绿</button></div><div class="hint2">黑色 = 黑底白按钮；白色 = 白底黑按钮；暖砂 = 浅暖底。灰色、咖色、雾蓝、苔绿 = 深色底 + 浅色按钮（各自带一点色温）；墨蓝适合夜路与外勤。</div></div>
+    <div class="field"><label>界面主题</label><div class="radios theme-radios"><button class="rbtn theme-btn" data-theme="dark">黑色</button><button class="rbtn theme-btn" data-theme="light">白色</button><button class="rbtn theme-btn" data-theme="navy">白兰</button><button class="rbtn theme-btn" data-theme="sand">暖砂</button><button class="rbtn theme-btn" data-theme="grey">灰色</button><button class="rbtn theme-btn" data-theme="coffee">咖色</button><button class="rbtn theme-btn" data-theme="mist">雾蓝</button><button class="rbtn theme-btn" data-theme="moss">苔绿</button></div><div class="hint2">黑色 = 黑底白按钮；白色 = 白底黑按钮；白兰 = 白底蓝点缀；暖砂 = 浅暖底。灰色、咖色、雾蓝、苔绿 = 深色底 + 浅色按钮（各自带一点色温）。</div></div>
     <div class="field"><label>自动回到我的位置</label>
       <button class="btn pick-btn" id="setRecenterBtn">3 分钟不动后自动居中</button>
       <div class="hint2">箭头跑出屏幕中央一定范围、且连续这段时间没有操作，地图会自动把你移回中央；点任何功能都会重新计时。</div>
@@ -4008,7 +4013,7 @@ body.theme-moss #trackList .btn.navbtn.on,body.theme-moss #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.12</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.13</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -4031,7 +4036,7 @@ const TR_EN={
 '互联网 · 连接中…':'Internet · connecting…',
 
 '，卸载或重置后重新安装，App 会提示恢复。记录结束、退到后台时会自动备份（最快 10 分钟一次）。离线地图包不在这份备份里（体积大，卸载后重新下载即可）。':'. After uninstall/reset the app offers to restore. It also auto-backs-up when recording ends or the app backgrounds (at most once per 10 min). Offline map packs are not in this backup (too big — just re-download).',
-'黑色 = 黑底白按钮；白色 = 白底黑按钮；暖砂 = 浅暖底。灰色、咖色、雾蓝、苔绿 = 深色底 + 浅色按钮（各自带一点色温）；墨蓝适合夜路与外勤。':'Black = black bg + white buttons; White = white bg + black buttons; Sand = light warm bg. Grey, Coffee, Mist and Moss = dark bg + light buttons (each with its own tint); Navy suits night trails & field work.',
+'黑色 = 黑底白按钮；白色 = 白底黑按钮；白兰 = 白底蓝点缀；暖砂 = 浅暖底。灰色、咖色、雾蓝、苔绿 = 深色底 + 浅色按钮（各自带一点色温）。':'Black = black bg + white buttons; White = white bg + black buttons; White Blue = white bg with blue accents; Sand = light warm bg. Grey, Coffee, Mist and Moss = dark bg + light buttons (each with its own tint).',
 '，点一下直接回到 App；回到 App 自动收起，暂停或结束记录也会收起。首次使用需要允许「显示在其他应用上层」。':'. Tap it to jump back; it retracts when you return or pause/finish. First use needs "Display over other apps".',
 '点地图选中心 → 选清晰度 z13–z15 → 选半径 10–100km，息屏也能断点续传，无网照看高清图。':'Tap the map for center → pick z13–z15 → pick 10–100 km radius. Resumable with the screen off; HD maps offline.',
 '有些手机会把备份后缀改成 .bin，「从备份恢复」同样能列出来；实在找不到就点「手动选择备份文件」。':'Some phones rename backups to .bin — "Restore from backup" still lists them; otherwise tap "Choose backup file manually".',
@@ -5086,6 +5091,7 @@ const TR_EN={
 '命名':'Name',
 '咖色':'Coffee',
 '地图':'Map',
+'白兰':'White Blue',
 '墨蓝':'Navy',
 '大熊':'Big Bear',
 '完成':'Done',
@@ -5480,7 +5486,7 @@ function persistSettings(){
 }
 const THEME_COLORS={
   dark:{bg:'#131518',tileBlank:'#1d2125',labelBg:'rgba(11,17,14,.72)',labelText:'#eaf2ec',labelLost:'#f09595',markText:'#ffd0b5',nFill:'#eaf2ec',nText:'#8ea696',trail1:'rgba(120,80,44,.5)',trail2:'rgba(255,214,150,.45)',edge:'rgba(255,255,255,.14)',edgeNet:'rgba(94,176,255,.3)',grid:'rgba(255,255,255,.07)',gridBold:'rgba(255,255,255,.20)',halo:'rgba(255,255,255,.06)'},
-  navy:{bg:'#0a0f16',tileBlank:'#131c26',labelBg:'rgba(10,16,24,.74)',labelText:'#e8eef6',labelLost:'#f09595',markText:'#ffcfa8',nFill:'#e8eef6',nText:'#93a4b5',trail1:'rgba(120,80,44,.5)',trail2:'rgba(255,214,150,.45)',edge:'rgba(255,255,255,.14)',edgeNet:'rgba(94,176,255,.3)',grid:'rgba(255,255,255,.07)',gridBold:'rgba(255,255,255,.20)',halo:'rgba(255,255,255,.06)'},
+  navy:{bg:'#eef3f8',tileBlank:'#dfe8f1',labelBg:'rgba(255,255,255,.9)',labelText:'#12202e',labelLost:'#c0392b',markText:'#1a4f8a',nFill:'#12202e',nText:'#51637a',trail1:'rgba(45,108,181,.5)',trail2:'rgba(45,108,181,.4)',edge:'rgba(18,32,46,.12)',edgeNet:'rgba(45,108,181,.32)',grid:'rgba(18,32,46,.07)',gridBold:'rgba(18,32,46,.18)',halo:'rgba(45,108,181,.06)'},
   light:{bg:'#f5f6f7',tileBlank:'#e9ebed',labelBg:'rgba(255,255,255,.9)',labelText:'#1c2620',labelLost:'#c0392b',markText:'#7a4212',nFill:'#1c2620',nText:'#5c7265',trail1:'rgba(150,100,50,.5)',trail2:'rgba(140,95,50,.4)',edge:'rgba(18,22,26,.12)',edgeNet:'rgba(47,127,214,.32)',grid:'rgba(18,22,26,.07)',gridBold:'rgba(18,22,26,.18)',halo:'rgba(18,22,26,.05)'}
 };
 function TC(){
@@ -5557,7 +5563,7 @@ function syncMeColorToTheme(){
 }
 function applyTheme(){
   const th=settings.theme||'dark';
-  document.body.classList.toggle('light',th==='light'||th==='sand');   /* 咖/雾蓝/苔绿 v7.10 起为深色主体 */
+  document.body.classList.toggle('light',th==='light'||th==='sand'||th==='navy');   /* 白兰 v7.13 起为白底；咖/雾蓝/苔绿为深色主体 */
   document.body.classList.toggle('theme-navy',th==='navy');
   document.body.classList.toggle('theme-sand',th==='sand');
   document.body.classList.toggle('theme-mist',th==='mist');
@@ -9470,7 +9476,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.12';
+let appVer='7.13';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -10668,6 +10674,58 @@ function setCatBack(){
   },tfs);
 }
 
+/* ===== 设置圆形揭示（v7.13，与 #reveal 同款）：圆心=右上齿轮 #setTopBtn ===== */
+let setOn=false,setRaf=0,setR=0,setMax=0,setX=0,setY=0;
+function setPaint(r){
+  const el=document.getElementById('settings');if(!el)return;
+  el.style.clipPath='circle('+Math.max(0,r).toFixed(1)+'px at '+setX.toFixed(1)+'px '+setY.toFixed(1)+'px)';
+}
+function setRevealOpen(){
+  const el=document.getElementById('settings');if(!el)return;
+  const btn=document.getElementById('setTopBtn');
+  const b=btn?btn.getBoundingClientRect():{left:innerWidth-52,top:36,width:46,height:30};
+  setX=b.left+b.width/2;setY=b.top+b.height/2;
+  setMax=Math.hypot(Math.max(setX,innerWidth-setX),Math.max(setY,innerHeight-setY))*1.02;
+  el.style.display='flex';
+  el.classList.add('open');
+  setR=0;setPaint(0);
+  void el.offsetWidth;
+  setOn=true;
+  const t0=performance.now(),dur=430;
+  const ease=p=>1-Math.pow(1-p,3);
+  cancelAnimationFrame(setRaf);
+  const step=ts=>{
+    if(!setOn)return;
+    const p=Math.min(1,(ts-t0)/dur);
+    setR=setMax*ease(p);setPaint(setR);
+    if(p<1)setRaf=requestAnimationFrame(step);
+    else{el.style.clipPath='none';el.style.willChange='auto';}
+  };
+  setRaf=requestAnimationFrame(step);
+}
+function setRevealClose(after){
+  const el=document.getElementById('settings');if(!el)return;
+  if(!setOn){el.classList.remove('open');el.style.display='';if(after)after();return;}
+  setOn=false;
+  cancelAnimationFrame(setRaf);
+  el.style.willChange='clip-path';
+  setPaint(setR);
+  void el.offsetWidth;
+  const from=setR,dur=320,t0=performance.now();
+  const ease=p=>p*p;
+  const step=ts=>{
+    const p=Math.min(1,(ts-t0)/dur);
+    setR=from*(1-ease(p));setPaint(setR);
+    if(p<1){setRaf=requestAnimationFrame(step);return;}
+    el.classList.remove('open','x-on');
+    el.style.display='';
+    el.style.clipPath='';
+    el.style.willChange='';
+    setR=0;
+    if(after)after();
+  };
+  setRaf=requestAnimationFrame(step);
+}
 function openSettings(){
   updateLayerUI();
   settingsBase=settingsSig();settingsDirty=false;
@@ -10677,7 +10735,7 @@ function openSettings(){
   refreshBgLocUI();
   const el=document.getElementById('settings');if(!el)return;
   setCatReset();
-  el.classList.add('open');
+  setRevealOpen();
   setTimeout(()=>{if(el.classList.contains('open'))el.classList.add('x-on');},120);
 }
 function closeSettings(){
@@ -10704,7 +10762,7 @@ function closeSettings(){
     const sv=document.getElementById('setSave');if(sv)sv.disabled=true;
   }
   setCatReset();
-  el.classList.remove('x-on','open');
+  setRevealClose();
 }
 /** 把 settings 的当前值重新刷到所有界面（回滚 / 恢复默认后用） */
 function reapplySettingsUI(){
