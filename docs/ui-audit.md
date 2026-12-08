@@ -1009,3 +1009,33 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 主题选择器 | 8 个预览色块 --tb/--tb-bg 同步新色板 |
 
 版本：appVer=6.99 / rvVer / Manifest versionCode 239。产物 APK 解包校验内嵌 6.99 与新令牌。
+
+---
+
+# 第五十八轮：记录按钮底部固定 + 滑块同色贴合（v7.00）
+
+| 需求 | 处理 |
+|---|---|
+| 滑块颜色跟填充条、不再固定黑白 | sw-knob 改 `background:var(--accent)`（与 hold-fill 同色，滑块即填充的头），图标 `var(--on-accent)` 随主题取反 |
+| 滑块放大贴合外框 | 54px 宽 × 全高，left/top:-1px、height:calc(100%+2px) 与按钮外框上/下/左边缘重合（`#trStart{overflow:visible}`）；JS 行程 travel=r.width-kw，起点归零 |
+| 删除「轨迹记录 滑动开始记录」小字 | 整行 label 移除（trHint JS 已有空值守卫） |
+| 开始记录固定在导航栏之上 | 新增 `.tr-rec-bar` 底栏（m-scroll 之后），列表在其上方滚动；整页模式下 rec-bar 自带 padding-bottom:78px+sab 让开胶囊底栏（注意 1659 行旧规则把 modal padding 清零、86px 底衬在 m-scroll 上——需 `:not(.folder-focus)` 精确覆盖，文件夹内视图仍走旧规则）；folder-focus 下与 m-fix 一起隐藏 |
+| 队友页标题对齐 | 「队友 / 队内频道」21px/700 与 .tr-title 一致；标题下描述小字（chatStatus）删除，updateChatUI 加空值守卫 |
+| 通信模式阴影浮空 + 展开动效 | .team-act 基础加浮空阴影（0 5px 16px / 浅色 0 4px 12px，SOS 保留更强）；#modeWrap.open 选项 mmDrop 向下逐项淡入（50ms 阶梯，含 prefers-reduced-motion） |
+
+版本：7.00 / versionCode 240。验证：Playwright 390×844，滑块 flush top/bottom/left=0、高=钮高 51px、knob=accent rgb(197,157,93)；拖动 --fill 52.98% 跟手；按钮距底栏 16px；标题 21px/700；mmDrop 五级延迟；pageerror=0。
+
+---
+
+# 第五十八轮：记录按钮底部固定 + 滑块同色贴合（v7.00）
+
+| 需求 | 处理 |
+|---|---|
+| 滑块颜色跟填充条、不再固定黑白 | sw-knob 改 `background:var(--accent)`（与 hold-fill 同色，滑块即填充的头），图标 `var(--on-accent)` 随主题取反 |
+| 滑块放大贴合外框 | 54px 宽 × 全高，left/top:-1px、height:calc(100%+2px) 与按钮外框上/下/左边缘重合（`#trStart{overflow:visible}`）；JS 行程 travel=r.width-kw，起点归零 |
+| 删除「轨迹记录 滑动开始记录」小字 | 整行 label 移除（trHint JS 已有空值守卫） |
+| 开始记录固定在导航栏之上 | 新增 `.tr-rec-bar` 底栏（m-scroll 之后），列表在其上方滚动；整页模式下 rec-bar 自带 padding-bottom:78px+sab 让开胶囊底栏（注意 1659 行旧规则把 modal padding 清零、86px 底衬在 m-scroll 上——需 `:not(.folder-focus)` 精确覆盖，文件夹内视图仍走旧规则）；folder-focus 下与 m-fix 一起隐藏 |
+| 队友页标题对齐 | 「队友 / 队内频道」21px/700 与 .tr-title 一致；标题下描述小字（chatStatus）删除，updateChatUI 加空值守卫 |
+| 通信模式阴影浮空 + 展开动效 | .team-act 基础加浮空阴影（0 5px 16px / 浅色 0 4px 12px，SOS 保留更强）；#modeWrap.open 选项 mmDrop 向下逐项淡入（50ms 阶梯，含 prefers-reduced-motion） |
+
+版本：7.00 / versionCode 240。验证：Playwright 390×844，滑块 flush top/bottom/left=0、高=钮高 51px、knob=accent rgb(197,157,93)；拖动 --fill 52.98% 跟手；按钮距底栏 16px；标题 21px/700；mmDrop 五级延迟；pageerror=0。

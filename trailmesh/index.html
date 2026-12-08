@@ -434,7 +434,7 @@ body.light .p-btns .btn.small[data-export],body.light .p-btns .btn.small[data-km
 #chat.open{display:flex}
 #chat .c-panel{width:min(480px,100%);height:min(86vh,780px);height:min(86dvh,780px);background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.42)}
 #chat .c-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex:none}
-#chat .c-head .t{font-size:14px;font-weight:600}
+#chat .c-head .t{font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2;color:var(--text)}
 #chat .c-head .s{font-size:12px;color:var(--muted)}
 #chat .c-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px}
 #chat .c-room{display:flex;align-items:stretch;gap:8px;padding:11px 14px 0;flex:none}
@@ -1740,6 +1740,7 @@ body.light .rv-x{background:var(--panel);color:var(--text)}
 .team-act{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:56px;padding:8px 10px;
   border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);
   font-family:var(--font);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 5px 16px rgba(0,0,0,.18);   /* 阴影浮空（v7.00） */
   transition:background .15s,border-color .15s,transform .12s}
 .team-act:active{transform:scale(.985)}
 .team-act .ta-ic{position:relative;flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
@@ -1761,7 +1762,16 @@ body.light .rv-x{background:var(--panel);color:var(--text)}
 .team-act .ta-btn{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:0;border:0;background:none;
   color:inherit;font-family:var(--font);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .c-teambar .layer-menu{right:0;left:auto;top:calc(100% + 8px);min-width:204px;z-index:60}
-body.light .team-act{background:rgba(255,255,255,.62);border-color:rgba(18,22,26,.12)}
+body.light .team-act{background:rgba(255,255,255,.62);border-color:rgba(18,22,26,.12);box-shadow:0 4px 12px rgba(0,0,0,.10)}
+/* 通信模式展开列表：选项向下逐项淡入（v7.00） */
+#modeWrap.open .layer-menu button{animation:mmDrop .22s cubic-bezier(.22,.7,.25,1) both}
+#modeWrap.open .layer-menu button:nth-child(1){animation-delay:0ms}
+#modeWrap.open .layer-menu button:nth-child(2){animation-delay:50ms}
+#modeWrap.open .layer-menu button:nth-child(3){animation-delay:100ms}
+#modeWrap.open .layer-menu button:nth-child(4){animation-delay:150ms}
+#modeWrap.open .layer-menu button:nth-child(5){animation-delay:200ms}
+@keyframes mmDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#modeWrap.open .layer-menu button{animation:none}}
 body.light .team-act.sos{background:rgba(255,93,93,.07);border-color:rgba(255,93,93,.26)}
 body.light .team-act.sos .ta-tx b{color:#b93434}
 body.light .team-act.sos .ta-tx i{color:rgba(150,60,60,.62)}
@@ -2681,13 +2691,24 @@ body.light .team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
 
 /* ---------- 2. 开始记录：拖动填充滑块（圆角方形，贴合原凹坑按钮） ---------- */
 #trStart{touch-action:none}
-#trStart .sw-knob{position:absolute;left:0;top:50%;width:52px;height:45px;margin-top:-22.5px;
-  border-radius:12px;background:var(--text);color:var(--bg);display:grid;place-items:center;z-index:3;
-  pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.38);will-change:transform;transform:translate(3px,0)}
-#trStart .sw-knob svg{width:20px;height:20px;display:block;stroke:currentColor;fill:none;
+#trStart .sw-knob{position:absolute;left:-1px;top:-1px;width:54px;height:calc(100% + 2px);
+  border-radius:15px 13px 13px 15px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;z-index:3;
+  pointer-events:none;will-change:transform;transform:translate(0,0)}
+#trStart .sw-knob svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;
   stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #trStart .hold-fill{border-radius:12px}
-/* 滑块=取反主题（深色=浅块深字 / 浅色=深块浅字），由令牌着色，不含纯黑纯白 */
+/* 滑块与填充条同色（accent）：滑块即填充的头；放大到上/下/左边缘与外框重合，不固定黑白 */
+#trStart{overflow:visible}
+
+/* ---------- 6. 开始记录固定在导航栏之上（v7.00）：文件夹列表在按钮上方滚动 ---------- */
+#tracks .tr-rec-bar{flex:none;padding:12px 20px 10px;border-top:1px solid var(--line);
+  background:var(--panel-solid);box-shadow:0 -8px 20px rgba(0,0,0,.10)}
+#tracks.open .tr-rec-bar{background:var(--bg);border-top-color:transparent}
+#tracks.folder-focus .tr-rec-bar{display:none}   /* 文件夹内视图与 m-fix 一起隐藏 */
+@media (max-height:720px){#tracks .tr-rec-bar{padding:8px 20px 8px}}
+/* 整页模式：rec-bar 自己让开底部胶囊导航；列表底衬随之收回（文件夹内视图仍走 86px 老规则） */
+body.pg-tracks #tracks.open .tr-rec-bar{padding-bottom:calc(78px + var(--sab, env(safe-area-inset-bottom, 0px)))}
+body.pg-tracks #tracks.open:not(.folder-focus) .m-scroll{padding-bottom:12px}
 
 /* ---------- 3. 轨迹页：毛玻璃卡片 ---------- */
 #trackList .pack-item,
@@ -3012,7 +3033,7 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
 <div id="chat">
   <div class="c-panel">
     <div class="c-head">
-      <div><div class="t">队友 / 队内频道</div><div class="s" id="chatStatus">无网 Mesh · 存储转发 · 多跳中继</div></div>
+      <div class="t">队友 / 队内频道</div>
       <button class="c-close" id="chatClose">×</button>
     </div>
     <div class="c-teambar">
@@ -3358,15 +3379,6 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
       <input type="file" id="trackFile" accept=".gpx,.kmz,.kml,.hgmig,.bin,application/gpx+xml,application/vnd.google-earth.kmz,text/xml,application/octet-stream" style="display:none">
     </div>
     <div class="m-fix">
-      <div class="field">
-      <label>轨迹记录<span class="tr-hint" id="trHint">滑动开始记录</span></label>
-      <div class="d-btns">
-        <button class="btn white hold" id="trStart" title="拖动滑块开始记录"><span class="hold-fill"></span><span class="hold-lbl">开始记录</span><span class="hold-txt-dark" aria-hidden="true">开始记录</span><span class="sw-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5.5 12.5 12 6 18.5"/><path d="M12 5.5 18.5 12 12 18.5"/></svg></span></button>
-        <button class="btn amberline hold" id="trPause" title="长按暂停 / 继续" style="display:none"><span class="hold-fill"></span><span class="hold-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.5"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.5"/></svg></span></button>
-        <button class="btn white" id="trWp" style="display:none">路况记录</button>
-        <button class="btn red hold" id="trStop" title="长按 1.5 秒结束并保存" style="display:none"><span class="hold-fill"></span><span class="hold-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.6"/></svg></span></button>
-      </div>
-    </div>
       <!-- 文件夹标题行固定：不随列表滚动 -->
       <div class="sec-head fold-head"><label>文件夹<span class="sec-n" id="foldCount">0</span></label><button class="btn small" id="newFolderBtn">新增文件夹</button></div>
     </div>
@@ -3375,6 +3387,14 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
     <div class="field">
       <div id="trackList"></div>
     </div>
+    </div>
+    <div class="tr-rec-bar">
+      <div class="d-btns">
+        <button class="btn white hold" id="trStart" title="拖动滑块开始记录"><span class="hold-fill"></span><span class="hold-lbl">开始记录</span><span class="hold-txt-dark" aria-hidden="true">开始记录</span><span class="sw-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5.5 12.5 12 6 18.5"/><path d="M12 5.5 18.5 12 12 18.5"/></svg></span></button>
+        <button class="btn amberline hold" id="trPause" title="长按暂停 / 继续" style="display:none"><span class="hold-fill"></span><span class="hold-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.5"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.5"/></svg></span></button>
+        <button class="btn white" id="trWp" style="display:none">路况记录</button>
+        <button class="btn red hold" id="trStop" title="长按 1.5 秒结束并保存" style="display:none"><span class="hold-fill"></span><span class="hold-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.6"/></svg></span></button>
+      </div>
     </div>
     <div class="m-foot"><button class="btn close" id="tracksClose">关闭</button></div>
   </div>
@@ -3820,7 +3840,7 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v6.99</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.00</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -7239,7 +7259,7 @@ const MODE_LABEL={ble:'BLE',lora:'LoRa',net:'互联网'};
 const MODE_DOT={ble:'#4ade80',lora:'#a78bfa',net:'#5eb0ff'};
 const CHAT_STATUS={ble:'无网 Mesh · 蓝牙存储转发 · 多跳中继',lora:'无网 Mesh · LoRa 存储转发 · 多跳中继',net:'互联网 · 云端实时广播 · 全队同步'};
 const CHAT_PH={ble:'输入消息，将经 BLE Mesh 广播给全队…',lora:'输入消息，将经 LoRa Mesh 广播给全队…',net:'输入消息，通过互联网发送给全队…'};
-function updateChatUI(){document.getElementById('chatStatus').textContent=CHAT_STATUS[mode];document.getElementById('chatInput').placeholder=CHAT_PH[mode];unread=0;updateBadge();}
+function updateChatUI(){const cs=document.getElementById('chatStatus');if(cs)cs.textContent=CHAT_STATUS[mode];document.getElementById('chatInput').placeholder=CHAT_PH[mode];unread=0;updateBadge();}
 /* ============ 互联网组队：公共 MQTT 中转 ============
    不依赖自建服务器：连公共 broker（WSS），按「组队密码」派生的频道名收发位置。
    密码为空时使用公共频道 open（演示用），设了密码就是猜不到的私有频道。 */
@@ -7974,7 +7994,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='6.99';
+let appVer='7.00';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -16398,15 +16418,15 @@ function bindSwipeFill(btn,cb,threshold){
   let dragging=false,prog=0,pid=-1,x0=0,p0=0,moved=0;
   const metrics=()=>{
     const r=btn.getBoundingClientRect();
-    const kw=knob?knob.offsetWidth:52;
-    return{r,kw,travel:Math.max(1,r.width-kw-6)};
+    const kw=knob?knob.offsetWidth:54;
+    return{r,kw,travel:Math.max(1,r.width-kw)};
   };
   const setProg=k=>{
     prog=Math.max(0,Math.min(1,k));
     const{kw,travel}=metrics();
     if(fill)fill.style.width=(prog*100).toFixed(2)+'%';
     btn.style.setProperty('--fill',(prog*100).toFixed(2)+'%');
-    if(knob)knob.style.transform='translate('+(3+prog*travel).toFixed(1)+'px,0)';
+    if(knob)knob.style.transform='translate('+(prog*travel).toFixed(1)+'px,0)';
   };
   const springBack=()=>{
     const from=prog,t0=performance.now(),dur=260;
