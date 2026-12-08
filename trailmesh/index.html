@@ -404,7 +404,7 @@ body.light .p-btns .btn.small[data-export],body.light .p-btns .btn.small[data-km
   transition:max-height .3s cubic-bezier(.2,.8,.2,1),opacity .26s}
 #team.folded{max-height:0!important;opacity:0;padding-top:0;padding-bottom:0;pointer-events:none}
 .c-team-head{cursor:pointer;user-select:none;-webkit-user-select:none}
-.c-team-head .fold-ic{margin-left:auto;display:inline-block;transition:transform .25s;color:var(--faint)}
+.c-team-head .fold-ic{display:inline-block;transition:transform .25s;color:var(--faint)}
 .c-team-head.collapsed .fold-ic{transform:rotate(-90deg)}
 .trow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .12s}
 .trow:hover{background:var(--card)}
@@ -444,7 +444,7 @@ body.light .p-btns .btn.small[data-export],body.light .p-btns .btn.small[data-km
 #chat .c-room-ok:active{transform:scale(.96)}
 body.light #chat .c-room-ok{background:rgba(214,140,20,.10);border-color:rgba(214,140,20,.5);color:#b06a00}
 #chat .c-room-hint{padding:6px 16px 0;font-size:11px;color:var(--faint);line-height:1.5;flex:none}
-#chat .c-team-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
+#chat .c-team-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
 #chat .c-sep{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
 #chat .c-sep::after{content:"";flex:1;height:1px;background:var(--line);margin-left:8px}
 #chat .c-sep .c-clear{margin-left:0;color:var(--red);cursor:pointer;font-size:12px;flex:none;-webkit-tap-highlight-color:transparent}
@@ -2265,7 +2265,7 @@ body.light #trackList .p-exp:active{background:rgba(18,22,26,.06)}
 #trStop{color:var(--red)}
 #trStop .hold-fill{background:linear-gradient(180deg,#ff6a6a,#e04a4a)}
 #trPause .hold-fill{background:color-mix(in srgb, var(--accent) 38%, transparent)}
-#trStart .hold-fill{border-radius:13px;background:var(--accent)}
+#trStart .hold-fill{border-radius:13px 0 0 13px;background:var(--accent)}
 #trStart .hold-lbl,#trStart .hold-txt-dark{font-size:14px;font-weight:600;letter-spacing:.08em}
 body.light #trStart,body.light #trPause,body.light #trWp,body.light #trStop{background:var(--sunken);border-color:var(--line);color:var(--muted);
   box-shadow:inset 4px 5px 13px rgba(18,22,26,.22),inset -1px -1px 1px rgba(255,255,255,.95)}
@@ -2696,7 +2696,7 @@ body.light .team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
   pointer-events:none;will-change:transform;transform:translate(0,0)}
 #trStart .sw-knob svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;
   stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-#trStart .hold-fill{border-radius:12px}
+#trStart .hold-fill{border-radius:12px 0 0 12px}
 /* 滑块与填充条同色（accent）：滑块即填充的头；放大到上/下/左边缘与外框重合，不固定黑白 */
 #trStart{overflow:visible}
 
@@ -2709,6 +2709,26 @@ body.light .team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
 /* 整页模式：rec-bar 自己让开底部胶囊导航；列表底衬随之收回（文件夹内视图仍走 86px 老规则） */
 body.pg-tracks #tracks.open .tr-rec-bar{padding-bottom:calc(78px + var(--sab, env(safe-area-inset-bottom, 0px)))}
 body.pg-tracks #tracks.open:not(.folder-focus) .m-scroll{padding-bottom:12px}
+
+/* ---------- 7. 队内频道：横线分隔 + 长按多选删除（v7.01） ---------- */
+#chat .c-sep{display:flex;align-items:center;gap:8px;padding:10px 16px 2px;flex:none}
+#chat .c-sep::after{content:"";flex:1;height:1px;background:var(--line);margin-left:0;order:0}
+#chat .c-sep .c-trash{order:1;display:none;width:30px;height:30px;border:none;border-radius:9px;
+  background:color-mix(in srgb, var(--red) 15%, transparent);color:var(--red);cursor:pointer;
+  place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
+#chat .c-sep.sel .c-trash{display:grid}
+#chat .c-sep .c-trash:active{transform:scale(.92)}
+#chat .c-sep .c-trash svg{width:17px;height:17px;display:block}
+#chat .msg-row{display:flex;align-items:center;gap:8px}
+#chat .msg-row.me .msg{margin-left:auto}
+#chat .msg-row .msg.sys{margin:0 auto}
+#chat .msg-row .msg-chk{display:none;flex:none;width:19px;height:19px;border-radius:50%;
+  border:1.5px solid var(--line2);background:var(--panel-solid);place-items:center;
+  -webkit-tap-highlight-color:transparent}
+#chat #msgs.sel-mode .msg-chk{display:grid}
+#chat .msg-row .msg-chk.on{background:var(--accent);border-color:var(--accent)}
+#chat .msg-row .msg-chk.on::after{content:"";width:5px;height:9px;margin-top:-2px;
+  border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 
 /* ---------- 3. 轨迹页：毛玻璃卡片 ---------- */
 #trackList .pack-item,
@@ -2742,12 +2762,12 @@ body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, 
 #trackList{position:relative;z-index:1}
 
 /* ---------- 5. 底栏选中底板：与拖动滑块同规则（取反主题，令牌驱动） ---------- */
-#tabInd{background:var(--text)}
-body.light #tabInd{background:var(--text)}
-#tabs .tab.active,#tabs .tab.main.active{background:none;border-color:transparent;color:var(--bg)}
-body.light #tabs .tab.active,body.light #tabs .tab.main.active{background:none;border-color:transparent;color:var(--bg)}
-#tabs .tab.active .hg-tab,#tabs .tab.main.active .hg-tab{color:var(--bg)}
-body.light #tabs .tab.active .hg-tab,body.light #tabs .tab.main.active .hg-tab{color:var(--bg)}
+#tabInd{background:var(--accent)}
+body.light #tabInd{background:var(--accent)}
+#tabs .tab.active,#tabs .tab.main.active{background:none;border-color:transparent;color:var(--on-accent)}
+body.light #tabs .tab.active,body.light #tabs .tab.main.active{background:none;border-color:transparent;color:var(--on-accent)}
+#tabs .tab.active .hg-tab,#tabs .tab.main.active .hg-tab{color:var(--on-accent)}
+body.light #tabs .tab.active .hg-tab,body.light #tabs .tab.main.active .hg-tab{color:var(--on-accent)}
 
 /* ---------- 6. 颜色收敛（unslop · Color pass）：去光晕/径向洗/色相渐变/彩色阴影；语义色只留状态；图标取文字角色色 ---------- */
 /* 光晕 → 无 */
@@ -3056,14 +3076,13 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
         </div>
       </div>
     </div>
-    <div class="c-room-hint" id="roomHint">当前：公共房 · 同频道的任何人都能看到你</div>
     <div class="c-room">
       <input id="roomInput" maxlength="8" placeholder="组队密码（留空=公共房）" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="c-room-ok" id="roomOk">确认</button>
     </div>
     <div class="c-team-head" id="teamHead"><span>队友</span><span id="teamSub">0/1 在线</span><span class="fold-ic">▾</span></div>
     <div id="team"></div>
-    <div class="c-sep"><span>队内频道</span><span class="c-clear" id="chatClear">清空消息</span></div>
+    <div class="c-sep" id="msgSep"><button class="c-trash" id="msgTrash" aria-label="删除选中的消息"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12"/><path d="M10 11v6M14 11v6"/></svg></button></div>
     <div class="c-msgs" id="msgs"></div>
     <div class="c-input">
       <button id="netBtn" class="c-net" title="网格网络"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.5 6h9"/></svg></button>
@@ -3840,7 +3859,7 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.00</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.01</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -6444,7 +6463,7 @@ function drawHUD(){
 function renderUI(){
   const me=members[0];
   const online=members.filter(m=>m.reachable).length;
-  document.getElementById('teamSub').textContent=online+'/'+members.length+' 在线';
+  document.getElementById('teamSub').textContent=teamSubText();
   const cntEl=document.getElementById('teamCount');
   if(cntEl){
     const many=online>1;
@@ -6759,26 +6778,51 @@ function confirmDelMsg(i){
     toast('已删除消息');
   },'取消',true);
 }
+let msgSelMode=false;const msgSel=new Set();
+function toggleMsgSel(i){
+  if(msgSel.has(i))msgSel.delete(i);else msgSel.add(i);
+  if(!msgSel.size)msgSelMode=false;
+  renderChat();
+}
+function deleteSelectedMsgs(){
+  const n=msgSel.size;if(!n)return;
+  [...msgSel].sort((a,b)=>b-a).forEach(i=>messages.splice(i,1));
+  msgSel.clear();msgSelMode=false;
+  renderChat();saveChatMessages();
+  toast('已删除 '+n+' 条消息');
+}
 function renderChat(){
-  const box=document.getElementById('msgs');box.innerHTML='';
+  const box=document.getElementById('msgs');if(!box)return;
+  box.innerHTML='';
+  box.classList.toggle('sel-mode',msgSelMode);
+  const sep=document.getElementById('msgSep');
+  if(sep)sep.classList.toggle('sel',msgSelMode);
   messages.forEach((msg,i)=>{
+    const row=document.createElement('div');
+    row.className='msg-row'+(msg.me?' me':'');
+    const chk=document.createElement('span');
+    chk.className='msg-chk'+(msgSel.has(i)?' on':'');
+    chk.addEventListener('click',ev=>{ev.stopPropagation();toggleMsgSel(i);});
     const div=document.createElement('div');
     if(msg.sys)div.className='msg sys';else div.className='msg '+(msg.me?'me':'other');
     let meta='';
-    if(!msg.sys){const t=msgClock(msg).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});meta='<div class="m-meta"><span style="color:'+msg.color+'">'+msg.name+'</span><span>'+t+'</span>'+channelMeta(msg)+'</div>';}
+    if(!msg.sys){const t=msgClock(msg).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});meta='<div class=\"m-meta\"><span style=\"color:'+msg.color+'\">'+msg.name+'</span><span>'+t+'</span>'+channelMeta(msg)+'</div>';}
     div.innerHTML=meta+msg.text;
-    // 长按删除单条消息（按住 0.55s，不移动才触发；移动即取消，不影响滚动）
+    // 长按进入多选（按住 0.55s，不移动才触发；移动即取消，不影响滚动）
     let lp=null;
-    div.addEventListener('touchstart',e=>{
-      lp=setTimeout(()=>{lp=null;div.classList.add('msg-hold');try{vib(8);}catch(_){}},550);
+    const cancelLP=()=>{if(lp){clearTimeout(lp);lp=null;}};
+    div.addEventListener('touchstart',()=>{
+      cancelLP();
+      lp=setTimeout(()=>{lp=null;msgSel.clear();msgSel.add(i);msgSelMode=true;try{vib(8);}catch(_){}renderChat();},550);
     });
-    div.addEventListener('touchend',()=>{
-      if(lp){clearTimeout(lp);lp=null;return;}
-      if(div.classList.contains('msg-hold')){div.classList.remove('msg-hold');confirmDelMsg(i);}
+    div.addEventListener('touchend',cancelLP);
+    div.addEventListener('touchmove',cancelLP);
+    div.addEventListener('touchcancel',cancelLP);
+    div.addEventListener('click',ev=>{
+      if(msgSelMode){ev.stopPropagation();toggleMsgSel(i);}
     });
-    div.addEventListener('touchmove',()=>{if(lp){clearTimeout(lp);lp=null;}div.classList.remove('msg-hold');});
-    div.addEventListener('touchcancel',()=>{if(lp){clearTimeout(lp);lp=null;}div.classList.remove('msg-hold');});
-    box.appendChild(div);
+    row.appendChild(chk);row.appendChild(div);
+    box.appendChild(row);
   });
   box.scrollTop=box.scrollHeight;
 }
@@ -6803,14 +6847,10 @@ function loadChatMessages(){
     renderChat();
   }catch(e){messages=[];}
 }
-document.getElementById('chatClear').addEventListener('click',()=>{
-  if(!messages.length){toast('没有消息');return;}
-  askConfirm('清空消息','确定清空队内频道的所有消息？','清空',()=>{
-    messages=[];
-    try{localStorage.removeItem(CHAT_MSG_KEY);}catch(e){}
-    renderChat();
-    toast('已清空所有消息');
-  },'取消',true);
+document.getElementById('msgTrash').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!msgSel.size){msgSelMode=false;renderChat();return;}
+  deleteSelectedMsgs();
 });
 /* 队友列表折叠：点消息区空白折叠，点「队友」标题展开/折叠 */
 (function(){
@@ -6823,7 +6863,8 @@ document.getElementById('chatClear').addEventListener('click',()=>{
     if(head)head.classList.toggle('collapsed',on);
   }
   if(msgs)msgs.addEventListener('click',e=>{
-    if(e.target.closest('.msg'))return;   // 点消息气泡不折叠
+    if(e.target.closest('.msg')||e.target.closest('.msg-chk'))return;   // 点消息/选框不折叠
+    if(msgSelMode){msgSelMode=false;msgSel.clear();renderChat();return;} // 多选中点空白=退出多选
     setFolded(!team.classList.contains('folded'));   // 切换：折叠↔展开
   });
   if(head)head.addEventListener('click',()=>{
@@ -7936,12 +7977,14 @@ document.getElementById('setAvaClear').addEventListener('click',()=>{
   });
 });/* 组队密码：输入即生效（防抖 500ms），失焦再确认一次；改了密码立刻换频道重连 */
 function updateRoomHint(){
-  const el=document.getElementById('roomHint');
-  if(!el)return;
+  // 房间信息并入队友行副标题：「公共房 1/1在线」（v7.01）
+  const el=document.getElementById('teamSub');
+  if(el)el.textContent=teamSubText();
+}
+function teamSubText(){
   const tag=mqRoomTag();
-  el.innerHTML=tag==='open'
-    ? '当前：<b style="color:var(--red)">公共房</b> · 同频道的任何人都能看到你'
-    : '当前：<b style="color:var(--green)">房 '+escHtml(tag)+'</b> · 只有输入相同密码的队友才能看到你';
+  const online=members.filter(m=>m.reachable).length;
+  return (tag==='open'?'公共房':'房 '+tag)+' '+online+'/'+members.length+'在线';
 }
 function applyRoom(v,showToast){
   v=String(v||'').trim().slice(0,8);
@@ -7994,7 +8037,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.00';
+let appVer='7.01';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -16424,8 +16467,9 @@ function bindSwipeFill(btn,cb,threshold){
   const setProg=k=>{
     prog=Math.max(0,Math.min(1,k));
     const{kw,travel}=metrics();
-    if(fill)fill.style.width=(prog*100).toFixed(2)+'%';
-    btn.style.setProperty('--fill',(prog*100).toFixed(2)+'%');
+    const wPx=prog*travel+kw/2-1;   // 填充右缘=滑块中心线（含 1px 边框坐标差）
+    if(fill)fill.style.width=wPx.toFixed(1)+'px';
+    btn.style.setProperty('--fill',wPx.toFixed(1)+'px');
     if(knob)knob.style.transform='translate('+(prog*travel).toFixed(1)+'px,0)';
   };
   const springBack=()=>{
@@ -16434,7 +16478,7 @@ function bindSwipeFill(btn,cb,threshold){
       const p=Math.min(1,(t-t0)/dur);
       setProg(from*Math.pow(1-p,2.1));
       if(p<1)requestAnimationFrame(tick);
-      else{setProg(0);btn.style.setProperty('--fill','0%');}
+      else setProg(0);
     };
     requestAnimationFrame(tick);
   };
@@ -16442,9 +16486,7 @@ function bindSwipeFill(btn,cb,threshold){
     dragging=false;
     vib(150);
     setProg(1);
-    if(fill)fill.style.width='100%';
-    btn.style.setProperty('--fill','100%');
-    setTimeout(()=>{setProg(0);btn.style.setProperty('--fill','0%');},240);
+    setTimeout(()=>{setProg(0);},240);
     cb();
   };
   btn.addEventListener('pointerdown',e=>{
@@ -16460,7 +16502,7 @@ function bindSwipeFill(btn,cb,threshold){
     moved=Math.abs(e.clientX-x0);
     const{travel}=metrics();
     setProg(p0+(e.clientX-x0)/travel);
-    if(prog>=threshold&&moved>18)fire();
+    // 不在拖动中触发：滑到最右侧、松手才开始记录（v7.01）
   });
   ['pointerup','pointercancel'].forEach(ev=>btn.addEventListener(ev,e=>{
     if(!dragging||(e.pointerId!==undefined&&e.pointerId!==pid))return;

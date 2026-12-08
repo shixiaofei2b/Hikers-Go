@@ -1039,3 +1039,18 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 通信模式阴影浮空 + 展开动效 | .team-act 基础加浮空阴影（0 5px 16px / 浅色 0 4px 12px，SOS 保留更强）；#modeWrap.open 选项 mmDrop 向下逐项淡入（50ms 阶梯，含 prefers-reduced-motion） |
 
 版本：7.00 / versionCode 240。验证：Playwright 390×844，滑块 flush top/bottom/left=0、高=钮高 51px、knob=accent rgb(197,157,93)；拖动 --fill 52.98% 跟手；按钮距底栏 16px；标题 21px/700；mmDrop 五级延迟；pageerror=0。
+
+---
+
+# 第五十九轮：滑动触发改松手 + 消息多选删除（v7.01）
+
+| 需求 | 处理 |
+|---|---|
+| 填充右缘直角、居滑块中心线 | `#trStart .hold-fill` 圆角改 `12px 0 0 12px`（右缘直角）；fill 宽度 = prog×travel + kw/2 - 1px（含边框坐标差），右缘精确落在滑块中心线（实测偏差 0px） |
+| 滑到最右侧松手才记录 | bindSwipeFill 移除拖动中的 threshold 触发；仅 pointerup 时 prog≥0.92 且移动>18px 才 fire()，否则皮筋回弹 |
+| 房间小字并入队友行 | 删除 roomHint 行；teamSub 改「公共房 6/6在线」格式（teamSubText()：房名+在线数），updateRoomHint 重定向到 teamSub；fold-ic 去 auto 边距使三段分布 |
+| 分隔线替换小字 | c-sep「队内频道 清空消息」全删，改为纯横线（::after flex:1）+ 右端垃圾桶按钮（仅多选时显示） |
+| 长按多选删除 | renderChat 重构为 msg-row（选框+气泡）：长按 0.55s 进入多选并选中该条，点按切换选中，垃圾桶一次删除全部选中（splice 降序），空白处点击退出多选；chatClear「清空消息」逻辑移除 |
+| 底栏选中板用主题色调 | #tabInd 改 var(--accent) 底 + var(--on-accent) 图标（与发消息按钮同色调）；滑块同款（v7.00 已改） |
+
+版本：7.01 / versionCode 241。验证：Playwright（hasTouch）——fill 右缘偏差 0px、右上圆角 0px；50% 松手 rec.on=false、97% 松手 rec.on=true；teamSub=「公共房 6/6在线」；长按→多选（选框/垃圾桶出现）→选 2 条→删除→剩 1 条；tabInd=rgb(197,157,93)；pageerror=0。
