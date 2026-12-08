@@ -835,7 +835,8 @@ body.light .sw-btn.del.dis,body.light .sw-btn.rn.dis{background:var(--card);colo
 .folder-group.dragging{opacity:.45}
 .folder-group.dragging .folder-row{outline:1px dashed color-mix(in srgb, var(--accent) 55%, transparent);outline-offset:-1px}
 .swipe-body{position:relative;z-index:auto;transition:transform .2s cubic-bezier(.2,.9,.25,1),margin-right .2s cubic-bezier(.2,.9,.25,1);will-change:transform}
-.swipe-wrap.open .swipe-body{transform:translateX(calc(0px - var(--sww,116px) - 8px))}   /* 8px：卡片与动作按钮之间的缝 */
+.swipe-wrap.open .swipe-body,
+#trackList .swipe-wrap.open .swipe-body{transform:translateX(calc(0px - var(--sww,116px) - 8px))}   /* 8px：卡片与动作按钮之间的缝 */
 #trackList .swipe-wrap .pack-item{margin-bottom:0;border-radius:12px}
 #trackList .swipe-wrap .folder-row{margin-bottom:0}
 .folder-row{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 12px;border-radius:12px;
@@ -2767,7 +2768,7 @@ body.pg-tracks #tracks.open:not(.folder-focus) .m-scroll{padding-bottom:12px}
   background:color-mix(in srgb, var(--card) 76%, transparent);
   -webkit-backdrop-filter:blur(20px) saturate(1.4);
   backdrop-filter:blur(20px) saturate(1.4);
-  transform:translateZ(0);   /* 提升合成层，Android WebView 上 backdrop-filter 首帧才生效 */
+  /* 不能加 transform:translateZ(0)：会压掉 .swipe-wrap.open .swipe-body 的左滑 transform */
 }
 body.light #trackList .folder-row{background:color-mix(in srgb, var(--panel-solid) 78%, transparent)}
 body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, transparent)}
