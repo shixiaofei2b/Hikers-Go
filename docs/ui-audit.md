@@ -1131,3 +1131,15 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 中心最深 + 边缘羽化拉满 | 渐变改 `circle closest-side` + 五段衰减 78%→55%→32%→15%→5%→0（止于 100%）；此前 farthest-corner 铺法在圆边处仍残留 ~13% alpha 露出圆边——closest-side 让羽化正好在圆周归零，无可见轮廓 |
 
 版本：7.05 / versionCode 245。验证：Playwright 三主题（dark/light/moss）——orb 中心色与 tabInd computed 一致（白/黑/绿），截图羽化无圆边；pageerror=0。
+
+---
+
+# 第六十四轮：横移 bug 修复 + 文件夹卡参考图样式（v7.06）
+
+| 需求 | 处理 |
+|---|---|
+| 空白左滑整页左偏且卡住 | 根因：`.m-scroll`/`.m-body` 只设 `overflow-y:auto`（横向自动变可滚动），光球动效层的 transform 游走溢出被算进可滚动区，左滑即推走内容并停在偏移位。修复：滚动容器 `overflow-x:hidden` + 光球外包 `.tr-orb-clip`（overflow:hidden）把动效溢出裁掉，不再产生可滚动区。实测触摸左滑/鼠标拖拽后 scrollLeft 位移 0 |
+| 文件夹边框有的有有的无 | 根因：描边用 `--line`（暗色 8% 白几乎不可见），且 `.swipe-wrap` 裁剪圆角 18px 与卡片 12px 不匹配导致切边。修复：所有列表卡（folder-row / pack-item）统一 `1px color-mix(text 16%)` 描边 + 14px 圆角（含 swipe-wrap 包裹态），展开态换 accent 34% 描边 |
+| 样式改成参考图（文件夹舌） | 文件夹卡右上角加「文件夹舌」内缝线：`::before` 左+下双边线 + 22px 左下圆角弧，勾出舌片区域，与参考图一致；edit-new 态缝线降透明度 |
+
+版本：7.06 / versionCode 246。验证：Playwright 390×844——scrollWidth=clientWidth=390（无横向可滚区）、触摸左滑与鼠标拖拽 scrollLeft 均 0；文件夹/轨迹卡 computed border 1px/14px 逐值一致；::before 缝线 bl/bb=1px、radius=22px；深浅主题截图核对；pageerror=0。

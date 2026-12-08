@@ -2857,6 +2857,30 @@ body.light:not([class*="theme-"]) #trackList .btn.navbtn.on{
 body:not(.light):not([class*="theme-"]) #wp .btn.wp-fill,
 body.light:not([class*="theme-"]) #wp .btn.wp-fill{
   background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---------- 7. v7.06：横移修复 + 文件夹卡参考图样式（统一描边 + 右上舌缝线） ---------- */
+/* 空白处左滑整页偏移的 bug：滚动容器默认横向可滚，光球 transform 溢出会撑出可滚动区 */
+.modal .m-scroll,.modal .m-body{overflow-x:hidden}
+.tr-orb-clip{position:absolute;left:0;right:0;top:0;height:min(78vh,620px);overflow:hidden;pointer-events:none}
+.tr-orb-move{position:absolute;left:0;top:0;width:100%;height:100%}
+/* 列表卡描边统一：每张都有清晰细描边（不再有的有有的无），圆角一致 */
+#trackList .swipe-wrap{border-radius:14px}
+#trackList .folder-row,#trackList .pack-item,
+#trackList .swipe-wrap .folder-row,#trackList .swipe-wrap .pack-item{
+  border-radius:14px;
+  border:1px solid color-mix(in srgb, var(--text) 16%, transparent);
+}
+/* 文件夹卡：右上角「文件夹舌」内缝线（参考图样式） */
+#trackList .folder-row{position:relative}
+#trackList .folder-row::before{
+  content:"";position:absolute;top:0;right:0;width:46%;height:34%;
+  border-left:1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-bottom-left-radius:22px;pointer-events:none;
+}
+#trackList .folder-group:not(.folded) .folder-row{border-color:color-mix(in srgb, var(--accent) 34%, transparent)}
+#trackList .folder-group:not(.folded) .folder-row::before{border-color:color-mix(in srgb, var(--accent) 34%, transparent)}
+#trackList .folder-row.edit-new::before{opacity:.5}
 </style>
 </head>
 <body>
@@ -3450,7 +3474,7 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
       <div class="sec-head fold-head"><label>文件夹<span class="sec-n" id="foldCount">0</span></label><button class="btn small" id="newFolderBtn">新增文件夹</button></div>
     </div>
     <div class="m-scroll">
-    <div class="tr-orb-bg" aria-hidden="true"><div class="tr-orb-move"><div class="tr-orb"></div></div></div>
+    <div class="tr-orb-bg" aria-hidden="true"><div class="tr-orb-clip"><div class="tr-orb-move"><div class="tr-orb"></div></div></div></div>
     <div class="field">
       <div id="trackList"></div>
     </div>
@@ -3907,7 +3931,7 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.05</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.06</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -8110,7 +8134,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.05';
+let appVer='7.06';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
