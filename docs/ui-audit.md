@@ -1054,3 +1054,29 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 底栏选中板用主题色调 | #tabInd 改 var(--accent) 底 + var(--on-accent) 图标（与发消息按钮同色调）；滑块同款（v7.00 已改） |
 
 版本：7.01 / versionCode 241。验证：Playwright（hasTouch）——fill 右缘偏差 0px、右上圆角 0px；50% 松手 rec.on=false、97% 松手 rec.on=true；teamSub=「公共房 6/6在线」；长按→多选（选框/垃圾桶出现）→选 2 条→删除→剩 1 条；tabInd=rgb(197,157,93)；pageerror=0。
+
+---
+
+# 第六十轮：简约消息样式 + 多选滚动修复（v7.02）
+
+| 需求 | 处理 |
+|---|---|
+| 多选点击消息被拽到底部 | 根因：toggleMsgSel 每次整表 renderChat() 且末尾强制 scrollTop=scrollHeight。改 paintSel() 就地同步选中态（只切 .msg-chk.on / .sel-mode 类），滚动位置不动；renderChat(stick) 改为仅当本来就在底部（或 stick=true，如自己发消息）才跟随到底 |
+| 消息简约化 | 去气泡：.msg 无底色/无边框/无圆角；两行式——第一行 m-meta（名字着成员色 + 时间 faint）**靠右**（justify-content:flex-end），第二行 m-text 正文；channelMeta 跳数不再显示 |
+| 删「队友」两字 | c-team-head 只留「公共房 X/Y在线」+ 折叠箭头 |
+| 发送按钮配色 | chatSend 从 accent 实底改为与 Mesh 按钮（c-net）同款：var(--card) 底 + var(--line) 描边 + accent 图标 |
+
+版本：7.02 / versionCode 242。验证：Playwright（hasTouch）——长按进多选+点选 2 条共 3 条勾选、scrollTop 全程 0 不被拽动；.msg bg=transparent/radius=0、meta 2 子元素靠右；teamHead 无「队友」；sendBtn 与 netBtn computed 颜色完全一致；pageerror=0。
+
+---
+
+# 第六十轮：简约消息样式 + 多选滚动修复（v7.02）
+
+| 需求 | 处理 |
+|---|---|
+| 多选点击消息被拽到底部 | 根因：toggleMsgSel 每次整表 renderChat() 且末尾强制 scrollTop=scrollHeight。改 paintSel() 就地同步选中态（只切 .msg-chk.on / .sel-mode 类），滚动位置不动；renderChat(stick) 改为仅当本来就在底部（或 stick=true，如自己发消息）才跟随到底 |
+| 消息简约化 | 去气泡：.msg 无底色/无边框/无圆角；两行式——第一行 m-meta（名字着成员色 + 时间 faint）**靠右**（justify-content:flex-end），第二行 m-text 正文；channelMeta 跳数不再显示 |
+| 删「队友」两字 | c-team-head 只留「公共房 X/Y在线」+ 折叠箭头 |
+| 发送按钮配色 | chatSend 从 accent 实底改为与 Mesh 按钮（c-net）同款：var(--card) 底 + var(--line) 描边 + accent 图标 |
+
+版本：7.02 / versionCode 242。验证：Playwright（hasTouch）——长按进多选+点选 2 条共 3 条勾选、scrollTop 全程 0 不被拽动；.msg bg=transparent/radius=0、meta 2 子元素靠右；teamHead 无「队友」；sendBtn 与 netBtn computed 颜色完全一致；pageerror=0。
