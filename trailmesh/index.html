@@ -65,14 +65,14 @@ body.light.theme-moss{   /* oklch 苔绿：微绿白 L95 C0.014 140 */
   --accent:#497032;
   --on-accent:#f2f7f0;
 }
-body.theme-grey{   /* 深灰主体 + 浅灰按钮（v7.07：不再是白底灰点缀）oklch L11-16-21-25 C0.005 250 */
-  --sunken:#0e1012;
-  --bg:#1a1d20;
-  --panel-solid:#22262a;
-  --card:#2a2f34;
+body.theme-grey{   /* 深灰主体 + 浅灰按钮（v7.08：整体提亮到深灰，不发黑） */
+  --sunken:#1e2226;
+  --bg:#292d32;
+  --panel-solid:#31363c;
+  --card:#373d43;
   --text:#e9ecee;
-  --muted:#a8adb3;
-  --faint:#969ca3;
+  --muted:#b2b7bd;
+  --faint:#a6acb2;
   --accent:#e4e8eb;
   --on-accent:#16181b;
 }
@@ -1509,7 +1509,7 @@ body.pg-team #chat.open .c-panel,body.pg-tracks #tracks.open .modal{
   padding-top:calc(6px + var(--sat, env(safe-area-inset-top, 0px)));
   padding-bottom:calc(76px + var(--sab, env(safe-area-inset-bottom, 0px)))}
 #tracks.open .m-fix{background:var(--bg)}
-#tracks.open .m-scroll{background:var(--bg);border-top-color:transparent}
+#tracks.open .m-scroll{background:transparent;border-top-color:transparent}  /* v7.08：背景交给 modal，光球层才能透出来 */
 body.pg-team #chat.open .c-close,body.pg-tracks #tracks.open .m-foot{display:none}
 body.pg-team #chat.open .c-head,body.pg-tracks #tracks.open .m-head{padding-top:14px}
 /* 组队频道整页下，输入栏底部安全区已由 c-panel 和底部通栏各自承担，这里不再重复加 */
@@ -2196,11 +2196,11 @@ body.light #topbar .chip-row .chip.warn .dot{box-shadow:1.5px 2px 4px rgba(18,22
 #tracks .tr-top{display:flex;align-items:center;gap:10px}
 #tracks .tr-title{flex:1;min-width:0;font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2;color:var(--text)}
 #tracks .tr-acts{display:flex;align-items:center;gap:7px;flex:none}
-#tracks .tr-import{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 9px;border-radius:9px;
+#tracks .tr-import{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;width:32px;padding:0;border-radius:9px;
   border:1px solid var(--line2);background:var(--card);color:var(--text);
-  font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  font-family:var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #tracks .tr-import:active{background:var(--panel-solid);border-color:var(--accent-bd)}
-#tracks .tr-search-btn{width:32px;padding:0;justify-content:center;border-color:var(--line2);background:var(--card);color:var(--text)}
+#tracks .tr-search-btn{border-color:var(--line2);background:var(--card);color:var(--text)}
 #tracks .tr-search-btn svg{width:16px;height:16px;display:block}
 #tracks .tr-search-btn:active{background:var(--panel-solid);border-color:var(--accent-bd)}
 /* 轨迹搜索浮层 */
@@ -2230,7 +2230,7 @@ body.light #topbar .chip-row .chip.warn .dot{box-shadow:1.5px 2px 4px rgba(18,22
 .ts-item .ts-tx i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ts-item .ts-go{flex:none;font-size:15px;color:var(--faint)}
 .ts-empty{padding:22px 6px;text-align:center;font-size:12px;line-height:1.7;color:var(--faint)}
-#tracks .tr-import svg{width:14px;height:14px}
+#tracks .tr-import svg{width:16px;height:16px}
 #tracks .tr-info-btn{width:30px;height:30px;flex:none;border-radius:9px;padding:0;
   border:1px solid var(--line);background:none;color:var(--muted);
   display:grid;place-items:center;cursor:pointer}
@@ -2359,10 +2359,10 @@ body.light #settings .fld-range::-webkit-slider-thumb{border-color:#fff}
              transform .24s cubic-bezier(.2,.82,.26,1)}
 #trackList .folder-group .swipe-wrap{margin-bottom:0}
 #trackList .folder-row{position:relative;height:96px;padding:0 18px;gap:14px;border-radius:18px;
-  background:var(--card);border:1px solid var(--line2);box-shadow:0 6px 16px rgba(0,0,0,.30);
+  background:var(--card);border:1px solid var(--line2);box-shadow:none;
   transition:background .15s ease}
 #trackList .swipe-wrap{border-radius:18px}
-body.light #trackList .folder-row{background:var(--panel-solid);box-shadow:0 4px 12px rgba(18,22,26,.06)}
+body.light #trackList .folder-row{background:var(--panel-solid);box-shadow:none}
 #trackList .folder-row .f-ic{width:26px;height:26px;color:var(--accent);align-self:center}
 #trackList .folder-row .f-ic svg{width:26px;height:26px}
 #trackList .folder-row .f-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;
@@ -2761,12 +2761,18 @@ body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, 
 #tracks .tr-info-btn[aria-expanded="true"]{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 42%, transparent);
   background:color-mix(in srgb, var(--accent) 14%, transparent)}
 
-/* ---------- 4. 文件夹列表背景：主题色模糊光球（DVD 屏保式慢速游走 + 放大缩小） ---------- */
-#tracks .m-scroll{position:relative}
-.tr-orb-bg{position:sticky;top:0;height:0;z-index:0;pointer-events:none}
-.tr-orb-move{position:absolute;left:0;top:0;width:100%;height:min(78vh,620px);
-  animation:orbDrift 34s linear infinite;will-change:transform}
-.tr-orb{position:absolute;left:10%;top:8%;width:70%;aspect-ratio:1;border-radius:50%;
+/* ---------- 4. 列表背景：主题色模糊光球（v7.08：双球对向巡游、无可见框、两列表同位同高） ----------
+   轨道区挂在 modal 上（不是滚动区）：文件夹列表 / 文件夹内轨迹列表看到的光球位置高度完全一致。
+   两球走上下两条泳道对向平移，泳道间距大于球径，永不重叠；动效范围留边距，裁切层只兜底、不出框。 */
+#tracks .modal{position:relative;height:88vh;height:88dvh;max-height:88vh;max-height:88dvh;background:var(--bg)}
+#tracks .m-head,#tracks .m-fix,#tracks .m-scroll,#tracks .tr-rec-bar,#tracks .m-foot{position:relative;z-index:1}
+#tracks .m-scroll{position:relative;z-index:1}
+.tr-orb-bg{position:absolute;left:0;right:0;top:calc(64px + var(--sat,0px));height:min(74vh,660px);z-index:0;pointer-events:none}
+.tr-orb-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tr-orb-move{position:absolute;inset:0;will-change:transform}
+.tr-orb-move.o1{animation:orbA 26s ease-in-out infinite alternate}
+.tr-orb-move.o2{animation:orbB 26s ease-in-out infinite alternate}
+.tr-orb{position:absolute;height:24%;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle closest-side at 50% 50%,
     color-mix(in srgb, var(--accent) 78%, transparent) 0%,
     color-mix(in srgb, var(--accent) 55%, transparent) 22%,
@@ -2775,16 +2781,11 @@ body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, 
     color-mix(in srgb, var(--accent) 5%, transparent) 85%,
     transparent 100%);
   animation:orbPulse 9.5s ease-in-out infinite alternate;will-change:transform}
-@keyframes orbDrift{
-  0%{transform:translate(-10%,-6%)}
-  18%{transform:translate(48%,26%)}
-  36%{transform:translate(8%,58%)}
-  54%{transform:translate(54%,10%)}
-  72%{transform:translate(18%,46%)}
-  90%{transform:translate(44%,62%)}
-  100%{transform:translate(-10%,-6%)}
-}
-@keyframes orbPulse{0%{transform:scale(.8)}100%{transform:scale(1.22)}}
+.tr-orb-move.o1 .tr-orb{left:4%;top:30%}
+.tr-orb-move.o2 .tr-orb{left:50%;top:72%}
+@keyframes orbA{0%{transform:translate(0,0)}100%{transform:translate(40%,2%)}}
+@keyframes orbB{0%{transform:translate(0,0)}100%{transform:translate(-40%,-2%)}}
+@keyframes orbPulse{0%{transform:scale(.8)}100%{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){
   .tr-orb-move,.tr-orb{animation:none}
 }
@@ -2861,8 +2862,7 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
 /* ---------- 7. v7.06：横移修复 + 文件夹卡参考图样式（统一描边 + 右上舌缝线） ---------- */
 /* 空白处左滑整页偏移的 bug：滚动容器默认横向可滚，光球 transform 溢出会撑出可滚动区 */
 .modal .m-scroll,.modal .m-body{overflow-x:hidden}
-.tr-orb-clip{position:absolute;left:0;right:0;top:0;height:min(78vh,620px);overflow:hidden;pointer-events:none}
-.tr-orb-move{position:absolute;left:0;top:0;width:100%;height:100%}
+
 /* 列表卡描边统一：每张都有清晰细描边（不再有的有有的无），圆角一致 */
 #trackList .swipe-wrap{border-radius:14px}
 #trackList .folder-row,#trackList .pack-item,
@@ -2879,6 +2879,21 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
   border-bottom-left-radius:22px;pointer-events:none;
 }
 #trackList .folder-row.edit-new::before{opacity:.5}
+/* v7.08 主体浮空压在舌缝上层：主体左/下边缘的投影落在舌缝一侧，舌缝本身保持平面 */
+#trackList .folder-row::before{
+  box-shadow:inset 3px -4px 10px -2px rgba(0,0,0,.34);
+}
+body.light #trackList .folder-row::before{
+  box-shadow:inset 3px -4px 9px -2px rgba(18,22,26,.16);
+}
+/* 主体整体浮空：外投影挂 swipe-wrap（wrap 的 overflow:hidden 只裁子元素，不裁自身外阴影）。
+   投影偏左下 + 负 spread：上/右外缘（舌缝一侧）几乎无影＝舌缝平面，左下强影＝主体浮空 */
+#trackList .swipe-wrap:not(.track-wrap){
+  box-shadow:-5px 13px 26px -8px rgba(0,0,0,.55),-1px 4px 10px -3px rgba(0,0,0,.30);
+}
+body.light #trackList .swipe-wrap:not(.track-wrap){
+  box-shadow:-4px 12px 24px -8px rgba(18,22,26,.18),-1px 3px 8px -3px rgba(18,22,26,.09);
+}
 
 /* ---------- 10. v7.07：舌缝标签 + 描边彻底统一 + 灰色主题深灰主体 ---------- */
 /* 舌缝标签：坐在右上「文件夹舌」区域内，折叠态也可见（f-meta 折叠时隐藏，这个不隐藏） */
@@ -3469,12 +3484,17 @@ body.theme-grey #trackList .btn.navbtn.on,body.theme-grey #wp .btn.wp-fill{
 </div>
 <div id="tracks">
   <div class="modal">
+    <div class="tr-orb-bg" aria-hidden="true"><div class="tr-orb-clip">
+      <div class="tr-orb-move o1"><div class="tr-orb"></div></div>
+      <div class="tr-orb-move o2"><div class="tr-orb"></div></div>
+    </div></div>
     <div class="m-head tr-head">
       <div class="tr-top">
         <h1 class="tr-title">轨迹管理</h1>
         <div class="tr-acts">
           <button class="tr-import tr-search-btn" id="trSearchBtn" title="查找轨迹" aria-label="查找轨迹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.4 16.4 21 21"/></svg></button>
-          <button class="tr-import" id="trackFileBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v10.2"/><path d="M7.8 9.8 12 14l4.2-4.2"/><path d="M4.6 15.4v3a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-3"/></svg>导入轨迹</button>
+          <button class="tr-import" id="trackFileBtn" title="导入轨迹" aria-label="导入轨迹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v10.2"/><path d="M7.8 9.8 12 14l4.2-4.2"/><path d="M4.6 15.4v3a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-3"/></svg></button>
+          <button class="tr-import" id="newFolderBtn" title="新增文件夹" aria-label="新增文件夹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.6A1.6 1.6 0 0 1 4.6 6h4.1l2 2.5h7.7A1.6 1.6 0 0 1 20 10.1v7.3A1.6 1.6 0 0 1 18.4 19H4.6A1.6 1.6 0 0 1 3 17.4z"/><path d="M12 11.4v4.2M9.9 13.5h4.2"/></svg></button>
           <button class="tr-info-btn" id="trInfoBtn" aria-label="支持的文件类型" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 10.8v5.2"/><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none"/></svg></button>
         </div>
       </div>
@@ -3487,12 +3507,7 @@ body.theme-grey #trackList .btn.navbtn.on,body.theme-grey #wp .btn.wp-fill{
       </div>
       <input type="file" id="trackFile" accept=".gpx,.kmz,.kml,.hgmig,.bin,application/gpx+xml,application/vnd.google-earth.kmz,text/xml,application/octet-stream" style="display:none">
     </div>
-    <div class="m-fix">
-      <!-- 文件夹标题行固定：不随列表滚动 -->
-      <div class="sec-head fold-head"><label>文件夹<span class="sec-n" id="foldCount">0</span></label><button class="btn small" id="newFolderBtn">新增文件夹</button></div>
-    </div>
     <div class="m-scroll">
-    <div class="tr-orb-bg" aria-hidden="true"><div class="tr-orb-clip"><div class="tr-orb-move"><div class="tr-orb"></div></div></div></div>
     <div class="field">
       <div id="trackList"></div>
     </div>
@@ -3949,7 +3964,7 @@ body.theme-grey #trackList .btn.navbtn.on,body.theme-grey #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.07</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.08</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -8152,7 +8167,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.07';
+let appVer='7.08';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
