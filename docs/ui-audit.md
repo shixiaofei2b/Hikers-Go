@@ -1108,3 +1108,15 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 深灰/白色主题改黑白 | 黑色主题：--bg:#000 等纯黑背景板 + --accent:#fff/--on-accent:#000（按钮=白底黑字）；白色主题：--bg:#fff + --accent:#000/--on-accent:#fff（按钮=黑底白字）。按钮实底规则仅作用于这两套主题（body:not([class*=theme-])），语义按钮（red/green/del）与长按轨道（hold）除外；navbtn.on / wp-fill 等 ID 级硬编码同步覆盖。主题选择器「深灰」改名「黑色」，预览色块改黑白 |
 
 版本：7.03 / versionCode 243。验证：Playwright 12 项全过——roomOk 消失+输入占满+0.8s 自动换房（abc888→房 1uy3）；我的消息右/队友左、名字时间与正文同色 rgb(255,255,255)；滑块高 49=填充高 49；拖满触发后 fill='0px'、结束回开始按钮 fill=0px 无残留；黑主题 bg=#000+按钮 rgb(255,255,255)/字 rgb(0,0,0)，白主题镜像；pageerror=0。
+
+---
+
+# 第六十二轮：光球动效背景 + 网格线开关（v7.04）
+
+| 需求 | 处理 |
+|---|---|
+| 轨迹页地球背景换 DVD 光球动效 | 删除 drawTracksGlobe/trGlobeCv（含 resize 钩子与两处调用）。新背景 `.tr-orb-bg`（sticky height:0 衬底）内 `.tr-orb-move`（34s linear 循环游走 orbDrift）+ `.tr-orb`（主题色径向渐变光球，9.5s 交替缩放 orbPulse 0.8→1.22）——DVD 屏保式慢速来回 + 放大缩小；渐变四段长衰减（22%→10%→3.5%→0，止于 92%）羽化融入背景、无可见圆边；只用 transform 动画（合成器加速），不加 blur 滤镜避免 backdrop-filter 卡片重采样；prefers-reduced-motion 全停 |
+| 底图选择加网格线开关 | layerPanel 标题行右侧（`#layerPanel .m-head` flex）加「网格线」toggle；设置页「底图图层」标签行右侧同款（`.f-label-row`）。两处联动 `settings.gridLines`（默认 true，持久化）；关闭后 `drawGrid()` 首行 return，网格板只剩底色，卫星/矢量底图的淡网格也一并关掉；`updateLayerUI`/`syncGridLineSw` 双向同步 |
+| 选项名「网格板」→「板」 | layerMenu 浮窗、layerPanel 卡片、设置 radios、LAYER_NAMES、POSTER_LAYERS 全部改名：板 / 板+等高线 / 黑板 / 黑板+白等高线 / 白板 / 白板+黑等高线；顺带补全 LAYER_NAMES 缺失的 gridD/gridcD/gridL/gridcL（此前切到黑/白网格板 tag 显示 undefined）；操作说明与 i18n 键同步（Board (no map)） |
+
+版本：7.04 / versionCode 244。验证：Playwright——orb 两层动画存在且实测在动（transform 两次采样不同）、canvas 地球残留 0；网格线开关两处联动、settings.gridLines 持久化、关后 drawGrid 不画线；三处选项名无「网格板」残留；pageerror=0。
