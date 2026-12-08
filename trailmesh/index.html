@@ -2106,7 +2106,8 @@ body.light #tabs{background:var(--panel)!important;border-color:var(--line)!impo
 #settings .m-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;padding:0;
   transition:height .26s cubic-bezier(.2,.82,.24,1)}
 #settings.set-detail-open .m-body{height:min(560px,calc(86dvh - 150px))}
-#settings .set-home{position:static;padding:6px 16px 18px;transition:opacity .2s ease;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#settings .set-home{position:static;height:100%;display:flex;flex-direction:column;justify-content:center;
+  padding:6px 16px 18px;transition:opacity .2s ease;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #settings.closing-detail .set-detail{transition:transform .2s cubic-bezier(.3,.8,.3,1),opacity .12s ease}
 #settings.closing-detail .set-home{transition:opacity .16s ease .04s}
 /* v7.13b 首页：与「关于」同款行式板块列表 */
