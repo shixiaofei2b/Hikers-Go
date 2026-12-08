@@ -1080,3 +1080,31 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 发送按钮配色 | chatSend 从 accent 实底改为与 Mesh 按钮（c-net）同款：var(--card) 底 + var(--line) 描边 + accent 图标 |
 
 版本：7.02 / versionCode 242。验证：Playwright（hasTouch）——长按进多选+点选 2 条共 3 条勾选、scrollTop 全程 0 不被拽动；.msg bg=transparent/radius=0、meta 2 子元素靠右；teamHead 无「队友」；sendBtn 与 netBtn computed 颜色完全一致；pageerror=0。
+
+---
+
+# 第六十一轮：黑白主题 + 消息对齐修正 + 填充残留修复（v7.03）
+
+| 需求 | 处理 |
+|---|---|
+| 消息对齐：我右队友左 | .msg.me 的 m-meta 与 m-text 都靠右（flex-end / text-align:right）；队友的靠左。名字和时间不再用成员彩色，统一 var(--text) 与正文同色 |
+| 密码框去确认按钮 | 删 c-room-ok；输入 0.8s 防抖自动 applyRoom 换房（回车/失焦也立即生效）；输入框自动占满整行 |
+| 滑块太高 | sw-knob 由 top:-1px/height:calc(100%+2px) 改 top:0/height:100%，与 hold-fill 等高（实测 49=49），圆角 12px 与填充一致 |
+| 结束记录后填充残留 2/3 | 根因：fire() 的复位用 setProg(0)，按钮 display:none 后 metrics() 算出 -1px 非法值被浏览器忽略→宽度残留。改 hardReset()（固定写 '0px'，不依赖布局读数），springBack/fire/applyRecUI 三处均调用；applyRecUI 显示 trStart 时再兜底 __swReset() |
+| 深灰/白色主题改黑白 | 黑色主题：--bg:#000 等纯黑背景板 + --accent:#fff/--on-accent:#000（按钮=白底黑字）；白色主题：--bg:#fff + --accent:#000/--on-accent:#fff（按钮=黑底白字）。按钮实底规则仅作用于这两套主题（body:not([class*=theme-])），语义按钮（red/green/del）与长按轨道（hold）除外；navbtn.on / wp-fill 等 ID 级硬编码同步覆盖。主题选择器「深灰」改名「黑色」，预览色块改黑白 |
+
+版本：7.03 / versionCode 243。验证：Playwright 12 项全过——roomOk 消失+输入占满+0.8s 自动换房（abc888→房 1uy3）；我的消息右/队友左、名字时间与正文同色 rgb(255,255,255)；滑块高 49=填充高 49；拖满触发后 fill='0px'、结束回开始按钮 fill=0px 无残留；黑主题 bg=#000+按钮 rgb(255,255,255)/字 rgb(0,0,0)，白主题镜像；pageerror=0。
+
+---
+
+# 第六十一轮：黑白主题 + 消息对齐修正 + 填充残留修复（v7.03）
+
+| 需求 | 处理 |
+|---|---|
+| 消息对齐：我右队友左 | .msg.me 的 m-meta 与 m-text 都靠右（flex-end / text-align:right）；队友的靠左。名字和时间不再用成员彩色，统一 var(--text) 与正文同色 |
+| 密码框去确认按钮 | 删 c-room-ok；输入 0.8s 防抖自动 applyRoom 换房（回车/失焦也立即生效）；输入框自动占满整行 |
+| 滑块太高 | sw-knob 由 top:-1px/height:calc(100%+2px) 改 top:0/height:100%，与 hold-fill 等高（实测 49=49），圆角 12px 与填充一致 |
+| 结束记录后填充残留 2/3 | 根因：fire() 的复位用 setProg(0)，按钮 display:none 后 metrics() 算出 -1px 非法值被浏览器忽略→宽度残留。改 hardReset()（固定写 '0px'，不依赖布局读数），springBack/fire/applyRecUI 三处均调用；applyRecUI 显示 trStart 时再兜底 __swReset() |
+| 深灰/白色主题改黑白 | 黑色主题：--bg:#000 等纯黑背景板 + --accent:#fff/--on-accent:#000（按钮=白底黑字）；白色主题：--bg:#fff + --accent:#000/--on-accent:#fff（按钮=黑底白字）。按钮实底规则仅作用于这两套主题（body:not([class*=theme-])），语义按钮（red/green/del）与长按轨道（hold）除外；navbtn.on / wp-fill 等 ID 级硬编码同步覆盖。主题选择器「深灰」改名「黑色」，预览色块改黑白 |
+
+版本：7.03 / versionCode 243。验证：Playwright 12 项全过——roomOk 消失+输入占满+0.8s 自动换房（abc888→房 1uy3）；我的消息右/队友左、名字时间与正文同色 rgb(255,255,255)；滑块高 49=填充高 49；拖满触发后 fill='0px'、结束回开始按钮 fill=0px 无残留；黑主题 bg=#000+按钮 rgb(255,255,255)/字 rgb(0,0,0)，白主题镜像；pageerror=0。

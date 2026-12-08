@@ -18,16 +18,16 @@
   --line2:color-mix(in srgb, var(--text) 18%, transparent);
   --accent-soft:color-mix(in srgb, var(--accent) 13%, transparent);
   --accent-bd:color-mix(in srgb, var(--accent) 33%, transparent);
-  /* —— 深灰主题（默认原始层）—— */
-  --bg:#100d08;           /* oklch(16% 0.012 80) */
-  --panel-solid:#1b1712;  /* oklch(21% 0.012 80) */
-  --card:#24211a;         /* oklch(25% 0.013 80) */
-  --sunken:#070503;       /* oklch(12% 0.010 80) */
-  --text:#ede9e2;         /* oklch(93.5% 0.010 80) */
-  --muted:#b4b0aa;        /* oklch(76% 0.010 80) */
-  --faint:#8f8c85;        /* oklch(64% 0.010 80) */
-  --accent:#c59d5d;       /* oklch(72% 0.095 78) 品牌琥珀 */
-  --on-accent:#130f08;
+  /* —— 黑色主题（默认原始层）：黑色背景板 + 白色按钮（v7.03）—— */
+  --bg:#000000;
+  --panel-solid:#0b0b0b;
+  --card:#141414;
+  --sunken:#000000;
+  --text:#ffffff;
+  --muted:#adadad;
+  --faint:#858585;
+  --accent:#ffffff;       /* 按钮/滑块/选中底板 = 白 */
+  --on-accent:#000000;
   /* 语义色：只承载状态含义（深色模式略降饱和） */
   --amber:#f2b06a;
   --green:#5ecb8a;
@@ -106,16 +106,17 @@ body.light.theme-sand{   /* oklch 暖砂：微暖白 L95 C0.014 85 */
   --on-accent:#f8f5ee;
 }
 body.light{
+  /* —— 白色主题：白色背景板 + 黑色按钮（v7.03）—— */
   --panel:color-mix(in srgb, var(--panel-solid) 94%, transparent);
-  --sunken:#d9dde0;
-  --bg:#eceff2;
-  --panel-solid:#f7f9fb;
-  --card:#f2f5f7;
-  --text:#0e1318;
-  --muted:#62686e;
-  --faint:#676d72;
-  --accent:#41668d;
-  --on-accent:#f1f6fa;
+  --sunken:#f0f0f0;
+  --bg:#ffffff;
+  --panel-solid:#ffffff;
+  --card:#f7f7f7;
+  --text:#000000;
+  --muted:#565656;
+  --faint:#6e6e6e;
+  --accent:#000000;       /* 按钮/滑块/选中底板 = 黑 */
+  --on-accent:#ffffff;
   /* 浅色语义色（略压深保证小字对比） */
   --amber:#9a6a18;
   --green:#2b7c47;
@@ -450,12 +451,14 @@ body.light #chat .c-room-ok{background:rgba(214,140,20,.10);border-color:rgba(21
 #chat .c-sep .c-clear{margin-left:0;color:var(--red);cursor:pointer;font-size:12px;flex:none;-webkit-tap-highlight-color:transparent}
 #chat .c-sep .c-clear:active{opacity:.6}
 #chat .c-msgs{flex:1;overflow-y:auto;padding:6px 16px 10px;display:flex;flex-direction:column;gap:10px;min-height:120px}
-/* 简约消息：无气泡。第一行=名字+时间（靠右），第二行=消息文字 */
+/* 简约消息：无气泡。我=名字/时间靠右+正文靠右；队友=名字/时间靠左+正文靠左。名字时间与正文同色 */
 .msg{max-width:100%;width:100%;padding:7px 0;font-size:13px;line-height:1.5;background:none;border:none;border-radius:0}
-.msg .m-meta{font-size:11px;color:var(--muted);margin-bottom:2px;display:flex;gap:8px;align-items:center;justify-content:flex-end}
-.msg .m-meta .m-name{font-weight:600}
-.msg .m-meta .m-time{color:var(--faint)}
-.msg .m-text{color:var(--text);word-break:break-word}
+.msg .m-meta{font-size:11px;color:var(--text);margin-bottom:2px;display:flex;gap:8px;align-items:center;justify-content:flex-start}
+.msg.me .m-meta{justify-content:flex-end}
+.msg .m-meta .m-name{font-weight:600;color:var(--text)}
+.msg .m-meta .m-time{color:var(--text)}
+.msg .m-text{color:var(--text);word-break:break-word;text-align:left}
+.msg.me .m-text{text-align:right}
 .msg.sys{align-self:center;background:none;color:var(--muted);font-size:12px;text-align:center;padding:2px 10px;max-width:100%}
 .msg{transition:opacity .12s;-webkit-user-select:none;user-select:none}
 #chat .c-input{display:flex;gap:8px;padding:12px 16px;padding-bottom:calc(12px + var(--sab,0px));border-top:1px solid var(--line)}
@@ -516,8 +519,8 @@ body.light #chat .c-room-ok{background:rgba(214,140,20,.10);border-color:rgba(21
   background:linear-gradient(180deg,var(--tb-bg,#2a2f35) 0%,var(--tb,#888) 100%);
   box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)}
 .theme-radios .rbtn.active{color:var(--text)}
-.theme-btn[data-theme="dark"]{--tb:#c59d5d;--tb-bg:#100d08}
-.theme-btn[data-theme="light"]{--tb:#41668d;--tb-bg:#eceff2}
+.theme-btn[data-theme="dark"]{--tb:#ffffff;--tb-bg:#000000}
+.theme-btn[data-theme="light"]{--tb:#000000;--tb-bg:#ffffff}
 .theme-btn[data-theme="navy"]{--tb:#85a9cc;--tb-bg:#060e17}
 .theme-btn[data-theme="sand"]{--tb:#94643a;--tb-bg:#f3efe5}
 .theme-btn[data-theme="grey"]{--tb:#4a5c74;--tb-bg:#eeeff1}
@@ -2691,8 +2694,8 @@ body.light .team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
 
 /* ---------- 2. 开始记录：拖动填充滑块（圆角方形，贴合原凹坑按钮） ---------- */
 #trStart{touch-action:none}
-#trStart .sw-knob{position:absolute;left:-1px;top:-1px;width:54px;height:calc(100% + 2px);
-  border-radius:15px 13px 13px 15px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;z-index:3;
+#trStart .sw-knob{position:absolute;left:-1px;top:0;width:54px;height:100%;
+  border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;z-index:3;
   pointer-events:none;will-change:transform;transform:translate(0,0)}
 #trStart .sw-knob svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;
   stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
@@ -2808,6 +2811,26 @@ body.light .rv-flow-step{background:rgba(18,22,26,.035);border-color:rgba(18,22,
 /* 通信模式卡图标瓷砖 → 中性（状态小圆点保留语义色） */
 .team-act.mode .ta-ic{background:rgba(255,255,255,.07);color:var(--muted)}
 body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted)}
+/* ---------- 8. 黑色/白色主题：按钮实底反色（v7.03，其他主题不受影响） ----------
+   黑色主题＝黑背景板＋白色按钮；白色主题＝白背景板＋黑色按钮。
+   #trStart 例外：轨道保持凹坑深色，白色滑块/填充才能显形（滑块才是「按钮」）。
+   .btn.red 保留语义红（结束记录/SOS），.hold 长按钮保留自身填充色。 */
+body:not(.light):not([class*="theme-"]) .btn:not(.red):not(.green):not(.del):not(.hold),
+body:not(.light):not([class*="theme-"]) #chat .c-input button,
+body.light:not([class*="theme-"]) .btn:not(.red):not(.green):not(.del):not(.hold),
+body.light:not([class*="theme-"]) #chat .c-input button{
+  background:var(--accent);color:var(--on-accent);border-color:var(--accent);
+  box-shadow:none;font-weight:600}
+body:not(.light):not([class*="theme-"]) .btn:not(.red):not(.green):not(.del):not(.hold):active,
+body.light:not([class*="theme-"]) .btn:not(.red):not(.green):not(.del):not(.hold):active{
+  background:var(--accent);opacity:.82}
+/* ID 级按钮硬编码（navbtn.on / wp-fill）同样跟黑白主题走 */
+body:not(.light):not([class*="theme-"]) #trackList .btn.navbtn.on,
+body.light:not([class*="theme-"]) #trackList .btn.navbtn.on{
+  background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+body:not(.light):not([class*="theme-"]) #wp .btn.wp-fill,
+body.light:not([class*="theme-"]) #wp .btn.wp-fill{
+  background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -3078,7 +3101,6 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
     </div>
     <div class="c-room">
       <input id="roomInput" maxlength="8" placeholder="组队密码（留空=公共房）" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="c-room-ok" id="roomOk">确认</button>
     </div>
     <div class="c-team-head" id="teamHead"><span id="teamSub">0/1 在线</span><span class="fold-ic">▾</span></div>
     <div id="team"></div>
@@ -3169,7 +3191,7 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
       <div class="hint2">天地图密钥要求：<b>① 应用类型选「浏览器端」</b>；<b>② 域名白名单【留空】</b>（不填 = 无域名限制，本地调试与手机端都能出图）。<b>注意：平台不接受 localhost/127.0.0.1</b>；日后上线再填正式域名（如 www.example.com）。配好后切卫星/矢量底图即联网加载。</div>
     </div>
     <div class="field"><label>图源诊断</label><button class="btn" id="testBtn">测试图源连通性</button><div class="hint2" id="testInfo">点击测试 Esri / 必应 / 天地图 是否可访问</div></div>
-    <div class="field"><label>界面主题</label><div class="radios theme-radios"><button class="rbtn theme-btn" data-theme="dark">深灰</button><button class="rbtn theme-btn" data-theme="light">白色</button><button class="rbtn theme-btn" data-theme="navy">墨蓝</button><button class="rbtn theme-btn" data-theme="sand">暖砂</button><button class="rbtn theme-btn" data-theme="grey">灰色</button><button class="rbtn theme-btn" data-theme="coffee">咖色</button><button class="rbtn theme-btn" data-theme="mist">雾蓝</button><button class="rbtn theme-btn" data-theme="moss">苔绿</button></div><div class="hint2">深灰 / 墨蓝适合夜路与外勤；白色最干净；灰、咖、雾蓝、苔绿是带一丝色温的浅色底，强光下也压得住。</div></div>
+    <div class="field"><label>界面主题</label><div class="radios theme-radios"><button class="rbtn theme-btn" data-theme="dark">黑色</button><button class="rbtn theme-btn" data-theme="light">白色</button><button class="rbtn theme-btn" data-theme="navy">墨蓝</button><button class="rbtn theme-btn" data-theme="sand">暖砂</button><button class="rbtn theme-btn" data-theme="grey">灰色</button><button class="rbtn theme-btn" data-theme="coffee">咖色</button><button class="rbtn theme-btn" data-theme="mist">雾蓝</button><button class="rbtn theme-btn" data-theme="moss">苔绿</button></div><div class="hint2">黑色 = 黑背景板 + 白按钮；白色 = 白背景板 + 黑按钮。墨蓝适合夜路与外勤；灰、咖、雾蓝、苔绿是带一丝色温的浅色底，强光下也压得住。</div></div>
     <div class="field"><label>自动回到我的位置</label>
       <button class="btn pick-btn" id="setRecenterBtn">3 分钟不动后自动居中</button>
       <div class="hint2">箭头跑出屏幕中央一定范围、且连续这段时间没有操作，地图会自动把你移回中央；点任何功能都会重新计时。</div>
@@ -3859,7 +3881,7 @@ body.light .team-act.mode .ta-ic{background:rgba(18,22,26,.05);color:var(--muted
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.02</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.03</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -6818,7 +6840,7 @@ function renderChat(stick){
     const div=document.createElement('div');
     if(msg.sys)div.className='msg sys';else div.className='msg '+(msg.me?'me':'other');
     let meta='';
-    if(!msg.sys){const t=msgClock(msg).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});meta='<div class=\"m-meta\"><span class=\"m-name\" style=\"color:'+(msg.color||'var(--muted)')+'\">'+escHtml(msg.name)+'</span><span class=\"m-time\">'+t+'</span></div>';}
+    if(!msg.sys){const t=msgClock(msg).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});meta='<div class=\"m-meta\"><span class=\"m-name\">'+escHtml(msg.name)+'</span><span class=\"m-time\">'+t+'</span></div>';}
     div.innerHTML=meta+'<div class=\"m-text\">'+msg.text+'</div>';
     // 长按进入多选（按住 0.55s，不移动才触发；移动即取消，不影响滚动）
     let lp=null;
@@ -8012,21 +8034,24 @@ function applyRoom(v,showToast){
 }
 (function bindRoom(){
   const inp=document.getElementById('roomInput');
-  const ok=document.getElementById('roomOk');
   if(!inp)return;
   const commit=()=>{
     const v=String(inp.value||'').trim();
     if(v===String(settings.room||'')){
-      toast(v?('组队密码没变 · 房 '+mqRoomTag()):'当前是公共房 · 同频道任何人都能看到你');
       updateRoomHint();return;
     }
     applyRoom(v,true);
     inp.value=settings.room||'';
   };
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();commit();}});
-  if(ok)ok.addEventListener('click',commit);
-  // 关面板时如果改了没确认，顺手生效，避免"填了却没作用"
-  inp.addEventListener('blur',()=>{if(String(inp.value||'').trim()!==String(settings.room||''))commit();});
+  // v7.03：去掉确认按钮——输入一停（0.8s）就自动确认换房；回车/失焦也立即生效
+  let autoT=null;
+  const schedule=()=>{
+    clearTimeout(autoT);
+    autoT=setTimeout(()=>{if(String(inp.value||'').trim()!==String(settings.room||''))commit();},800);
+  };
+  inp.addEventListener('input',schedule);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(autoT);inp.blur();commit();}});
+  inp.addEventListener('blur',()=>{clearTimeout(autoT);if(String(inp.value||'').trim()!==String(settings.room||''))commit();});
 })();
 function syncRoomInput(){
   const inp=document.getElementById('roomInput');
@@ -8051,7 +8076,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.02';
+let appVer='7.03';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -10420,7 +10445,9 @@ function applyRecUI(){
   btn.classList.toggle('paused',rec.on&&rec.paused);
   document.getElementById('recBadge').classList.toggle('show',rec.on);
   const wasRec=document.getElementById('trStop').style.display==='block';
-  document.getElementById('trStart').style.display=rec.on?'none':'block';
+  const trStartEl=document.getElementById('trStart');
+  trStartEl.style.display=rec.on?'none':'block';
+  if(!rec.on&&trStartEl.__swReset)trStartEl.__swReset();   // v7.03：回到开始按钮时清掉残留填充
   const th=document.getElementById('trHint');
   if(th)th.textContent=rec.on?'长按结束记录':'滑动开始记录';
   document.getElementById('trPause').style.display=rec.on?'block':'none';
@@ -16475,24 +16502,34 @@ function bindSwipeFill(btn,cb,threshold){
   let dragging=false,prog=0,pid=-1,x0=0,p0=0,moved=0;
   const metrics=()=>{
     const r=btn.getBoundingClientRect();
-    const kw=knob?knob.offsetWidth:54;
-    return{r,kw,travel:Math.max(1,r.width-kw)};
+    // 按钮隐藏时 offsetWidth=0，会把宽度算成负数（非法值被忽略→填充残留）；固定兜底值
+    const kw=(knob&&knob.offsetWidth)||54;
+    const bw=r.width||btn.offsetWidth||320;
+    return{r,kw,travel:Math.max(1,bw-kw)};
   };
   const setProg=k=>{
     prog=Math.max(0,Math.min(1,k));
     const{kw,travel}=metrics();
-    const wPx=prog*travel+kw/2-1;   // 填充右缘=滑块中心线（含 1px 边框坐标差）
+    const wPx=Math.max(0,prog*travel+kw/2-1);   // 填充右缘=滑块中心线（含 1px 边框坐标差）
     if(fill)fill.style.width=wPx.toFixed(1)+'px';
     btn.style.setProperty('--fill',wPx.toFixed(1)+'px');
     if(knob)knob.style.transform='translate('+(prog*travel).toFixed(1)+'px,0)';
   };
+  // 硬复位：不依赖布局读数，任何时刻（含 display:none）都能把填充归零
+  const hardReset=()=>{
+    prog=0;
+    if(fill){fill.style.transition='none';fill.style.width='0px';}
+    btn.style.setProperty('--fill','0%');
+    if(knob)knob.style.transform='translate(0,0)';
+  };
+  btn.__swReset=hardReset;
   const springBack=()=>{
     const from=prog,t0=performance.now(),dur=260;
     const tick=t=>{
       const p=Math.min(1,(t-t0)/dur);
       setProg(from*Math.pow(1-p,2.1));
       if(p<1)requestAnimationFrame(tick);
-      else setProg(0);
+      else hardReset();
     };
     requestAnimationFrame(tick);
   };
@@ -16500,7 +16537,7 @@ function bindSwipeFill(btn,cb,threshold){
     dragging=false;
     vib(150);
     setProg(1);
-    setTimeout(()=>{setProg(0);},240);
+    setTimeout(hardReset,240);   // v7.03：原来用 setProg(0)，按钮隐藏后算出 -1px 被浏览器丢弃→残留填充
     cb();
   };
   btn.addEventListener('pointerdown',e=>{
