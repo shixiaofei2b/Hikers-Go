@@ -43,27 +43,27 @@ body{
   --accent-soft:color-mix(in srgb, var(--accent) 13%, transparent);
   --accent-bd:color-mix(in srgb, var(--accent) 33%, transparent);
 }
-body.theme-mist{   /* 雾蓝＝深蓝灰主体 + 浅蓝白按钮（灰主题同款模式，带冷色温） */
-  --sunken:#1c2127;
-  --bg:#29313a;
-  --panel-solid:#313a44;
-  --card:#38424d;
-  --text:#e6ecf2;
-  --muted:#a8b3bd;
-  --faint:#9ba7b2;
-  --accent:#dfe9f2;
-  --on-accent:#16202a;
+body.theme-mist{   /* 雾蓝＝深蓝主体 + 浅蓝白按钮（v7.12：色调更偏蓝） */
+  --sunken:#152030;
+  --bg:#203044;
+  --panel-solid:#27394f;
+  --card:#2e4259;
+  --text:#e6eef7;
+  --muted:#9db1c7;
+  --faint:#8fa4ba;
+  --accent:#cfe4f8;
+  --on-accent:#0f1c2a;
 }
-body.theme-moss{   /* 苔绿＝深绿灰主体 + 浅绿白按钮（灰主题同款模式，带绿色温） */
-  --sunken:#1e241f;
-  --bg:#2a312b;
-  --panel-solid:#323a33;
-  --card:#39423a;
-  --text:#e8ede7;
-  --muted:#aab5a9;
-  --faint:#9fa99d;
-  --accent:#e0e9dc;
-  --on-accent:#172015;
+body.theme-moss{   /* 苔绿＝深绿主体 + 浅绿白按钮（v7.12：色调更偏绿） */
+  --sunken:#142216;
+  --bg:#1f2f22;
+  --panel-solid:#26392b;
+  --card:#2c4232;
+  --text:#e6f0e2;
+  --muted:#98b292;
+  --faint:#8aa585;
+  --accent:#cdebc4;
+  --on-accent:#0f1c0e;
 }
 body.theme-grey{   /* 深灰主体 + 浅灰按钮（v7.08：整体提亮到深灰，不发黑） */
   --sunken:#1e2226;
@@ -76,16 +76,16 @@ body.theme-grey{   /* 深灰主体 + 浅灰按钮（v7.08：整体提亮到深�
   --accent:#e4e8eb;
   --on-accent:#16181b;
 }
-body.theme-coffee{ /* 咖色＝深暖灰主体 + 浅米色按钮（灰主题同款模式，带暖色温） */
-  --sunken:#26211c;
-  --bg:#322d28;
-  --panel-solid:#3a352f;
-  --card:#413b34;
-  --text:#ece8e3;
-  --muted:#b8b2a9;
-  --faint:#aca69c;
-  --accent:#e9e2d8;
-  --on-accent:#221d17;
+body.theme-coffee{ /* 咖色＝深咖主体 + 浅米色按钮（v7.12：色调更偏咖） */
+  --sunken:#22180d;
+  --bg:#302513;
+  --panel-solid:#3a2d1a;
+  --card:#443522;
+  --text:#f0e9dd;
+  --muted:#c0b294;
+  --faint:#b3a488;
+  --accent:#f2e2bd;
+  --on-accent:#221808;
 }
 body.theme-navy{         /* oklch 墨蓝：L16 C0.022 250 */
   --sunken:#02060c;
@@ -539,9 +539,9 @@ body.light #chat .c-input input{background:var(--sunken);border-color:var(--line
 .theme-btn[data-theme="navy"]{--tb:#85a9cc;--tb-bg:#060e17}
 .theme-btn[data-theme="sand"]{--tb:#94643a;--tb-bg:#f3efe5}
 .theme-btn[data-theme="grey"]{--tb:#e4e8eb;--tb-bg:#292d32}
-.theme-btn[data-theme="coffee"]{--tb:#e9e2d8;--tb-bg:#322d28}
-.theme-btn[data-theme="mist"]{--tb:#dfe9f2;--tb-bg:#29313a}
-.theme-btn[data-theme="moss"]{--tb:#e0e9dc;--tb-bg:#2a312b}
+.theme-btn[data-theme="coffee"]{--tb:#f2e2bd;--tb-bg:#302513}
+.theme-btn[data-theme="mist"]{--tb:#cfe4f8;--tb-bg:#203044}
+.theme-btn[data-theme="moss"]{--tb:#cdebc4;--tb-bg:#1f2f22}
 .rbtn{padding:10px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.10);
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
   color:var(--muted);font-size:12.5px;font-weight:550;letter-spacing:.2px;font-family:var(--font);cursor:pointer;
@@ -2394,7 +2394,9 @@ body.light #trackList .folder-row{background:var(--panel-solid)}
 #trackList.deck-collapsed .folder-row .f-go,
 #trackList.deck-collapsed .folder-row .f-vis{display:none}
 #trackList.deck-open .folder-row .f-go{opacity:.8}
-#trackList.rows-in .folder-group{animation:rowIn .34s cubic-bezier(.22,.7,.25,1) both;animation-delay:var(--rd,0ms)}
+/* v7.12b：动画只作用于卡片「内容」——在毛玻璃容器（或其祖先）上做 opacity/transform 动画，
+   Android WebView 会整段动画期间不渲染 backdrop-filter，表现＝刚切过来先透明一下、动画完才变毛玻璃 */
+#trackList.rows-in .folder-group .folder-row > *{animation:rowIn .34s cubic-bezier(.22,.7,.25,1) both;animation-delay:var(--rd,0ms)}
 .sec-head .sec-n{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--faint)}
 @keyframes rowIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .sec-head .sec-n{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--faint)}
@@ -2469,6 +2471,18 @@ body.light.an-mode #zoomBtns #anSpeedBtn.on{color:#fff;background:none}
 #modeMenu .mm-tx b{font-size:12.5px;font-weight:600;color:var(--text)}
 #modeMenu .mm-tx i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modeMenu .mm-tick{display:none}   /* v7.11：不要选中对号 */
+
+/* v7.12 轨迹卡四按钮统一：含长按导航，实底主题下也走同款实底 */
+body.theme-grey #trackList .p-btns .btn.hold.amberline,
+body.theme-coffee #trackList .p-btns .btn.hold.amberline,
+body.theme-mist #trackList .p-btns .btn.hold.amberline,
+body.theme-moss #trackList .p-btns .btn.hold.amberline,
+body:not(.light):not([class*="theme-"]) #trackList .p-btns .btn.hold.amberline,
+body.light:not([class*="theme-"]) #trackList .p-btns .btn.hold.amberline{
+  background:var(--accent);color:var(--on-accent);border-color:var(--accent);
+  box-shadow:none;font-weight:600}
+#trackList .p-btns .btn.hold.amberline .hold-fill{background:rgba(0,0,0,.16)}
+#trackList .p-btns .btn.hold.amberline .hold-lbl{color:inherit}
 #modeMenu button.active{background:color-mix(in srgb, var(--accent) 12%, transparent)}
 #modeMenu button.active.mode-off{background:rgba(138,138,138,.16)}
 body.light #modeMenu button:hover{background:rgba(18,22,26,.05)}
@@ -2527,7 +2541,7 @@ body.light .btn.hold.amberline .hold-fill{background:color-mix(in srgb, var(--ac
 #settings .set-foot .row{display:flex;gap:8px;width:100%}
 #settings .set-foot .row .btn{flex:1;width:auto;padding:12px 10px;border-radius:12px;font-size:13.5px}
 #settings #setSave{flex:1.55}
-#settings .set-foot .row #setClose{color:var(--muted);border-color:var(--line)}
+#settings .set-foot .row #setClose{border-color:var(--line)}   /* v7.12：去掉 muted 字色——实底主题下灰字压浅底看不清，跟其他关闭键走主题色 */
 #settings #setSave:not([disabled]){box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 18%, transparent)}
 body.light #settings #setSave:not([disabled]){box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 22%, transparent)}
 
@@ -2753,6 +2767,7 @@ body.pg-tracks #tracks.open:not(.folder-focus) .m-scroll{padding-bottom:12px}
   background:color-mix(in srgb, var(--card) 76%, transparent);
   -webkit-backdrop-filter:blur(20px) saturate(1.4);
   backdrop-filter:blur(20px) saturate(1.4);
+  transform:translateZ(0);   /* 提升合成层，Android WebView 上 backdrop-filter 首帧才生效 */
 }
 body.light #trackList .folder-row{background:color-mix(in srgb, var(--panel-solid) 78%, transparent)}
 body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, transparent)}
@@ -2773,11 +2788,16 @@ body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, 
 
 /* ---------- 4. 列表背景：主题色模糊光球（v7.11：大芯窄羽化 + 上下左右交叉巡游、可重叠） ----------
    轨道区挂在 modal 上（不是滚动区）：文件夹列表 / 文件夹内轨迹列表看到的光球位置高度完全一致。
-   两球走三角折线循环交叉穿插（允许重叠），全程不出裁切区（无直边）。 */
+   两球走三角折线循环交叉穿插（允许重叠），全程不出裁切区（无直边）。
+   v7.12：开页时光球层 0.5s 淡入——Android WebView 上 backdrop-filter 首帧没生效时，
+   背后若已有亮光球就会「先透一下再变毛玻璃」；光球晚一拍出现可盖住这个首帧。 */
 #tracks .modal{position:relative;height:88vh;height:88dvh;max-height:88vh;max-height:88dvh;background:var(--bg)}
 #tracks .m-head,#tracks .m-fix,#tracks .m-scroll,#tracks .tr-rec-bar,#tracks .m-foot{position:relative;z-index:1}
 #tracks .m-scroll{position:relative;z-index:1}
 .tr-orb-bg{position:absolute;left:0;right:0;top:calc(64px + var(--sat,0px));height:min(74vh,660px);z-index:0;pointer-events:none}
+#tracks.open .tr-orb-bg{animation:orbBgIn .5s ease-out both}
+@keyframes orbBgIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#tracks.open .tr-orb-bg{animation:none}}
 .tr-orb-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .tr-orb-move{position:absolute;inset:0;will-change:transform}
 .tr-orb-move.o1{animation:orbA 9s linear infinite}
@@ -3987,7 +4007,7 @@ body.theme-moss #trackList .btn.navbtn.on,body.theme-moss #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.11</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.12</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -3996,6 +4016,12 @@ body.theme-moss #trackList .btn.navbtn.on,body.theme-moss #wp .btn.wp-fill{
 /* ================= 中英文切换 ================= */
 let LANG='zh';
 const TR_EN={
+'已授权 · 点此查看系统设置':'Granted · tap to view system settings',
+'去授权':'Grant access',
+'以后再说':'Later',
+'授权桌面浮窗':'Desktop overlay permission',
+'定位中…':'Locating…',
+
 '混合架构 · 无网组网 · 离线地图 · 四层滤波':'hybrid architecture · offline team nav · offline maps · 4-layer filter',
 '蓝牙 · 浏览器预览（无原生桥）':'Bluetooth · browser preview (no native bridge)',
 
@@ -5126,6 +5152,22 @@ const TR_EN={
 '清除':'Clear','恢复默认设置':'Reset settings','作者':'By','条路况':'notes','无时间标签':'No timestamps'
 };
 const TR_RULES=[
+  /* v7.12：动态拼接句——函数式替换，捕获组递归走 tr() 翻译内层词 */
+  [/^房 (.+?) (\d+)\/(\d+)在线$/,(m,t,a,b)=>'Room '+t+' '+a+'/'+b+' online'],
+  [/^(公共房|房 (.+?)) (\d+)\/(\d+)在线$/,(m,r,tag,a,b)=>(tag?('room '+tag):'public room')+' '+a+'/'+b+' online'],
+  [/^(互联网 · 在线|互联网 · 连接中…) · (公共房|房 (.+?))(?: · (\d+) 人)?$/,(m,p,room,tag,n)=>tr(p)+' · '+(tag?('room '+tag):'public room')+(n?(' · '+n+' people'):'')],
+  [/^当前模式：(.+?) · (\d+) 条链路$/,(m,a,n)=>'Current mode: '+tr(a)+' · '+n+' links'],
+  [/^· (.+)$/,(m,a)=>'· '+tr(a)],
+  [/^(记录中|已暂停) · (.+?) · (.+?) · (\d+) 点$/,(m,a,b,c,n)=>tr(a)+' · '+b+' · '+c+' · '+n+' pts'],
+  [/^(记录中|已暂停) · (.+?) · (\d+) 点$/,(m,a,b,n)=>tr(a)+' · '+b+' · '+n+' pts'],
+  [/^(地图显示中|已隐藏) · (\d+) 点$/,(m,a,n)=>tr(a)+' · '+n+' pts'],
+  [/^已切换组队房间 · (公共房|房 (.+?))，正在重连…$/,(m,room,tag)=>'Switched room · '+(tag?('room '+tag):'public room')+', reconnecting…'],
+  [/^已切换组队房间 · (.+?)，正在重连…$/,'Switched room · $1, reconnecting…'],
+  [/^打开回收站（(\d+)）$/,'Open recycle bin ($1)'],
+  [/^上次备份：(.+)$/,'Last backup: $1'],
+  [/^(已暂停|轨迹记录) · (.+)$/,(m,a,b)=>tr(a)+' · '+b],
+  [/^(已暂停 · |轨迹记录 · )(.+)$/,(m,a,b)=>tr(a)+b],
+
   [/^(.+?) · 只影响互联网模式；无网组队 BLE 只用蓝牙，不需要 WiFi$/,'$1 · only affects Internet mode; offline BLE mesh uses Bluetooth only, no Wi-Fi needed'],
   [/^(.+?) · 浏览器预览（无原生桥）$/,'$1 · browser preview (no native bridge)'],
 
@@ -9427,7 +9469,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.11';
+let appVer='7.12';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -13213,9 +13255,9 @@ function trackCardEl(t){
     '<div class="p-btns">'+
     '<div class="brow">'+
       '<button class="btn small amberline" data-analyze="'+t.id+'">分析</button>'+
-      '<button class="btn small'+(active?' primary':'')+'" data-view="'+t.id+'">'+(active?'隐藏':'显示')+'</button>'+
-      '<button class="btn small hold white navbtn'+(nav.on&&nav.id===t.id?' on':'')+'" data-nav="'+t.id+'" title="长按'+(nav.on&&nav.id===t.id?'结束':'开始')+'导航（会同时开始记录）"><span class="hold-fill"></span><span class="hold-lbl">'+(nav.on&&nav.id===t.id?'导航中':'导航')+'</span></button>'+
-      '<button class="btn small" data-move="'+t.id+'">移动到</button>'+
+      '<button class="btn small amberline" data-view="'+t.id+'">'+(active?'隐藏':'显示')+'</button>'+
+      '<button class="btn small hold amberline navbtn'+(nav.on&&nav.id===t.id?' on':'')+'" data-nav="'+t.id+'" title="长按'+(nav.on&&nav.id===t.id?'结束':'开始')+'导航（会同时开始记录）"><span class="hold-fill"></span><span class="hold-lbl">'+(nav.on&&nav.id===t.id?'导航中':'导航')+'</span></button>'+
+      '<button class="btn small amberline" data-move="'+t.id+'">移动到</button>'+
     '</div>'+
   '</div>';
   return div;
@@ -13654,8 +13696,11 @@ function playFolderDrill(src,name){
     flipFromRect(src,t,330,null,13.5);
   }
   wraps.forEach((w,i)=>{
-    w.style.animation='tfUp .4s cubic-bezier(.22,.7,.25,1) both';
-    w.style.animationDelay=(180+i*55)+'ms';
+    /* 动画只挂卡片内容（v7.12b）：挂在 wrap 上会关掉 pack-item 的 backdrop-filter */
+    w.querySelectorAll('.pack-item > *').forEach(k=>{
+      k.style.animation='tfUp .4s cubic-bezier(.22,.7,.25,1) both';
+      k.style.animationDelay=(180+i*55)+'ms';
+    });
   });
 }
 function closeFolderView(){
