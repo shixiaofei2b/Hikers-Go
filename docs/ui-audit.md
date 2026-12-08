@@ -1143,3 +1143,27 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 样式改成参考图（文件夹舌） | 文件夹卡右上角加「文件夹舌」内缝线：`::before` 左+下双边线 + 22px 左下圆角弧，勾出舌片区域，与参考图一致；edit-new 态缝线降透明度 |
 
 版本：7.06 / versionCode 246。验证：Playwright 390×844——scrollWidth=clientWidth=390（无横向可滚区）、触摸左滑与鼠标拖拽 scrollLeft 均 0；文件夹/轨迹卡 computed border 1px/14px 逐值一致；::before 缝线 bl/bb=1px、radius=22px；深浅主题截图核对；pageerror=0。
+
+---
+
+# 第六十五轮：描边统一修复 + 舌缝标签 + 灰色主题改深灰（v7.07）
+
+| 需求 | 处理 |
+|---|---|
+| 部分文件夹轮廓不一样（回归 bug） | 根因两层：① **CSS 派生层变量冻结 bug**——`--line`/`--line2`/`--accent-soft`/`--accent-bd`/`--panel` 定义在 `:root` 里用 `var(--text)`，custom property 在 `:root` 计算时就把 var() 解析成根主题值并继承下去，浅色主题换 `--text` 后发丝线仍是白色 8%（隐形）→ **派生层整体移到 `body` 声明**，各主题改原始层后自动重算；② 展开/折叠各有描边特例（展开 accent 34%、折叠 text 16%、浅色折叠 var(--line) 白 8%、浅色展开 rgba(18,22,26,.12) 四种值并存）→ 删掉全部状态特例，统一 `1px color-mix(var(--text) 16%)` + 14px 圆角。实测：dark/light 各 5 行描边 computed 值全部一致（distinctCount=1，此前=4） |
+| 舌缝位置显示文件夹里是否有轨迹 | folderRowEl 新增 `.f-tab` 舌缝标签（绝对定位在右上「文件夹舌」区域内，top:7px right:13px，折叠态 deck-collapsed 也可见）：○ 空 / ● N 条（有轨迹=accent 实心点+has 态），有轨迹在地图上显示时后缀「· 地图显示中」（vis 态 accent 文字）；原行内 `f-vis`「地图显示中」小标并入此处 |
+| 灰色主题改深灰主体 | `body.light.theme-grey`（白底灰点缀）→ `body.theme-grey` 深灰主体：oklch L11-16-21-25 C0.005 250（sunken #0e1012 / bg #1a1d20 / panel-solid #22262a / card #2a2f34），文字 #e9ecee、accent **浅灰 #e4e8eb**（浅灰按钮=反色，跟黑色主题「深底+浅按钮」同一逻辑）；applyTheme 把 grey 从 light 名单移除；主题选择器预览色与提示文案同步（「灰色 = 深灰背景板 + 浅灰按钮」）；新增 body.theme-grey 实底按钮规则（同 v7.03 黑白主题机制） |
+
+版本：7.07 / versionCode 247。验证：Playwright 390×844——描边 distinctCount=1（dark/light 各 5 行逐值一致）、舌缝标签「○空/●1条」正确显示且折叠态可见、grey 主题 bg=#1a1d20 非 light 类 + 按钮 rgb(228,232,235) 浅灰实底；themes.js 全主题 WCAG 8/8 通过（grey faint/card 提亮 #83888e→#969ca3 后 4.88 达标，纯黑白检查豁免黑白主题）；verify.js/v74.js 回归零报错。
+
+---
+
+# 第六十五轮：描边统一修复 + 舌缝标签 + 灰色主题改深灰（v7.07）
+
+| 需求 | 处理 |
+|---|---|
+| 部分文件夹轮廓不一样（回归 bug） | 根因两层：① **CSS 派生层变量冻结 bug**——`--line`/`--line2`/`--accent-soft`/`--accent-bd`/`--panel` 定义在 `:root` 里用 `var(--text)`，custom property 在 `:root` 计算时就把 var() 解析成根主题值并继承下去，浅色主题换 `--text` 后发丝线仍是白色 8%（隐形）→ **派生层整体移到 `body` 声明**，各主题改原始层后自动重算；② 展开/折叠各有描边特例（展开 accent 34%、折叠 text 16%、浅色折叠 var(--line) 白 8%、浅色展开 rgba(18,22,26,.12) 四种值并存）→ 删掉全部状态特例，统一 `1px color-mix(var(--text) 16%)` + 14px 圆角。实测：dark/light 各 5 行描边 computed 值全部一致（distinctCount=1，此前=4） |
+| 舌缝位置显示文件夹里是否有轨迹 | folderRowEl 新增 `.f-tab` 舌缝标签（绝对定位在右上「文件夹舌」区域内，top:7px right:13px，折叠态 deck-collapsed 也可见）：○ 空 / ● N 条（有轨迹=accent 实心点+has 态），有轨迹在地图上显示时后缀「· 地图显示中」（vis 态 accent 文字）；原行内 `f-vis`「地图显示中」小标并入此处 |
+| 灰色主题改深灰主体 | `body.light.theme-grey`（白底灰点缀）→ `body.theme-grey` 深灰主体：oklch L11-16-21-25 C0.005 250（sunken #0e1012 / bg #1a1d20 / panel-solid #22262a / card #2a2f34），文字 #e9ecee、accent **浅灰 #e4e8eb**（浅灰按钮=反色，跟黑色主题「深底+浅按钮」同一逻辑）；applyTheme 把 grey 从 light 名单移除；主题选择器预览色与提示文案同步（「灰色 = 深灰背景板 + 浅灰按钮」）；新增 body.theme-grey 实底按钮规则（同 v7.03 黑白主题机制） |
+
+版本：7.07 / versionCode 247。验证：Playwright 390×844——描边 distinctCount=1（dark/light 各 5 行逐值一致）、舌缝标签「○空/●1条」正确显示且折叠态可见、grey 主题 bg=#1a1d20 非 light 类 + 按钮 rgb(228,232,235) 浅灰实底；themes.js 全主题 WCAG 8/8 通过（grey faint/card 提亮 #83888e→#969ca3 后 4.88 达标，纯黑白检查豁免黑白主题）；verify.js/v74.js 回归零报错。

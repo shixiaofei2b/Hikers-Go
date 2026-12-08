@@ -12,12 +12,8 @@
    表面层级：深色 sunken<bg<panel<card（oklch L≈12/16/21/25）；浅色 sunken>bg<panel≈card（L≈90/95/98/97）
    派生层只定义一次，各主题只改原始层；琥珀 accent 仅用于主操作/选中/状态 */
 :root{
-  /* —— 派生层 —— */
-  --panel:color-mix(in srgb, var(--panel-solid) 88%, transparent);
-  --line:color-mix(in srgb, var(--text) 8%, transparent);
-  --line2:color-mix(in srgb, var(--text) 18%, transparent);
-  --accent-soft:color-mix(in srgb, var(--accent) 13%, transparent);
-  --accent-bd:color-mix(in srgb, var(--accent) 33%, transparent);
+  /* —— 派生层（v7.07 移到 body：custom property 在 :root 就把 var() 解析成根主题值并继承下去，
+     浅色主题换 --text 后 --line 仍是白线 → 发丝线全部隐形；声明在 body 上才能跟着主题重算） —— */
   /* —— 黑色主题（默认原始层）：黑色背景板 + 白色按钮（v7.03）—— */
   --bg:#000000;
   --panel-solid:#0b0b0b;
@@ -38,6 +34,14 @@
   --radius:16px;
   --font:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,monospace;
+}
+body{
+  /* —— 派生层：必须挂在 body 上，各主题改原始层后这里跟着重算 —— */
+  --panel:color-mix(in srgb, var(--panel-solid) 88%, transparent);
+  --line:color-mix(in srgb, var(--text) 8%, transparent);
+  --line2:color-mix(in srgb, var(--text) 18%, transparent);
+  --accent-soft:color-mix(in srgb, var(--accent) 13%, transparent);
+  --accent-bd:color-mix(in srgb, var(--accent) 33%, transparent);
 }
 body.light.theme-mist{   /* oklch 雾蓝：微冷白 L95 C0.014 245 */
   --sunken:#d4dee6;
@@ -61,16 +65,16 @@ body.light.theme-moss{   /* oklch 苔绿：微绿白 L95 C0.014 140 */
   --accent:#497032;
   --on-accent:#f2f7f0;
 }
-body.light.theme-grey{   /* oklch 灰：近中性 L95 C0.003 250 */
-  --sunken:#dbdcde;
-  --bg:#eeeff1;
-  --panel-solid:#f8f9fa;
-  --card:#f3f4f6;
-  --text:#0f1318;
-  --muted:#63686e;
-  --faint:#676c72;
-  --accent:#4a5c74;
-  --on-accent:#f2f5f9;
+body.theme-grey{   /* 深灰主体 + 浅灰按钮（v7.07：不再是白底灰点缀）oklch L11-16-21-25 C0.005 250 */
+  --sunken:#0e1012;
+  --bg:#1a1d20;
+  --panel-solid:#22262a;
+  --card:#2a2f34;
+  --text:#e9ecee;
+  --muted:#a8adb3;
+  --faint:#969ca3;
+  --accent:#e4e8eb;
+  --on-accent:#16181b;
 }
 body.light.theme-coffee{ /* oklch 咖色：微暖白 L95 C0.014 60 */
   --sunken:#e4dad2;
@@ -523,7 +527,7 @@ body.light #chat .c-room-ok{background:rgba(214,140,20,.10);border-color:rgba(21
 .theme-btn[data-theme="light"]{--tb:#000000;--tb-bg:#ffffff}
 .theme-btn[data-theme="navy"]{--tb:#85a9cc;--tb-bg:#060e17}
 .theme-btn[data-theme="sand"]{--tb:#94643a;--tb-bg:#f3efe5}
-.theme-btn[data-theme="grey"]{--tb:#4a5c74;--tb-bg:#eeeff1}
+.theme-btn[data-theme="grey"]{--tb:#e4e8eb;--tb-bg:#1a1d20}
 .theme-btn[data-theme="coffee"]{--tb:#885531;--tb-bg:#f7ede6}
 .theme-btn[data-theme="mist"]{--tb:#296898;--tb-bg:#e8f0f8}
 .theme-btn[data-theme="moss"]{--tb:#497032;--tb-bg:#eaf2e9}
@@ -826,8 +830,6 @@ body.light .sw-btn.del.dis,body.light .sw-btn.rn.dis{background:var(--card);colo
 .folder-row{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 12px;border-radius:12px;
   background:var(--card);border:1px solid var(--line)}
 .folder-group .folder-row{background:var(--card)}
-/* 展开的文件夹只留一道细琥珀描边做指示，不再整块染色 */
-.folder-group:not(.folded) .folder-row{border-color:color-mix(in srgb, var(--accent) 30%, transparent)}
 .folder-row .f-ic{width:20px;height:20px;flex:none;color:var(--muted);display:block}
 .folder-group:not(.folded) .folder-row .f-ic{color:var(--accent)}
 .folder-row .f-ic svg{width:20px;height:20px;display:block}
@@ -2359,9 +2361,8 @@ body.light #settings .fld-range::-webkit-slider-thumb{border-color:#fff}
 #trackList .folder-row{position:relative;height:96px;padding:0 18px;gap:14px;border-radius:18px;
   background:var(--card);border:1px solid var(--line2);box-shadow:0 6px 16px rgba(0,0,0,.30);
   transition:background .15s ease}
-#trackList .folder-group:not(.folded) .folder-row{border-color:var(--line2)}
 #trackList .swipe-wrap{border-radius:18px}
-body.light #trackList .folder-row{background:var(--panel-solid);border-color:var(--line);box-shadow:0 4px 12px rgba(18,22,26,.06)}
+body.light #trackList .folder-row{background:var(--panel-solid);box-shadow:0 4px 12px rgba(18,22,26,.06)}
 #trackList .folder-row .f-ic{width:26px;height:26px;color:var(--accent);align-self:center}
 #trackList .folder-row .f-ic svg{width:26px;height:26px}
 #trackList .folder-row .f-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;
@@ -2502,7 +2503,6 @@ body.light .rad-lbl{color:#16181b;text-shadow:0 1px 2px rgba(255,255,255,.95)}
 body.light .rad-lbl{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.60)!important}
 
 /* ---------- 2. 浅色主题两处修正 ---------- */
-body.light #trackList .folder-group:not(.folded) .folder-row{border-color:rgba(18,22,26,.12)}
 body.light .btn.amberline{background:color-mix(in srgb, var(--accent) 10%, transparent);border-color:color-mix(in srgb, var(--accent) 46%, transparent);color:var(--accent)}
 body.light .btn.amberline:active{background:color-mix(in srgb, var(--accent) 18%, transparent)}
 body.light .btn.hold.amberline .hold-fill{background:color-mix(in srgb, var(--accent) 34%, transparent)}
@@ -2878,9 +2878,27 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
   border-bottom:1px solid color-mix(in srgb, var(--text) 16%, transparent);
   border-bottom-left-radius:22px;pointer-events:none;
 }
-#trackList .folder-group:not(.folded) .folder-row{border-color:color-mix(in srgb, var(--accent) 34%, transparent)}
-#trackList .folder-group:not(.folded) .folder-row::before{border-color:color-mix(in srgb, var(--accent) 34%, transparent)}
 #trackList .folder-row.edit-new::before{opacity:.5}
+
+/* ---------- 10. v7.07：舌缝标签 + 描边彻底统一 + 灰色主题深灰主体 ---------- */
+/* 舌缝标签：坐在右上「文件夹舌」区域内，折叠态也可见（f-meta 折叠时隐藏，这个不隐藏） */
+#trackList .folder-row .f-tab{position:absolute;top:7px;right:13px;z-index:2;display:flex;
+  align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.2px;
+  color:var(--faint);pointer-events:none;white-space:nowrap}
+#trackList .folder-row .f-tab i{width:5px;height:5px;border-radius:50%;flex:none;
+  border:1px solid currentColor;opacity:.85}
+#trackList .folder-row .f-tab.has{color:var(--muted)}
+#trackList .folder-row .f-tab.has i{background:var(--accent);border-color:var(--accent);opacity:1}
+#trackList .folder-row .f-tab.vis{color:var(--accent)}
+/* 灰色主题＝深灰背景板＋浅灰按钮（跟黑色主题同一套「背景板+反色按钮」逻辑） */
+body.theme-grey .btn:not(.red):not(.green):not(.del):not(.hold),
+body.theme-grey #chat .c-input button{
+  background:var(--accent);color:var(--on-accent);border-color:var(--accent);
+  box-shadow:none;font-weight:600}
+body.theme-grey .btn:not(.red):not(.green):not(.del):not(.hold):active{
+  background:var(--accent);opacity:.82}
+body.theme-grey #trackList .btn.navbtn.on,body.theme-grey #wp .btn.wp-fill{
+  background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -3241,7 +3259,7 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
       <div class="hint2">天地图密钥要求：<b>① 应用类型选「浏览器端」</b>；<b>② 域名白名单【留空】</b>（不填 = 无域名限制，本地调试与手机端都能出图）。<b>注意：平台不接受 localhost/127.0.0.1</b>；日后上线再填正式域名（如 www.example.com）。配好后切卫星/矢量底图即联网加载。</div>
     </div>
     <div class="field"><label>图源诊断</label><button class="btn" id="testBtn">测试图源连通性</button><div class="hint2" id="testInfo">点击测试 Esri / 必应 / 天地图 是否可访问</div></div>
-    <div class="field"><label>界面主题</label><div class="radios theme-radios"><button class="rbtn theme-btn" data-theme="dark">黑色</button><button class="rbtn theme-btn" data-theme="light">白色</button><button class="rbtn theme-btn" data-theme="navy">墨蓝</button><button class="rbtn theme-btn" data-theme="sand">暖砂</button><button class="rbtn theme-btn" data-theme="grey">灰色</button><button class="rbtn theme-btn" data-theme="coffee">咖色</button><button class="rbtn theme-btn" data-theme="mist">雾蓝</button><button class="rbtn theme-btn" data-theme="moss">苔绿</button></div><div class="hint2">黑色 = 黑背景板 + 白按钮；白色 = 白背景板 + 黑按钮。墨蓝适合夜路与外勤；灰、咖、雾蓝、苔绿是带一丝色温的浅色底，强光下也压得住。</div></div>
+    <div class="field"><label>界面主题</label><div class="radios theme-radios"><button class="rbtn theme-btn" data-theme="dark">黑色</button><button class="rbtn theme-btn" data-theme="light">白色</button><button class="rbtn theme-btn" data-theme="navy">墨蓝</button><button class="rbtn theme-btn" data-theme="sand">暖砂</button><button class="rbtn theme-btn" data-theme="grey">灰色</button><button class="rbtn theme-btn" data-theme="coffee">咖色</button><button class="rbtn theme-btn" data-theme="mist">雾蓝</button><button class="rbtn theme-btn" data-theme="moss">苔绿</button></div><div class="hint2">黑色 = 黑背景板 + 白按钮；白色 = 白背景板 + 黑按钮；灰色 = 深灰背景板 + 浅灰按钮。墨蓝适合夜路与外勤；咖、雾蓝、苔绿是带一丝色温的浅色底，强光下也压得住。</div></div>
     <div class="field"><label>自动回到我的位置</label>
       <button class="btn pick-btn" id="setRecenterBtn">3 分钟不动后自动居中</button>
       <div class="hint2">箭头跑出屏幕中央一定范围、且连续这段时间没有操作，地图会自动把你移回中央；点任何功能都会重新计时。</div>
@@ -3931,7 +3949,7 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.06</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.07</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -4221,7 +4239,7 @@ function syncMeColorToTheme(){
 }
 function applyTheme(){
   const th=settings.theme||'dark';
-  document.body.classList.toggle('light',th==='light'||th==='sand'||th==='mist'||th==='moss'||th==='grey'||th==='coffee');
+  document.body.classList.toggle('light',th==='light'||th==='sand'||th==='mist'||th==='moss'||th==='coffee');
   document.body.classList.toggle('theme-navy',th==='navy');
   document.body.classList.toggle('theme-sand',th==='sand');
   document.body.classList.toggle('theme-mist',th==='mist');
@@ -8134,7 +8152,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.06';
+let appVer='7.07';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -11947,12 +11965,15 @@ function folderRowEl(f){
   el.dataset.folder=f.id;
   const editing=inlineEdit&&inlineEdit.kind==='folder'&&inlineEdit.id===f.id;
   const visN=tracks.filter(t=>t.folderId===f.id&&isTrackVisible(t.id)).length;
+  const cnt=folderCount(f.id);
   el.innerHTML='<span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.6A1.6 1.6 0 0 1 4.6 6h4.1l2 2.5h7.7A1.6 1.6 0 0 1 20 10.1v7.3A1.6 1.6 0 0 1 18.4 19H4.6A1.6 1.6 0 0 1 3 17.4z"/></svg></span>'+
     '<span class="f-main">'+
       (editing?'<input class="in-name" maxlength="24" placeholder="文件夹名称">':'<span class="f-name">'+escHtml(f.name)+'</span>')+
       '<span class="f-meta">'+folderMeta(f)+'</span>'+
     '</span>'+
-    (visN?'<span class="f-vis"><i></i>地图显示中</span>':'')+
+    /* 舌缝标签（v7.07）：文件夹里是否有轨迹；有轨迹在地图上显示时并入「地图显示中」 */
+    '<span class="f-tab'+(cnt?' has':'')+(visN?' vis':'')+'"><i></i>'+
+      (cnt?cnt+' 条':'空')+(visN?' · 地图显示中':'')+'</span>'+
     '<span class="f-go">›</span>';
   return el;
 }
