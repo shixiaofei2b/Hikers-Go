@@ -1906,11 +1906,13 @@ body.light .rv-flow-step i{color:rgba(18,22,26,.62)}
 /* ===== 重做：图文并茂视觉卡片 + 交互式 3D 爆炸图 ===== */
 .hg3d-box{position:relative;border-radius:18px;border:1px solid var(--line2);
   background:radial-gradient(80% 60% at 50% 35%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%),
-             linear-gradient(170deg,rgba(14,20,27,.95),rgba(8,12,16,.98));
+             color-mix(in srgb,var(--panel-solid) 30%,transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);
+  box-shadow:0 10px 26px rgba(0,0,0,.10);
   padding:12px 12px 11px;margin:4px 0 14px;overflow:hidden}
 body.light .hg3d-box{
   background:radial-gradient(80% 60% at 50% 35%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),
-             linear-gradient(170deg,#eef3f8,#e3eaf2);border-color:rgba(18,22,26,.14)}
+             color-mix(in srgb,var(--panel-solid) 28%,transparent);border-color:color-mix(in srgb,var(--panel-solid) 48%,transparent)}
 .hg3d-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .hg3d-badge{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--accent);font-family:var(--mono)}
 .hg3d-sub{font-size:10.5px;color:var(--muted)}
@@ -1948,7 +1950,7 @@ body.light .hg3d-arch{background:linear-gradient(145deg,rgba(255,255,255,.96),rg
 .hg3d-cam{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
 .hg3d-cbtn{border:1px solid var(--line);background:var(--card);color:var(--text);font-family:var(--font);font-size:10px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer}
 .hg3d-cbtn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
-.hg3d-info{margin-top:9px;padding:10px 11px;border-radius:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line))}
+.hg3d-info{margin-top:9px;padding:10px 11px;border-radius:12px;background:color-mix(in srgb,var(--panel-solid) 30%,transparent);border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));box-shadow:0 8px 20px rgba(0,0,0,.07)}
 .hg3d-info-k{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--accent);font-family:var(--mono)}
 .hg3d-info-t{font-size:13px;font-weight:800;color:var(--text);margin:2px 0 3px}
 .hg3d-info-d{font-size:11.5px;line-height:1.58;color:var(--muted)}
@@ -2966,6 +2968,88 @@ body.light body.pg-team #chat.open .c-panel,body.light body.pg-tracks #tracks.op
 body.pg-team #chat.open,body.pg-tracks #tracks.open{background-color:transparent}
 #tracks.open .m-fix{background:transparent}
 #tracks.open .m-scroll{background:transparent}
+/* =====================================================================
+   v7.15 · 毛玻璃透感 + 一体化
+   ① 透感：wall-tint 与玻璃填充都调淡，壁纸真正透出来
+   ② 一体化：标题条/底条一律透明，与面板融为一体（只有底部导航 #tabs 保持不透明）
+   ③ 浮空同色毛玻璃卡：设置板块卡、开始记录滑轨、关于页卡片＝同色玻璃＋浮空阴影
+   ===================================================================== */
+/* ① 透感 */
+.wall-tint{background:linear-gradient(rgba(6,10,14,.20),rgba(6,10,14,.20))}
+body.light .wall-tint{background:linear-gradient(rgba(238,243,248,.08),rgba(238,243,248,.08))}
+#chat .c-panel,#tracks .modal,#about .modal,#settings .modal{
+  background:color-mix(in srgb, var(--panel-solid) 30%, transparent)}
+body.light #chat .c-panel,body.light #tracks .modal,body.light #about .modal,body.light #settings .modal{
+  background:color-mix(in srgb, var(--panel-solid) 22%, transparent)}
+body.pg-team #chat.open .c-panel,body.pg-tracks #tracks.open .modal{
+  background:color-mix(in srgb, var(--panel-solid) 30%, transparent)}
+body.light body.pg-team #chat.open .c-panel,body.light body.pg-tracks #tracks.open .modal{
+  background:color-mix(in srgb, var(--panel-solid) 22%, transparent)}
+
+/* ② 一体化：头/尾条不再各自带一块加重背景 */
+#chat .c-head,#tracks .m-head,#tracks .m-foot,#about .m-head,#about .m-foot,
+#settings .m-head,#settings .m-foot,#settings .set-detail,#tracks .tr-rec-bar{
+  background:transparent}
+#chat .c-head{border-bottom-color:transparent}
+#chat .c-input{border-top-color:transparent;background:transparent}
+#tracks .tr-rec-bar{border-top-color:transparent;box-shadow:none}
+#tracks.open .tr-rec-bar,#tracks.open .m-fix{background:transparent}
+body.pg-tracks #tracks .tf-head{background:transparent}
+body.light.pg-tracks #tracks .tf-head{background:transparent}
+body.pg-team #chat.open .c-head,body.pg-tracks #tracks.open .m-head{border-bottom-color:transparent}
+
+/* 开始记录滑轨：实心凹坑 → 同色毛玻璃 */
+#trStart,#trPause,#trWp,#trStop{
+  background:color-mix(in srgb, var(--panel-solid) 38%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 52%, transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.15);
+  backdrop-filter:blur(12px) saturate(1.15)}
+body.light #trStart,body.light #trPause,body.light #trWp,body.light #trStop{
+  background:color-mix(in srgb, var(--panel-solid) 38%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 52%, transparent)}
+
+/* ③ 设置：删掉中间实心大块；五个板块卡＝浮空同色毛玻璃 */
+body.light #settings .set-list,#settings .set-list{background:transparent}
+body.light #settings .set-item,#settings .set-item{
+  background:color-mix(in srgb, var(--panel-solid) 34%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 50%, transparent);
+  box-shadow:0 10px 26px rgba(0,0,0,.10),0 2px 8px rgba(0,0,0,.05)}
+body.light #settings .set-item:active{background:color-mix(in srgb, var(--accent) 8%, transparent)}
+#settings .m-foot{border-top-color:transparent}
+
+/* ③ 关于：同款浮空毛玻璃形态 */
+#about .m-head{background:transparent}
+#about .ab-hero{
+  background:color-mix(in srgb, var(--panel-solid) 30%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 48%, transparent);
+  box-shadow:0 10px 26px rgba(0,0,0,.09)}
+body.light #about .ab-hero{background:color-mix(in srgb, var(--panel-solid) 30%, transparent)}
+#about .ab-feat,#about .ab-quick,#about .ab-step{
+  background:color-mix(in srgb, var(--panel-solid) 32%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 48%, transparent);
+  box-shadow:0 8px 20px rgba(0,0,0,.07)}
+body.light #about .ab-tabs{background:color-mix(in srgb, var(--panel-solid) 26%, transparent)}
+#about .m-foot{background:transparent;border-top-color:transparent}
+
+/* 组队/轨迹整页模式：内容卡也走浮空同色毛玻璃（只有底部导航 #tabs 不透明） */
+body.pg-tracks #trackList .pack-item,
+body.pg-tracks .folder-group .folder-row,
+body.pg-tracks #trackList .swipe-wrap .pack-item{
+  background:color-mix(in srgb, var(--panel-solid) 30%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 48%, transparent);
+  box-shadow:0 10px 24px rgba(0,0,0,.10)}
+body.pg-tracks .folder-group .folder-row{background:color-mix(in srgb, var(--panel-solid) 28%, transparent)}
+body.pg-team .team-act,body.pg-team #chat .c-room input{
+  background:color-mix(in srgb, var(--panel-solid) 32%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 48%, transparent);
+  box-shadow:0 8px 20px rgba(0,0,0,.08)}
+body.light.pg-team .team-act{background:color-mix(in srgb, var(--panel-solid) 32%, transparent);border-color:color-mix(in srgb, var(--panel-solid) 48%, transparent)}
+body.light.pg-team #chat .c-room input{background:color-mix(in srgb, var(--panel-solid) 32%, transparent);border-color:color-mix(in srgb, var(--panel-solid) 48%, transparent)}
+/* 旧规则 body.light #trackList .folder-row 的不透明 panel-solid 特异性更高，压回来 */
+body.pg-tracks #trackList .folder-row,
+body.light.pg-tracks #trackList .folder-row{
+  background:color-mix(in srgb, var(--panel-solid) 28%, transparent)!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.10)!important}
 </style>
 </head>
 <body>
@@ -4028,7 +4112,7 @@ body.pg-team #chat.open,body.pg-tracks #tracks.open{background-color:transparent
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.14</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.15</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -9513,7 +9597,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.14';
+let appVer='7.15';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -10647,9 +10731,6 @@ function initSettingsCats(){
     list.appendChild(row);
   });
   home.appendChild(list);
-  const tip=document.createElement('div');tip.className='set-tip';
-  tip.textContent='所有设置只保存在本机 · 轨迹与照片不会上传';
-  home.appendChild(tip);
   const back=document.getElementById('setBack');
   if(back)back.addEventListener('click',()=>setCatBack());
 }
