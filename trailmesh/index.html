@@ -1607,7 +1607,7 @@ body.light .loc-btn{color:#16181b;filter:drop-shadow(0 2px 5px rgba(255,255,255,
 .c-teambar .fab{width:44px;height:44px}
 .c-teambar .fab .tag{display:none}
 .c-teambar .fab-wrap{position:relative;z-index:55}
-.c-teambar .layer-menu{right:0;left:auto;top:calc(100% + 8px)}
+.c-teambar .layer-menu{right:auto;left:0;top:calc(100% + 8px);width:100%;min-width:0}
 
 /* 弹窗打开时，底部通栏让位（否则会压在弹窗下半部分上） */
 body:has(#settings.open,#offline.open,#about.open,#trash.open,#storage.open,#mig.open,
@@ -1777,7 +1777,7 @@ body.light .rv-x{background:var(--panel);color:var(--text)}
 .team-act.mode .ta-caret{flex:none;font-size:18px;line-height:1;color:var(--faint);padding-right:1px}
 .team-act .ta-btn{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:0;border:0;background:none;
   color:inherit;font-family:var(--font);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.c-teambar .layer-menu{right:0;left:auto;top:calc(100% + 8px);min-width:204px;z-index:60}
+.c-teambar .layer-menu{right:auto;left:0;top:calc(100% + 8px);width:100%;min-width:0;z-index:60}  /* v7.11：与通信模式按钮同宽、左右对齐 */
 body.light .team-act{background:rgba(255,255,255,.62);border-color:rgba(18,22,26,.12);box-shadow:0 4px 12px rgba(0,0,0,.10)}
 /* 通信模式展开列表：选项向下逐项淡入（v7.00） */
 #modeWrap.open .layer-menu button{animation:mmDrop .22s cubic-bezier(.22,.7,.25,1) both}
@@ -2459,7 +2459,7 @@ body.light.an-mode #zoomBtns .sb-btn{color:rgba(255,255,255,.92);filter:drop-sha
 body.light.an-mode #zoomBtns #anSpeedBtn{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 7px rgba(0,0,0,.8)}
 body.light.an-mode #zoomBtns #anSpeedBtn.on{color:#fff;background:none}
 /* 通信模式下拉：图标点 + 主副两行 + 选中勾 */
-#modeMenu{width:214px;padding:6px;gap:1px;border-radius:14px;will-change:transform}
+#modeMenu{width:100%;min-width:0;padding:6px;gap:1px;border-radius:14px;will-change:transform;transform-origin:top left}
 #modeMenu button{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:10px;
   background:none;border:0;text-align:left}
 #modeMenu button:hover{background:rgba(255,255,255,.05)}
@@ -2468,8 +2468,7 @@ body.light.an-mode #zoomBtns #anSpeedBtn.on{color:#fff;background:none}
 #modeMenu .mm-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #modeMenu .mm-tx b{font-size:12.5px;font-weight:600;color:var(--text)}
 #modeMenu .mm-tx i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#modeMenu .mm-tick{flex:none;width:14px;text-align:center;font-size:12px;color:var(--accent);opacity:0;transition:opacity .12s ease}
-#modeMenu button.active .mm-tick{opacity:1}
+#modeMenu .mm-tick{display:none}   /* v7.11：不要选中对号 */
 #modeMenu button.active{background:color-mix(in srgb, var(--accent) 12%, transparent)}
 #modeMenu button.active.mode-off{background:rgba(138,138,138,.16)}
 body.light #modeMenu button:hover{background:rgba(18,22,26,.05)}
@@ -2772,31 +2771,33 @@ body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, 
 #tracks .tr-info-btn[aria-expanded="true"]{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 42%, transparent);
   background:color-mix(in srgb, var(--accent) 14%, transparent)}
 
-/* ---------- 4. 列表背景：主题色模糊光球（v7.08：双球对向巡游、无可见框、两列表同位同高） ----------
+/* ---------- 4. 列表背景：主题色模糊光球（v7.11：大芯窄羽化 + 上下左右交叉巡游、可重叠） ----------
    轨道区挂在 modal 上（不是滚动区）：文件夹列表 / 文件夹内轨迹列表看到的光球位置高度完全一致。
-   两球走上下两条泳道对向平移，泳道间距大于球径，永不重叠；动效范围留边距，裁切层只兜底、不出框。 */
+   两球走三角折线循环交叉穿插（允许重叠），全程不出裁切区（无直边）。 */
 #tracks .modal{position:relative;height:88vh;height:88dvh;max-height:88vh;max-height:88dvh;background:var(--bg)}
 #tracks .m-head,#tracks .m-fix,#tracks .m-scroll,#tracks .tr-rec-bar,#tracks .m-foot{position:relative;z-index:1}
 #tracks .m-scroll{position:relative;z-index:1}
 .tr-orb-bg{position:absolute;left:0;right:0;top:calc(64px + var(--sat,0px));height:min(74vh,660px);z-index:0;pointer-events:none}
 .tr-orb-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .tr-orb-move{position:absolute;inset:0;will-change:transform}
-.tr-orb-move.o1{animation:orbA 5.2s ease-in-out infinite alternate}
-.tr-orb-move.o2{animation:orbB 5.2s ease-in-out infinite alternate}
+.tr-orb-move.o1{animation:orbA 9s linear infinite}
+.tr-orb-move.o2{animation:orbB 9s linear infinite}
+/* 芯大羽化小：高亮内核占半径约 40%，外圈 40%→100% 才淡出 */
 .tr-orb{position:absolute;height:48%;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle closest-side at 50% 50%,
-    color-mix(in srgb, var(--accent) 78%, transparent) 0%,
-    color-mix(in srgb, var(--accent) 55%, transparent) 22%,
-    color-mix(in srgb, var(--accent) 32%, transparent) 44%,
-    color-mix(in srgb, var(--accent) 15%, transparent) 66%,
-    color-mix(in srgb, var(--accent) 5%, transparent) 85%,
+    color-mix(in srgb, var(--accent) 85%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 82%, transparent) 38%,
+    color-mix(in srgb, var(--accent) 68%, transparent) 55%,
+    color-mix(in srgb, var(--accent) 42%, transparent) 70%,
+    color-mix(in srgb, var(--accent) 18%, transparent) 84%,
+    color-mix(in srgb, var(--accent) 5%, transparent) 93%,
     transparent 100%);
   animation:orbPulse 3.8s ease-in-out infinite alternate;will-change:transform}
-/* 2 倍球径（48%）后上下贴边排布、纵向间隙 4%：水平对向漂移不出裁切区 */
+/* 三角折线循环：两球对角交叉穿插（允许重叠），路径约 675px/9s≈75px/s（v7.10 的 5 倍） */
 .tr-orb-move.o1 .tr-orb{left:2%;top:0}
 .tr-orb-move.o2 .tr-orb{left:18%;top:52%}
-@keyframes orbA{0%{transform:translate(0,0)}100%{transform:translate(20%,0)}}
-@keyframes orbB{0%{transform:translate(0,0)}100%{transform:translate(-20%,0)}}
+@keyframes orbA{0%{transform:translate(0,0)}33%{transform:translate(18%,26%)}66%{transform:translate(2%,52%)}100%{transform:translate(0,0)}}
+@keyframes orbB{0%{transform:translate(0,0)}33%{transform:translate(-16%,-26%)}66%{transform:translate(2%,-50%)}100%{transform:translate(0,0)}}
 @keyframes orbPulse{0%{transform:scale(.88)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
   .tr-orb-move,.tr-orb{animation:none}
@@ -3986,7 +3987,7 @@ body.theme-moss #trackList .btn.navbtn.on,body.theme-moss #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.10</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.11</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -9426,7 +9427,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.10';
+let appVer='7.11';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
