@@ -1120,3 +1120,14 @@ brand register：大字号标题 + 单一琥珀 + 同一个 3D 卡片母题（�
 | 选项名「网格板」→「板」 | layerMenu 浮窗、layerPanel 卡片、设置 radios、LAYER_NAMES、POSTER_LAYERS 全部改名：板 / 板+等高线 / 黑板 / 黑板+白等高线 / 白板 / 白板+黑等高线；顺带补全 LAYER_NAMES 缺失的 gridD/gridcD/gridL/gridcL（此前切到黑/白网格板 tag 显示 undefined）；操作说明与 i18n 键同步（Board (no map)） |
 
 版本：7.04 / versionCode 244。验证：Playwright——orb 两层动画存在且实测在动（transform 两次采样不同）、canvas 地球残留 0；网格线开关两处联动、settings.gridLines 持久化、关后 drawGrid 不画线；三处选项名无「网格板」残留；pageerror=0。
+
+---
+
+# 第六十三轮：光球颜色加深 + 全径羽化（v7.05）
+
+| 处理 | 内容 |
+|---|---|
+| 颜色跟主题强调色走（与 tabInd 同源） | 中心 alpha 22%→78%（近实色）：白色主题=黑球、黑色主题=白球、苔绿=绿球（rgb(73,112,50) 与底栏选中按钮逐值一致），8 套主题自动跟随 |
+| 中心最深 + 边缘羽化拉满 | 渐变改 `circle closest-side` + 五段衰减 78%→55%→32%→15%→5%→0（止于 100%）；此前 farthest-corner 铺法在圆边处仍残留 ~13% alpha 露出圆边——closest-side 让羽化正好在圆周归零，无可见轮廓 |
+
+版本：7.05 / versionCode 245。验证：Playwright 三主题（dark/light/moss）——orb 中心色与 tabInd computed 一致（白/黑/绿），截图羽化无圆边；pageerror=0。

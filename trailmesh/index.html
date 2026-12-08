@@ -2767,11 +2767,13 @@ body.light #trackList .pack-item{background:color-mix(in srgb, var(--card) 76%, 
 .tr-orb-move{position:absolute;left:0;top:0;width:100%;height:min(78vh,620px);
   animation:orbDrift 34s linear infinite;will-change:transform}
 .tr-orb{position:absolute;left:10%;top:8%;width:70%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 36% 32%,
-    color-mix(in srgb, var(--accent) 22%, transparent) 0%,
-    color-mix(in srgb, var(--accent) 10%, transparent) 34%,
-    color-mix(in srgb, var(--accent) 3.5%, transparent) 62%,
-    transparent 92%);
+  background:radial-gradient(circle closest-side at 50% 50%,
+    color-mix(in srgb, var(--accent) 78%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 55%, transparent) 22%,
+    color-mix(in srgb, var(--accent) 32%, transparent) 44%,
+    color-mix(in srgb, var(--accent) 15%, transparent) 66%,
+    color-mix(in srgb, var(--accent) 5%, transparent) 85%,
+    transparent 100%);
   animation:orbPulse 9.5s ease-in-out infinite alternate;will-change:transform}
 @keyframes orbDrift{
   0%{transform:translate(-10%,-6%)}
@@ -3905,7 +3907,7 @@ body.light:not([class*="theme-"]) #wp .btn.wp-fill{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.04</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.05</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -8108,7 +8110,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.04';
+let appVer='7.05';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
