@@ -3201,6 +3201,57 @@ body.light.has-wall .car-back{background:rgba(255,255,255,.30);border-color:rgba
 body:not(.has-wall) .car-stat,body:not(.has-wall) .car-report,body:not(.has-wall) .car-au,body:not(.has-wall) .car-rec{
   background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 body:not(.has-wall) .car-back{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* =====================================================================
+v7.17 · SOS 字色随背板 / 滑块去白描边 / 文件夹重合遮蔽 / 快捷钮统一 / 消息框玻璃
+===================================================================== */
+/* ① SOS：自动识别背板亮度——浅底黑字、深底白字；active 紧急态恒为红底白字 */
+body.sos-on-light .team-act.sos .ta-tx b{color:var(--text)}
+body.sos-on-light .team-act.sos .ta-tx i{color:var(--muted)}
+body.sos-on-light .team-act.sos .ta-ic{background:color-mix(in srgb, var(--red) 15%, transparent);color:var(--red)}
+body.pg-team .team-act.sos.active{background:#ff5d5d;border-color:#ff5d5d}
+body.pg-team .team-act.sos.active .ta-ic{background:rgba(255,255,255,.26);color:#fff}
+body.pg-team .team-act.sos.active .ta-tx b,body.pg-team .team-act.sos.active .ta-tx i{color:#fff}
+
+/* ② 开始记录外框：去掉白色描边与白 inset 高光，浅色改细暗发丝线 */
+body.light #trStart,body.light #trPause,body.light #trWp,body.light #trStop{
+  border-color:rgba(18,22,26,.12);
+  box-shadow:inset 4px 5px 13px rgba(18,22,26,.16)}
+body.light.has-wall #trStart,body.light.has-wall #trPause,body.light.has-wall #trWp,body.light.has-wall #trStop{
+  border-color:rgba(18,22,26,.12)}
+
+/* ③ 浅色文件夹折叠堆叠：完全不透明，重合带不再透出 */
+body.light.has-wall.pg-tracks #trackList.deck-collapsed .folder-row{
+  background:#fff!important;border-color:rgba(18,22,26,.12)!important}
+body.light.has-wall.pg-tracks .folder-group.folded .folder-row{
+  background:#fff!important;border-color:rgba(18,22,26,.12)!important}
+
+/* ④ 快捷钮：与文件夹同色同浮空、加大、左右与文件夹对齐 */
+.tr-quick{padding:2px 20px 12px}
+#tracks .tr-quick .trq{width:60px;height:58px;border-radius:14px}
+#tracks .tr-quick .trq svg{width:21px;height:21px}
+#tracks .tr-quick .trq-t{font-size:10px}
+body:not(.has-wall).pg-tracks #tracks .tr-quick .trq{
+  background:var(--card);border-color:var(--line);box-shadow:0 3px 12px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body.has-wall.pg-tracks #tracks .tr-quick .trq{
+  background:rgba(18,22,28,.76);border-color:rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.10)}
+body.light.has-wall.pg-tracks #tracks .tr-quick .trq{
+  background:rgba(255,255,255,.80);border-color:rgba(255,255,255,.50);box-shadow:0 10px 24px rgba(0,0,0,.10)}
+
+/* ⑤ 消息输入框＝开始记录同款半透明毛玻璃 */
+#chat .c-input input{
+  background:color-mix(in srgb, var(--panel-solid) 38%, transparent);
+  border-color:color-mix(in srgb, var(--panel-solid) 52%, transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);
+  box-shadow:none}
+body.light #chat .c-input input{
+  background:color-mix(in srgb, var(--panel-solid) 38%, transparent);
+  border-color:rgba(18,22,26,.12);box-shadow:none}
+body.has-wall.pg-team #chat .c-input input{background:rgba(13,16,21,.38);border-color:rgba(255,255,255,.13)}
+body.light.has-wall.pg-team #chat .c-input input{background:rgba(255,255,255,.27);border-color:rgba(18,22,26,.12)}
+body:not(.has-wall).pg-team #chat .c-input input{
+  background:var(--sunken);border-color:var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -4282,7 +4333,7 @@ body:not(.has-wall) .car-back{background:var(--panel);-webkit-backdrop-filter:no
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.16</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.17</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -5775,6 +5826,32 @@ function applyWall(){
       if(on){el.src=u;el.style.display='block';}
       else{el.removeAttribute('src');el.style.display='none';}
     });
+    updateSosContrast();   /* v7.17：SOS 字色随背板亮度自适应 */
+  }catch(e){}
+}
+/* SOS 字色随背板亮度（v7.17）：默认浅色背板或亮图 → 黑字；暗底 → 白字 */
+function updateSosContrast(){
+  try{
+    const b=document.body;
+    const lightTheme=b.classList.contains('light');
+    if(b.classList.contains('has-wall')&&settings&&settings.bgImg){
+      const im=new Image();
+      im.onload=function(){
+        try{
+          const c=document.createElement('canvas');c.width=16;c.height=16;
+          const x=c.getContext('2d');x.drawImage(im,0,0,16,16);
+          const d=x.getImageData(0,0,16,16).data;
+          let s=0;for(let i=0;i<d.length;i+=4)s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+          const lum=s/(d.length/4);
+          const eff=lightTheme?(0.30*255+0.70*lum):(0.32*16+0.68*lum);   /* 按钮自身玻璃填充合成后的亮度 */
+          b.classList.toggle('sos-on-light',eff>145);
+        }catch(e){b.classList.toggle('sos-on-light',lightTheme);}
+      };
+      im.onerror=function(){b.classList.toggle('sos-on-light',lightTheme);};
+      im.src=settings.bgImg;
+    }else{
+      b.classList.toggle('sos-on-light',lightTheme);
+    }
   }catch(e){}
 }
 const THEME_COLORS={
@@ -9770,7 +9847,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.16';
+let appVer='7.17';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -18949,6 +19026,42 @@ renderWifiChip();
 try{applyFovUI();}catch(e){}          // 把「桌面浮窗」开关同步给原生
 try{refreshExportDir();}catch(e){}    // 设置里的导出位置
 try{pushRecOverlay();}catch(e){}      // 上次没结束的记录：恢复会话状态
+/* ===== 键盘适配（v7.17）：整体不动，只把聊天输入行抬到键盘之上 ===== */
+function kbShiftChat(){
+  try{
+    const vv=window.visualViewport;if(!vv)return;
+    const bar=document.querySelector('#chat .c-input');
+    if(!bar)return;
+    bar.style.transform='';
+    const r=bar.getBoundingClientRect();
+    const over=Math.round(r.bottom-(vv.offsetTop+vv.height));
+    if(over>2)bar.style.transform='translateY(-'+over+'px)';
+  }catch(e){}
+}
+if(window.visualViewport){
+  try{
+    window.visualViewport.addEventListener('resize',kbShiftChat);
+    window.visualViewport.addEventListener('scroll',kbShiftChat);
+  }catch(e){}
+}
+window.addEventListener('blur',()=>{setTimeout(kbShiftChat,80);});
+/* 其他输入框（设置/重命名等）：adjustNothing 下键盘浮在上面，把就近滚动容器滚到可见 */
+document.addEventListener('focusin',e=>{
+  const el=e.target;
+  if(!el||!el.matches||!el.matches('input,textarea'))return;
+  if(el.id==='chatInput')return;
+  setTimeout(()=>{
+    try{
+      const vv=window.visualViewport;if(!vv)return;
+      const r=el.getBoundingClientRect();
+      const limit=vv.offsetTop+vv.height-12;
+      if(r.bottom>limit){
+        const sc=el.closest('.m-body,.m-scroll,.c-msgs,#chatList');
+        if(sc&&sc.scrollHeight>sc.clientHeight)sc.scrollTop+=(r.bottom-limit);
+      }
+    }catch(e){}
+  },160);
+});
 frameQueued=true;
 requestAnimationFrame(frame);
 window.__bootDone=true;
