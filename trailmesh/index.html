@@ -3303,6 +3303,20 @@ body.has-wall .msg .m-text{background:rgba(13,16,21,.52);border-color:rgba(255,2
 body.light.has-wall .msg .m-text{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.42);box-shadow:0 10px 24px rgba(0,0,0,.12)}
 body.has-wall .msg.me .m-text{background:color-mix(in srgb, var(--accent) 22%, rgba(13,16,21,.52));border-color:rgba(255,255,255,.16)}
 body.light.has-wall .msg.me .m-text{background:color-mix(in srgb, var(--accent) 13%, rgba(255,255,255,.55));border-color:rgba(255,255,255,.46)}
+
+/* =====================================================================
+   v7.20 · 队友行两行紧凑（名字上移 + 方位/距离/电量同行）+ 收掉聊天区残留分割线
+   ===================================================================== */
+#chat .c-side .trow{align-items:flex-start;padding:5px 8px}
+#chat .c-side .trow .t-mid{display:flex;flex-direction:column;gap:3px}
+#chat .c-side .trow .t-data{display:flex;flex-direction:row;align-items:center;gap:5px;
+  width:auto;margin:0;text-align:left;flex:none}
+#chat .c-side .trow .t-sub{margin-top:0;display:flex;align-items:center}
+#chat .c-side .trow .t-sub::before{content:"·";margin-right:4px;color:var(--faint)}
+/* 聊天区顶部残留分割线（c-sep 的 ::after 横线）：常态整行收起，仅多选时展开删除钮 */
+#chat .c-chat .c-sep::after{display:none}
+#chat .c-chat .c-sep{padding:0;height:0;overflow:hidden}
+#chat .c-chat .c-sep.sel{padding:8px 12px 2px;height:auto;overflow:visible}
 </style>
 </head>
 <body>
@@ -4390,7 +4404,7 @@ body.light.has-wall .msg.me .m-text{background:color-mix(in srgb, var(--accent) 
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.19</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.20</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -8349,9 +8363,9 @@ function renderUI(){
     const avSrc=avatarSrc(avKey);
     const avInner=avSrc?('<img src="'+avSrc+'" alt="">'):defaultAvatarChar(m.name,m.id);
     row.innerHTML='<div class="t-ava" style="background:'+m.color+'">'+avInner+'<span class="lvl" style="'+lvl+'"></span></div>'+
-      '<div class="t-mid"><div class="t-name"><span class="nm">'+m.name+'</span>'+badge+'</div></div>'+
+      '<div class="t-mid"><div class="t-name"><span class="nm">'+m.name+'</span>'+badge+'</div>'+
       '<div class="t-data"><div class="t-dist">'+Math.round(m.bearingMe)+'° · '+d+'</div>'+
-      '<div class="t-sub"><span class="batt'+(m.batt<20?' low':'')+'"><i><span style="width:'+m.batt+'%"></span></i>'+Math.round(m.batt)+'%</span></div></div>';
+      '<div class="t-sub"><span class="batt'+(m.batt<20?' low':'')+'"><i><span style="width:'+m.batt+'%"></span></i>'+Math.round(m.batt)+'%</span></div></div></div>';
     const avEl=row.querySelector('.t-ava');
     if(avEl)avEl.addEventListener('click',ev=>{
       ev.stopPropagation();
@@ -9904,7 +9918,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.19';
+let appVer='7.20';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
