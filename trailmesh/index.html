@@ -3275,6 +3275,34 @@ body:not(.has-wall).pg-team #chat .c-input input{
 #chat .c-chat .c-sep{padding:10px 12px 2px}
 #chat .c-chat .c-msgs{padding:6px 12px 10px}
 #chat .c-chat .c-input{padding-left:12px;padding-right:12px}
+
+/* =====================================================================
+   v7.19 · 左右等宽 + 聊天气泡（浮空毛玻璃）+ 输入行还原通栏底部
+   ===================================================================== */
+#chat .c-side{flex:1 1 0;width:auto;min-width:0}
+#chat .c-chat{flex:1 1 0}
+/* 气泡：我的靠右、队友的靠左，收缩到内容宽 */
+#chat .msg-row.me{justify-content:flex-end}
+#chat .msg-row .msg{flex:0 1 auto;width:auto;min-width:0;max-width:82%}
+#chat .msg-row .msg.sys{max-width:92%}
+.msg .m-meta{margin-bottom:4px}
+.msg .m-text,.msg.me .m-text{
+  border-radius:15px;padding:9px 13px;text-align:left;
+  background:color-mix(in srgb, var(--card) 82%, transparent);
+  border:1px solid var(--line);
+  box-shadow:0 10px 24px rgba(0,0,0,.10);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+body.light .msg .m-text{background:rgba(255,255,255,.62);border-color:rgba(18,22,26,.12);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+/* 我的气泡：同玻璃、accent 微染区分 */
+.msg.me .m-text{background:color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--card) 82%, transparent));
+  border-color:color-mix(in srgb, var(--accent) 28%, var(--line))}
+body.light .msg.me .m-text{background:color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,.62));
+  border-color:color-mix(in srgb, var(--accent) 22%, transparent)}
+/* 有背景图：中性无色玻璃（随明暗） */
+body.has-wall .msg .m-text{background:rgba(13,16,21,.52);border-color:rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+body.light.has-wall .msg .m-text{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.42);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+body.has-wall .msg.me .m-text{background:color-mix(in srgb, var(--accent) 22%, rgba(13,16,21,.52));border-color:rgba(255,255,255,.16)}
+body.light.has-wall .msg.me .m-text{background:color-mix(in srgb, var(--accent) 13%, rgba(255,255,255,.55));border-color:rgba(255,255,255,.46)}
 </style>
 </head>
 <body>
@@ -3556,12 +3584,12 @@ body:not(.has-wall).pg-team #chat .c-input input{
       <div class="c-chat">
     <div class="c-sep" id="msgSep"><button class="c-trash" id="msgTrash" aria-label="删除选中的消息"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12"/><path d="M10 11v6M14 11v6"/></svg></button></div>
     <div class="c-msgs" id="msgs"></div>
+      </div>
+    </div>
     <div class="c-input">
       <button id="netBtn" class="c-net" title="网格网络"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.5 6h9"/></svg></button>
       <input id="chatInput" placeholder="输入消息，将经 Mesh 广播给全队…" maxlength="60">
       <button id="chatSend"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linejoin="round"/></svg></button>
-    </div>
-      </div>
     </div>
   </div>
 </div>
@@ -4362,7 +4390,7 @@ body:not(.has-wall).pg-team #chat .c-input input{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.18</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.19</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -9876,7 +9904,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.18';
+let appVer='7.19';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
