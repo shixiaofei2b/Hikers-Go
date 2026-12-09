@@ -3332,6 +3332,12 @@ body.has-wall #career.open .modal{background:rgba(13,16,21,.32);border-color:rgb
   -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
 body.light.has-wall #career.open .modal{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.34);
   -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+
+/* =====================================================================
+   v7.22 · 密码框与列表留隙 + 去掉残留折叠交互痕迹
+   ===================================================================== */
+#chat .c-room{padding-bottom:12px}
+#chat .c-head .c-team-head{cursor:default}
 </style>
 </head>
 <body>
@@ -3580,7 +3586,7 @@ body.light.has-wall #career.open .modal{background:rgba(255,255,255,.20);border-
   <div class="c-panel">
     <div class="c-head">
       <div class="t">队友 / 队内频道</div>
-      <div class="c-team-head" id="teamHead"><span id="teamSub">0/1 在线</span><span class="fold-ic">▾</span></div>
+      <div class="c-team-head" id="teamHead"><span id="teamSub">0/1 在线</span></div>
       <button class="c-close" id="chatClose">×</button>
     </div>
     <div class="c-teambar">
@@ -3942,7 +3948,7 @@ body.light.has-wall #career.open .modal{background:rgba(255,255,255,.20);border-
       <button class="trq" id="trSearchBtn" title="查找轨迹" aria-label="查找轨迹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.4 16.4 21 21"/></svg><span class="trq-t">搜索</span></button>
       <button class="trq" id="trackFileBtn" title="导入轨迹" aria-label="导入轨迹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v10.2"/><path d="M7.8 9.8 12 14l4.2-4.2"/><path d="M4.6 15.4v3a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-3"/></svg><span class="trq-t">导入</span></button>
       <button class="trq" id="newFolderBtn" title="新增文件夹" aria-label="新增文件夹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.6A1.6 1.6 0 0 1 4.6 6h4.1l2 2.5h7.7A1.6 1.6 0 0 1 20 10.1v7.3A1.6 1.6 0 0 1 18.4 19H4.6A1.6 1.6 0 0 1 3 17.4z"/><path d="M12 11.4v4.2M9.9 13.5h4.2"/></svg><span class="trq-t">文件夹</span></button>
-      <button class="trq" id="careerBtn" title="生涯轨迹" aria-label="生涯轨迹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5 8 11l3.2 4.2L14.8 9 21 18.5"/><circle cx="8" cy="6.2" r="1.7"/><path d="M3 21h18"/></svg><span class="trq-t">生涯</span></button>
+      <button class="trq" id="careerBtn" title="生涯轨迹" aria-label="生涯轨迹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.8" cy="3.8" r="2"/><path d="M11.6 6.4 9.8 12"/><path d="M11.6 7.6 8.4 9.4"/><path d="M11.6 7.6 14.2 9.2"/><path d="M9.8 12 8.2 15.4 8.8 19.8"/><path d="M9.8 12 12.8 14.8 13.6 19.8"/><path d="M14.2 9.2 17 20"/></svg><span class="trq-t">生涯</span></button>
     </div>
     <div class="m-scroll">
     <div class="field">
@@ -4419,7 +4425,7 @@ body.light.has-wall #career.open .modal{background:rgba(255,255,255,.20);border-
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.21</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.22</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -8738,22 +8744,12 @@ document.getElementById('msgTrash').addEventListener('click',e=>{
   if(!msgSel.size){msgSelMode=false;renderChat();return;}
   deleteSelectedMsgs();
 });
-/* 队友列表折叠：点消息区空白折叠，点「队友」标题展开/折叠 */
+/* 点消息区空白退出多选（v7.22：折叠功能已全部移除，队友列表常驻） */
 (function(){
-  const team=document.getElementById('team');
-  const head=document.getElementById('teamHead');
   const msgs=document.getElementById('msgs');
-  function setFolded(on){
-    if(!team)return;
-    team.classList.toggle('folded',on);
-    if(head)head.classList.toggle('collapsed',on);
-  }
   if(msgs)msgs.addEventListener('click',e=>{
-    if(e.target.closest('.msg')||e.target.closest('.msg-chk'))return;   // 点消息/选框不折叠
+    if(e.target.closest('.msg')||e.target.closest('.msg-chk'))return;
     if(msgSelMode){msgSelMode=false;msgSel.clear();renderChat();return;} // 多选中点空白=退出多选
-  });
-  if(head)head.addEventListener('click',()=>{
-    setFolded(!team.classList.contains('folded'));
   });
 })();
 
@@ -9932,7 +9928,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.21';
+let appVer='7.22';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
@@ -19147,6 +19143,7 @@ document.addEventListener('focusin',e=>{
     }catch(e){}
   },160);
 });
+try{applyLanguage((settings&&settings.lang)||'zh');}catch(e){}   /* v7.22：启动应用已保存语言，否则界面显示与语言设置不匹配 */
 frameQueued=true;
 requestAnimationFrame(frame);
 window.__bootDone=true;
