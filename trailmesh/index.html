@@ -3252,6 +3252,29 @@ body.has-wall.pg-team #chat .c-input input{background:rgba(13,16,21,.38);border-
 body.light.has-wall.pg-team #chat .c-input input{background:rgba(255,255,255,.27);border-color:rgba(18,22,26,.12)}
 body:not(.has-wall).pg-team #chat .c-input input{
   background:var(--sunken);border-color:var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* =====================================================================
+   v7.18 · 组队左右分布：队友列表靠左、聊天区靠右
+   ===================================================================== */
+#chat .c-split{display:flex;flex:1 1 auto;min-height:0;align-items:stretch}
+#chat .c-side{width:clamp(132px,38%,200px);flex:none;display:flex;flex-direction:column;min-height:0;
+  border-right:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+#chat .c-chat{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
+#chat .c-side .c-team-head{padding:8px 10px 2px}
+#chat .c-side #team{flex:1 1 auto;max-height:none;min-height:0;padding:0 6px 10px}
+/* 窄栏内队友卡紧凑排布：信息折成两行 */
+#chat .c-side .trow{padding:8px 8px;gap:8px;flex-wrap:wrap}
+#chat .c-side .trow .t-ava{width:30px;height:30px;border-radius:9px}
+#chat .c-side .trow .t-ava .lvl{width:10px;height:10px;border-width:1.5px}
+#chat .c-side .trow .t-name{font-size:12px;gap:4px}
+#chat .c-side .trow .t-role{font-size:10px}
+#chat .c-side .trow .t-data{width:100%;margin-left:38px;margin-top:1px;text-align:left}
+#chat .c-side .trow .t-dist{font-size:11px}
+#chat .c-side .trow .t-sub{font-size:10px;margin-top:1px}
+#chat .c-side .trow .badge{font-size:10px;padding:1px 5px}
+#chat .c-chat .c-sep{padding:10px 12px 2px}
+#chat .c-chat .c-msgs{padding:6px 12px 10px}
+#chat .c-chat .c-input{padding-left:12px;padding-right:12px}
 </style>
 </head>
 <body>
@@ -3525,14 +3548,20 @@ body:not(.has-wall).pg-team #chat .c-input input{
     <div class="c-room">
       <input id="roomInput" maxlength="8" placeholder="组队密码（留空=公共房）" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
+    <div class="c-split">
+      <div class="c-side">
     <div class="c-team-head" id="teamHead"><span id="teamSub">0/1 在线</span><span class="fold-ic">▾</span></div>
     <div id="team"></div>
+      </div>
+      <div class="c-chat">
     <div class="c-sep" id="msgSep"><button class="c-trash" id="msgTrash" aria-label="删除选中的消息"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12"/><path d="M10 11v6M14 11v6"/></svg></button></div>
     <div class="c-msgs" id="msgs"></div>
     <div class="c-input">
       <button id="netBtn" class="c-net" title="网格网络"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.5 6h9"/></svg></button>
       <input id="chatInput" placeholder="输入消息，将经 Mesh 广播给全队…" maxlength="60">
       <button id="chatSend"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linejoin="round"/></svg></button>
+    </div>
+      </div>
     </div>
   </div>
 </div>
@@ -4333,7 +4362,7 @@ body:not(.has-wall).pg-team #chat .c-input input{
       <span class="rv-arrow">›</span>
     </button>
   </div>
-  <div class="rv-foot"><span id="rvVer">v7.17</span> · 长按地图添加标定点 · 双指双击放大</div>
+  <div class="rv-foot"><span id="rvVer">v7.18</span> · 长按地图添加标定点 · 双指双击放大</div>
   <div class="rv-detail" id="rvDetail" aria-hidden="true"><div class="rv-dbody" id="rvDbody"></div></div>
 </div>
 
@@ -9847,7 +9876,7 @@ document.querySelectorAll('.cmp-btn').forEach(b=>b.addEventListener('click',()=>
 }));
 
 /* ============ 关于：点击左上角 Logo 打开 ============ */
-let appVer='7.17';
+let appVer='7.18';
 /* ===== 标题 FLIP：用真身从源位置长出来，避免克隆体交接时的闪烁与错位 ===== */
 function flipFromRect(a, dst, ms, done, srcFont){
   if(!a||!dst)return;
