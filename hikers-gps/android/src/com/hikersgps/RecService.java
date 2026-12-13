@@ -196,7 +196,7 @@ public class RecService extends Service {
         startServiceLocation();
         try { svcWatchHandler.postDelayed(svcLocWatch, 5000); } catch (Throwable ignored) {}
         try { svcWatchHandler.postDelayed(notifTick, 1000); } catch (Throwable ignored) {}
-        return START_NOT_STICKY; // 进程被杀后不自动重启（避免留下没有记录的空通知）
+        return START_STICKY;
     }
 
     @Override public void onDestroy() {
@@ -241,7 +241,8 @@ public class RecService extends Service {
      */
     private android.location.LocationManager svcLm;
     private android.location.LocationListener svcLoc;
-    private boolean svcGpsReg = false, svcNetReg = false;
+    private boolean svcGpsReg = false, svcNetReg = false, svcFusedReg = false;
+    private long lastSvcFixElapsed = 0L;
 
     /** GPS 中途被打开时补注册（原来 GPS 关着启动服务就再也注册不上了） */
     private void ensureServiceLocation() {
@@ -251,7 +252,10 @@ public class RecService extends Service {
             boolean gpsOn = false, netOn = false;
             try { gpsOn = svcLm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER); } catch (Throwable ignored) {}
             try { netOn = svcLm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER); } catch (Throwable ignored) {}
-            if ((gpsOn && !svcGpsReg) || (netOn && !svcNetReg)) {
+            long nowEl = android.os.SystemClock.elapsedRealtime();
+            boolean stalled = gpsOn && svcGpsReg && lastSvcFixElapsed > 0L && (nowEl - lastSvcFixElapsed) > 35000L;
+            if ((gpsOn && !svcGpsReg) || (netOn && !svcNetReg) || stalled) {
+                lastSvcFixElapsed = nowEl;
                 stopServiceLocation();
                 startServiceLocation();
             }
@@ -263,14 +267,19 @@ public class RecService extends Service {
             if (svcLoc != null) return;
             svcLm = (android.location.LocationManager) getSystemService(Context.LOCATION_SERVICE);
             if (svcLm == null) return;
-            svcGpsReg = false; svcNetReg = false;
+            svcGpsReg = false; svcNetReg = false; svcFusedReg = false;
+            if (lastSvcFixElapsed == 0L) lastSvcFixElapsed = android.os.SystemClock.elapsedRealtime();
             svcLoc = new android.location.LocationListener() {
                 @Override public void onLocationChanged(android.location.Location loc) {
                     if (loc == null) return;
                     try {
-                        // 丢掉过期缓存点，免得把平滑滤波时钟带偏
-                        if (System.currentTimeMillis() - loc.getTime() > 10000) return;
+                        // 用单调时钟判断定位新鲜度，避免无网山区系统时钟偏差导致误丢点
+                        long ageMs = (android.os.Build.VERSION.SDK_INT >= 17 && loc.getElapsedRealtimeNanos() > 0)
+                                ? (android.os.SystemClock.elapsedRealtimeNanos() - loc.getElapsedRealtimeNanos()) / 1000000L
+                                : (System.currentTimeMillis() - loc.getTime());
+                        if (ageMs > 20000L || ageMs < -5000L) return;
                     } catch (Throwable ignored) {}
+                    lastSvcFixElapsed = android.os.SystemClock.elapsedRealtime();
                     AndroidBridge.onServiceFix(loc);
                 }
                 @Override public void onStatusChanged(String p, int s, android.os.Bundle b) {}
@@ -278,23 +287,36 @@ public class RecService extends Service {
                 @Override public void onProviderDisabled(String p) {}
             };
             try {
+                // minDistance=0f 避免低速/静止或部分国产 ROM 距离门限导致锁屏后长期无回调
                 svcLm.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER,
-                        1000L, 1.0f, svcLoc, android.os.Looper.getMainLooper());
+                        1000L, 0.0f, svcLoc, android.os.Looper.getMainLooper());
                 svcGpsReg = true;
             } catch (Throwable ignored) {}
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                try {
+                    svcLm.requestLocationUpdates(android.location.LocationManager.FUSED_PROVIDER,
+                            2000L, 0.0f, svcLoc, android.os.Looper.getMainLooper());
+                    svcFusedReg = true;
+                } catch (Throwable ignored) {}
+            }
             try {
                 svcLm.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER,
-                        2000L, 2.0f, svcLoc, android.os.Looper.getMainLooper());
+                        3000L, 2.0f, svcLoc, android.os.Looper.getMainLooper());
                 svcNetReg = true;
             } catch (Throwable ignored) {}
         } catch (Throwable ignored) {}
     }
 
-    /** 每 5 秒自检一次：GPS 开关变化后补注册监听；顺便给 JS 补一记后台脉冲（上报位置/实时轨迹） */
+    /** 每 5 秒自检一次：持稳 WakeLock、GPS 卡死重注册、给 JS 补一记后台脉冲 */
     private final Runnable svcLocWatch = new Runnable() {
         @Override public void run() {
-            try { if (RUNNING) ensureServiceLocation(); } catch (Throwable ignored) {}
-            try { if (RUNNING) AndroidBridge.bgPulse(); } catch (Throwable ignored) {}
+            try {
+                if (RUNNING) {
+                    if (wake != null && !wake.isHeld()) wake.acquire(12L * 3600 * 1000);
+                    ensureServiceLocation();
+                    AndroidBridge.bgPulse();
+                }
+            } catch (Throwable ignored) {}
             try { svcWatchHandler.postDelayed(this, 5000); } catch (Throwable ignored) {}
         }
     };
@@ -304,7 +326,7 @@ public class RecService extends Service {
             if (svcLm != null && svcLoc != null) svcLm.removeUpdates(svcLoc);
         } catch (Throwable ignored) {}
         svcLoc = null;
-        svcGpsReg = false; svcNetReg = false;
+        svcGpsReg = false; svcNetReg = false; svcFusedReg = false;
     }
 
     /* ===================== 通知 ===================== */

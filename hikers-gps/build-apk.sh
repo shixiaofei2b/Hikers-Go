@@ -3,9 +3,8 @@
 set -e
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-# 工具链位置可用环境变量覆盖；默认 /c/hb-build/tc（下面需要有 jdk-17.x/ 和 sdk/）
-TC="${HG_TOOLCHAIN:-/c/hb-build/tc}"
-JDK="${HG_JDK:-$TC/jdk-17.0.21+9}"
+TC="/c/hb-build/tc"
+JDK="$TC/jdk-17.0.21+9"
 SDK="$TC/sdk"
 BT="$SDK/build-tools/34.0.0"
 PLATFORM_JAR="$SDK/platforms/android-34/android.jar"
@@ -22,9 +21,6 @@ GEN="$OUT/gen"
 CLASSES="$OUT/classes"
 KS="$ROOT/release.keystore"
 APK_OUT="$ROOT/Hikers_Go.apk"      # 最终产物放回工程目录
-# 签名口令：默认的只适合本地调试，正式发布请用 HG_KS_PASS 换成自己的强口令，
-# 并删掉自动生成的 release.keystore（或用 keytool 自己生成一个）。
-KS_PASS="${HG_KS_PASS:-hikersgps2026}"
 
 export JAVA_HOME="$JDK"
 JAVA="$JDK/bin/java"
@@ -73,14 +69,14 @@ echo "[7/9] zipalign 对齐"
 
 echo "[8/9] 生成 release 密钥"
 if [ ! -f "$KS" ]; then
-  "$KEYTOOL" -genkeypair -keystore "$KS" -storepass "$KS_PASS" -keypass "$KS_PASS" \
+  "$KEYTOOL" -genkeypair -keystore "$KS" -storepass hikersgps2026 -keypass hikersgps2026 \
     -alias hikersgps -keyalg RSA -keysize 4096 -validity 36500 \
     -dname "CN=Hikers Go, OU=Mobile, O=HikersGo, L=Chengdu, ST=Sichuan, C=CN" >/dev/null 2>&1
 fi
 
 echo "[9/9] apksigner 签名（release）"
-"$JAVA" -jar "$APKSIGNER_JAR" sign --ks "$KS" --ks-pass "pass:$KS_PASS" \
-  --key-pass "pass:$KS_PASS" --ks-key-alias hikersgps \
+"$JAVA" -jar "$APKSIGNER_JAR" sign --ks "$KS" --ks-pass pass:hikersgps2026 \
+  --key-pass pass:hikersgps2026 --ks-key-alias hikersgps \
   --out "$APK_OUT" "$OUT/aligned.apk"
 
 echo ""

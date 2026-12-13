@@ -256,11 +256,44 @@ public class MainActivity extends Activity {
         wv.setBackgroundColor(0xFF0B110E);
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(wv);
+        attachKeyboardWatcher();
         applyImmersive();
         wv.loadUrl("file:///android_asset/index.html");
 
         handleShareIntent(getIntent());
         requestNeededPermissions();
+    }
+
+    private int kbBaseBottom = 0;
+    private int kbLastDp = -1;
+
+    /** 跨机型软键盘高度监听：adjustNothing 下部分 WebView 的 visualViewport 不更新，由原生直接注入真实键盘高度（CSS px） */
+    private void attachKeyboardWatcher() {
+        try {
+            final View decor = getWindow().getDecorView();
+            decor.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override
+                public void onGlobalLayout() {
+                    try {
+                        android.graphics.Rect r = new android.graphics.Rect();
+                        decor.getWindowVisibleDisplayFrame(r);
+                        int rootH = decor.getHeight();
+                        if (rootH <= 0) return;
+                        if (r.bottom > kbBaseBottom) kbBaseBottom = r.bottom;
+                        int kbPx = kbBaseBottom - r.bottom;
+                        int dp = (kbPx > rootH * 0.12f)
+                                ? Math.round(kbPx / Math.max(1f, getResources().getDisplayMetrics().density))
+                                : 0;
+                        if (dp != kbLastDp) {
+                            kbLastDp = dp;
+                            if (pageReady && wv != null) {
+                                wv.evaluateJavascript("window.__setNativeKb&&window.__setNativeKb(" + dp + ")", null);
+                            }
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            });
+        } catch (Throwable ignored) {}
     }
 
     @Override
@@ -635,7 +668,25 @@ public class MainActivity extends Activity {
     private java.io.OutputStream bkOut = null;
     private java.io.InputStream bkIn = null;
 
-    /** 同一槽位可能被系统改名成 .bin —— 删旧时把变体一起删掉 */
+    /** 提取自动备份槽位前缀（如 HikersGo_自动备份_A），用于清理包括 (1) 在内的同槽位旧文件 */
+    private String backupSlotPrefix(String name) {
+        if (name == null) return null;
+        if (name.startsWith("HikersGo_自动备份_") && name.length() >= "HikersGo_自动备份_A".length()) {
+            return name.substring(0, "HikersGo_自动备份_A".length());
+        }
+        if (name.startsWith("HikersGo_auto-backup_") && name.length() >= "HikersGo_auto-backup_A".length()) {
+            return name.substring(0, "HikersGo_auto-backup_A".length());
+        }
+        return null;
+    }
+
+    private boolean matchesBackupSlot(String candidate, java.util.ArrayList<String> exactNames, String slotPrefix) {
+        if (candidate == null) return false;
+        if (exactNames.contains(candidate)) return true;
+        return slotPrefix != null && candidate.startsWith(slotPrefix);
+    }
+
+    /** 同一槽位可能被系统改名成 .bin 或 A(1) —— 删旧时把同槽位变体一起删掉 */
     private void deleteBackupVariants(String name) {
         try {
             java.util.ArrayList<String> names = new java.util.ArrayList<>();
@@ -646,20 +697,51 @@ public class MainActivity extends Activity {
             } else if (name.endsWith(".bin")) {
                 names.add(name.substring(0, name.length() - 4) + ".hgmig");
             }
+            String slotPrefix = backupSlotPrefix(name);
             Uri tree = exportTreeUri();
             if (tree != null) {
-                for (String n : names) {
-                    try {
-                        Uri old = bkTreeChild(tree, n);
-                        if (old != null) DocumentsContract.deleteDocument(getContentResolver(), old);
-                    } catch (Throwable ignored) {}
-                }
+                try {
+                    Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree,
+                            DocumentsContract.getTreeDocumentId(tree));
+                    Cursor c = getContentResolver().query(children,
+                            new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                                    DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null);
+                    if (c != null) {
+                        while (c.moveToNext()) {
+                            String dn = c.getString(1);
+                            if (matchesBackupSlot(dn, names, slotPrefix)) {
+                                try {
+                                    DocumentsContract.deleteDocument(getContentResolver(),
+                                            DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)));
+                                } catch (Throwable ignored) {}
+                            }
+                        }
+                        c.close();
+                    }
+                } catch (Throwable ignored) {}
             }
             if (Build.VERSION.SDK_INT >= 29) {
-                for (String n : names) {
+                Uri[] tables = { MediaStore.Downloads.EXTERNAL_CONTENT_URI, MediaStore.Files.getContentUri("external") };
+                for (Uri col : tables) {
                     try {
-                        Uri old = bkDownloadsFind(n);
-                        if (old != null) getContentResolver().delete(old, null, null);
+                        String[] proj = { MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME };
+                        String sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND "
+                                + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?";
+                        String likePat = slotPrefix != null ? (slotPrefix + "%") : (name.replaceFirst("\\.[^.]+$", "") + "%");
+                        Cursor c = getContentResolver().query(col, proj, sel,
+                                new String[]{Environment.DIRECTORY_DOWNLOADS + "/HikersGo%", likePat}, null);
+                        if (c != null) {
+                            while (c.moveToNext()) {
+                                String dn = c.getString(1);
+                                if (matchesBackupSlot(dn, names, slotPrefix)) {
+                                    try {
+                                        Uri u = android.content.ContentUris.withAppendedId(col, c.getLong(0));
+                                        getContentResolver().delete(u, null, null);
+                                    } catch (Throwable ignored) {}
+                                }
+                            }
+                            c.close();
+                        }
                     } catch (Throwable ignored) {}
                 }
             }
@@ -669,12 +751,17 @@ public class MainActivity extends Activity {
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath(),
             };
             for (String root : roots) {
-                for (String n : names) {
-                    try {
-                        File f = new File(root, n);
-                        if (f.isFile()) f.delete();
-                    } catch (Throwable ignored) {}
-                }
+                try {
+                    File dir = new File(root);
+                    File[] files = dir.listFiles();
+                    if (files != null) {
+                        for (File f : files) {
+                            if (f.isFile() && matchesBackupSlot(f.getName(), names, slotPrefix)) {
+                                try { f.delete(); } catch (Throwable ignored) {}
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
             }
         } catch (Throwable ignored) {}
     }

@@ -140,6 +140,10 @@ public class AndroidBridge implements SensorEventListener {
     private LocationListener locListener;
     private boolean locating = false;
     private String lastGeoState = "";
+    private volatile long lastGpsFixElapsedMs = 0L;
+    private volatile long lastLocListenerAt = 0L;
+    private volatile long lastPushedLocTime = 0L;
+    private volatile long lastBgFixTime = 0L;
     private BroadcastReceiver btReceiver;
     private BroadcastReceiver locReceiver;
     /** 本轮真正注册成功的 provider —— GPS 关闭时启动会一个都注册不上，必须记住才能在打开后补注册 */
@@ -333,11 +337,9 @@ public class AndroidBridge implements SensorEventListener {
             }
             locListener = new LocationListener() {
                 @Override public void onLocationChanged(Location loc) {
-                    if (loc == null) return;
-                    // 丢弃过期定位（passive/厂商缓存会送来几分钟前的旧点，
-                    // 旧时间戳会把 JS 平滑滤波器时钟带偏，后续真点被误判成跳点）
-                    try { if (System.currentTimeMillis() - loc.getTime() > 10000) return; } catch (Throwable ignored) {}
-                    pushLocation(loc);
+                    if (!isFreshFix(loc)) return;
+                    lastLocListenerAt = SystemClock.elapsedRealtime();
+                    pushLocation(loc, false);
                 }
                 @Override public void onProviderEnabled(String provider) {
                     // GPS 在 App 运行期间被打开：立刻补注册，否则永远等不到点
@@ -351,12 +353,12 @@ public class AndroidBridge implements SensorEventListener {
             // ① AGPS 星历/时间注入 —— 秒定位的第一关键
             injectAgps();
             // ② 位置缓存秒回（高德打开地图立刻有蓝点就是这招）
-            //    不限 6 小时：哪怕昨天的位置也先垫上，避免地图空白等半天
+            //    只更新 UI 蓝点（cached=true），不进滤波器和轨迹记录
             try {
                 Location last = bestLastKnown();
                 if (last != null) {
                     long age = System.currentTimeMillis() - last.getTime();
-                    if (age < 7L * 24 * 3600 * 1000) pushLocation(last);
+                    if (age < 7L * 24 * 3600 * 1000) pushLocation(last, true);
                 }
             } catch (Throwable ignored) {}
             // ③ 全 provider 并行：谁先出位置用谁（室内主要靠 network/fused）
@@ -390,9 +392,8 @@ public class AndroidBridge implements SensorEventListener {
                 final LocationListener oneShot = new LocationListener() {
                     @Override public void onLocationChanged(Location loc) {
                         try { lm.removeUpdates(this); } catch (Throwable ignored) {}
-                        if (loc == null) return;
-                        try { if (System.currentTimeMillis() - loc.getTime() > 10000) return; } catch (Throwable ignored) {}
-                        pushLocation(loc);
+                        if (!isFreshFix(loc)) return;
+                        pushLocation(loc, false);
                     }
                 };
                 for (String p : lm.getAllProviders()) {
@@ -450,11 +451,54 @@ public class AndroidBridge implements SensorEventListener {
         } catch (Throwable ignored) {}
     }
 
-    private void pushLocation(Location loc) {
+    /** 用单调时钟判断定位是否新鲜（<=15s），避免无网山区墙钟偏差导致误丢点 */
+    private static boolean isFreshFix(Location loc) {
+        if (loc == null) return false;
+        try {
+            long ageMs = (Build.VERSION.SDK_INT >= 17 && loc.getElapsedRealtimeNanos() > 0)
+                    ? (SystemClock.elapsedRealtimeNanos() - loc.getElapsedRealtimeNanos()) / 1000000L
+                    : (System.currentTimeMillis() - loc.getTime());
+            return ageMs <= 15000L && ageMs >= -5000L;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** Provider 优先级与精度门限：GPS 正常出点时屏蔽网络/基站定位（防 GCJ-02/基站跳变抽风），并按时间戳去重 */
+    private synchronized boolean shouldAcceptLiveFix(Location loc) {
+        if (loc == null) return false;
+        long t = loc.getTime();
+        boolean isGps = LocationManager.GPS_PROVIDER.equals(loc.getProvider());
+        float acc = loc.hasAccuracy() ? loc.getAccuracy() : 0f;
+        long nowMono = SystemClock.elapsedRealtime();
+
+        if (isGps) {
+            // 丢弃极差精度（>65m）的冷启动漂移点（若还从未定出过位则放行首帧）
+            if (acc > 65f && !Double.isNaN(lastFixLat)) return false;
+            lastGpsFixElapsedMs = nowMono;
+        } else {
+            // GPS 近 15 秒内有有效点：忽略网络/fused 定位，避免双流来回拉扯
+            if (lastGpsFixElapsedMs > 0 && nowMono - lastGpsFixElapsedMs < 15000L) return false;
+            // 粗劣基站点（>80m）若已有位置则忽略
+            if (acc > 80f && !Double.isNaN(lastFixLat)) return false;
+        }
+
+        // 双监听（Activity + RecService）同一物理点或乱序旧点去重
+        if (t > 0 && lastPushedLocTime > 0 && t <= lastPushedLocTime) return false;
+        if (t > 0) lastPushedLocTime = t;
+        return true;
+    }
+
+    private void pushLocation(Location loc) { pushLocation(loc, false); }
+
+    private void pushLocation(Location loc, boolean cached) {
         if (loc == null) return;
         try {
-            // 持久化：下次冷启动/重启手机也能秒回
-            savePersistedLocation(loc);
+            if (!cached && !shouldAcceptLiveFix(loc)) return;
+            if (!cached) {
+                // 持久化：下次冷启动/重启手机也能秒回
+                savePersistedLocation(loc);
+            }
             // 锁屏常驻通知要用：记下最近一次定位（时间/距离/海拔/经纬度全部由原生自己算）
             lastFixLat = loc.getLatitude();
             lastFixLng = loc.getLongitude();
@@ -465,19 +509,18 @@ public class AndroidBridge implements SensorEventListener {
                         loc.hasBearing() ? loc.getBearing() : myHeading);
             } catch (Throwable ignored) {}
             // 记录中且在后台：原生再缓存一份作兜底（JS 万一被系统冻结，回前台靠它补录）。
-            // 注意这里不再 return —— 后台也要把位置推给 JS：队友要实时看到我移动，
-            // 互联网位置发布、实时轨迹共享全靠 JS 拿到新坐标。
-            // （以前后台直接 return，表现就是"锁屏后队友看到我一动不动，开屏进 App 才补上"）
-            if (recActive && (!appForeground) && !recPausedNow) {
+            if (!cached && recActive && (!appForeground) && !recPausedNow) {
                 collectBgFix(loc);
             }
             // 后台脉冲：让 JS 立刻发一次位置/实时轨迹（evaluateJavascript 不受后台定时器节流影响）
-            if (!appForeground) { try { bgPulse(); } catch (Throwable ignored) {} }
+            if (!cached && !appForeground) { try { bgPulse(); } catch (Throwable ignored) {} }
             JSONObject o = new JSONObject();
             o.put("lat", loc.getLatitude());
             o.put("lng", loc.getLongitude());
             o.put("acc", loc.hasAccuracy() ? loc.getAccuracy() : 0);
-            o.put("speed", loc.hasSpeed() ? loc.getSpeed() : 0);
+            double sp = loc.hasSpeed() ? loc.getSpeed() : 0;
+            o.put("speed", sp);
+            o.put("sp", sp);
             o.put("bearing", loc.hasBearing() ? loc.getBearing() : -1);
             // 网络定位不带海拔 → 用上次 GPS 海拔垫上（JS 会再用 DEM 精修）
             double alt = 0;
@@ -494,6 +537,7 @@ public class AndroidBridge implements SensorEventListener {
             o.put("t", loc.getTime());
             o.put("gpsFix", LocationManager.GPS_PROVIDER.equals(loc.getProvider()));
             o.put("provider", loc.getProvider() == null ? "" : loc.getProvider());
+            if (cached) o.put("cached", true);
             callJs("window.__onLocation && window.__onLocation(" + o.toString() + ")");
             if (!Double.isNaN(myLat)) return; // 仅第一次刷新时回写（避免覆盖更精确的值）
             myLat = loc.getLatitude(); myLng = loc.getLongitude();
@@ -505,14 +549,14 @@ public class AndroidBridge implements SensorEventListener {
     /** RecService 前台服务里的独立定位回调（锁屏后 Activity 监听被杀也能继续采点） */
     public static void onServiceFix(Location loc) {
         try {
-            if (sLive == null) return;
+            AndroidBridge live = sLive;
+            if (live == null) return;
             if (!appForeground) {
-                // 锁屏后 Activity 的监听常被系统掐掉，这份才是主力：走完整推送
-                // （更新位置 + 推 JS），队友在锁屏期间才能实时看到我。pushLocation 内部已含后台缓存。
-                sLive.pushLocation(loc);
-            } else if (recActive && !recPausedNow) {
-                // 前台：只留一份保险（JS 收不到时靠它），暂停时不记点
-                sLive.collectBgFix(loc, true);
+                // 锁屏/后台：服务监听作为主力，走完整推送（含 provider 仲裁、去重与后台缓存）
+                live.pushLocation(loc, false);
+            } else if (SystemClock.elapsedRealtime() - live.lastLocListenerAt > 6000L) {
+                // 前台仅当 Activity 监听超过 6 秒无回调时才由服务兜底，不再污染 bgFixes
+                live.pushLocation(loc, false);
             }
         } catch (Throwable ignored) {}
     }
@@ -520,8 +564,27 @@ public class AndroidBridge implements SensorEventListener {
     /** 后台采集一个定位点（紧凑字符串，省内存） */
     private void collectBgFix(Location loc) { collectBgFix(loc, false); }
 
-    private void collectBgFix(Location loc, boolean fromService) {
+    private synchronized void collectBgFix(Location loc, boolean fromService) {
         try {
+            if (loc == null) return;
+            boolean isGps = LocationManager.GPS_PROVIDER.equals(loc.getProvider());
+            float acc = loc.hasAccuracy() ? loc.getAccuracy() : 0f;
+            if (!isGps && acc > 50f) return;
+            if (isGps && acc > 65f) return;
+            long t = loc.getTime();
+            // 严格单调时间戳去重：避免双监听或乱序点造成重复/时间倒退
+            if (t > 0 && lastBgFixTime > 0 && t <= lastBgFixTime) return;
+            if (!bgFixes.isEmpty()) {
+                String last = bgFixes.get(bgFixes.size() - 1);
+                int i = last.lastIndexOf(',');
+                if (i > 0) {
+                    try {
+                        long prevT = Long.parseLong(last.substring(i + 1));
+                        if (t <= prevT) return;
+                    } catch (Throwable ignored) {}
+                }
+            }
+            if (t > 0) lastBgFixTime = t;
             // 后台时 JS 收不到定位，里程只能在这里自己累加，否则浮窗数字一直是切出去之前那个值
             double la = loc.getLatitude(), ln = loc.getLongitude();
             if (!Double.isNaN(bgLastLat)) {
@@ -538,13 +601,6 @@ public class AndroidBridge implements SensorEventListener {
             if (bgFixes.size() >= BG_FIX_MAX) {
                 // 一次丢掉最老的 1000 条，避免每条都做一次 O(n) 的 remove(0)
                 try { bgFixes.subList(0, 1000).clear(); } catch (Throwable ignored) {}
-            }
-            long t = loc.getTime();
-            // 同一秒内可能被 Activity 监听和服务各报一次：按时间戳去重
-            if (!bgFixes.isEmpty()) {
-                String last = bgFixes.get(bgFixes.size() - 1);
-                int i = last.lastIndexOf(',');
-                if (i > 0 && last.substring(i + 1).equals(String.valueOf(t))) return;
             }
             bgFixes.add(loc.getLatitude() + "," + loc.getLongitude() + ","
                     + (loc.hasAltitude() ? loc.getAltitude() : 0) + ","
@@ -580,6 +636,7 @@ public class AndroidBridge implements SensorEventListener {
             stopRecService();
             bgFixes.clear();
             bgFixDirty = 0;
+            lastBgFixTime = 0L;
             persistBgFixes(true);
         }
         syncOverlay();
@@ -1426,7 +1483,7 @@ public class AndroidBridge implements SensorEventListener {
             Location last = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
             if (last == null) last = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
             if (last != null && System.currentTimeMillis() - last.getTime() < 6L * 3600 * 1000) {
-                pushLocation(last);
+                pushLocation(last, true);
             }
         } catch (Throwable ignored) {}
     }

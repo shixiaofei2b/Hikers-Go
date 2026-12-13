@@ -382,23 +382,25 @@ public class RecOverlay {
 
         int inset = (int) dp(SHADOW_INSET);
 
-        // ---- 主卡片（白色新拟态 + 浮空投影） ----
+        // ---- 主卡片（单卡一体化：点击后下边缘向下延高，按钮在延长区浮现） ----
         card = new LinearLayout(ctx);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setOrientation(LinearLayout.VERTICAL);
         cardBg = floatBg(C_BG, 18);
         card.setBackground(cardBg);
-        // padding = 原版内边距 + 一圈投影留白（留白在主体之外，主体尺寸和位置不变）
         card.setPadding(inset + (int) dp(12), inset + (int) dp(9),
                 inset + (int) dp(13), inset + (int) dp(9));
-        card.setMinimumWidth(inset * 2 + (int) dp(100));
+        card.setMinimumWidth(inset * 2 + (int) dp(124));
+
+        LinearLayout headerRow = new LinearLayout(ctx);
+        headerRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerRow.setGravity(Gravity.CENTER_VERTICAL);
 
         dot = new View(ctx);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) dp(8), (int) dp(8));
         dlp.rightMargin = (int) dp(8);
         dot.setLayoutParams(dlp);
         dot.setBackground(dotRed);
-        card.addView(dot);
+        headerRow.addView(dot);
 
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -428,60 +430,62 @@ public class RecOverlay {
         col.addView(tvTitle);
         col.addView(tvTime);
         col.addView(tvSub);
-        card.addView(col);
-        card.setOnTouchListener(touch);
+        headerRow.addView(col);
+        card.addView(headerRow);
 
-        root.addView(card);
-
-        // ---- 展开区（两个白色新拟态按钮，默认隐藏） ----
+        // ---- 延长底部区（默认隐藏，点击主卡后卡片下边缘下移延高，按钮在延长区浮现） ----
         expand = new LinearLayout(ctx);
         expand.setOrientation(LinearLayout.VERTICAL);
-        expand.setGravity(Gravity.END);
         LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        // 卡片和按钮各自带一圈投影留白（上下各 22dp），直接排会把主体间距撑到 54dp。
-        // 用负 margin 把留白抵消掉：主体之间的距离回到原版的 10dp。
-        ep.topMargin = (int) dp(10 - 2 * SHADOW_INSET);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ep.topMargin = (int) dp(8);
         expand.setLayoutParams(ep);
         expand.setVisibility(View.GONE);
 
-        expand.addView(neuButton("路况记录", new View.OnClickListener() {
+        View sep = new View(ctx);
+        sep.setBackgroundColor(0x1A000000);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) dp(0.8f)));
+        slp.bottomMargin = (int) dp(8);
+        expand.addView(sep, slp);
+
+        LinearLayout b1 = inlineButton("路况记录", new View.OnClickListener() {
             @Override public void onClick(View v) {
-                // 只写一个持久化待办，再拉起应用；由 Activity onResume 原子消费（只弹一次）。
-                // 之前这里还额外 postDelayed 400ms/1200ms 回调，加上 onResume/onPageFinished
-                // 各自触发一遍 → 一次点击弹好几个路况记录框。现在全部收敛到 consume()。
                 try { QuickNoteArm.arm(ctx); } catch (Throwable ignored) {}
-                openApp();   // 回到应用
+                openApp();
             }
-        }));
-        LinearLayout b2 = neuButton("Hikers Go", new View.OnClickListener() {
+        });
+        expand.addView(b1);
+
+        LinearLayout b2 = inlineButton("Hikers Go", new View.OnClickListener() {
             @Override public void onClick(View v) { openApp(); }
         });
         LinearLayout.LayoutParams b2lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        // 同样抵消两圈投影留白，两个按钮主体之间的间距回到原版的 8dp
-        b2lp.topMargin = (int) dp(8 - 2 * SHADOW_INSET);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        b2lp.topMargin = (int) dp(6);
         expand.addView(b2, b2lp);
 
-        root.addView(expand);
+        card.addView(expand);
+        card.setOnTouchListener(touch);
+        root.addView(card);
         return root;
     }
 
-    private LinearLayout neuButton(String label, View.OnClickListener l) {
+    private LinearLayout inlineButton(String label, View.OnClickListener l) {
         final LinearLayout b = new LinearLayout(ctx);
         b.setOrientation(LinearLayout.HORIZONTAL);
         b.setGravity(Gravity.CENTER);
-        final FloatBg bg = floatBg(C_BTN, 14);
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setColor(C_BTN);
+        bg.setCornerRadius(dp(10));
+        bg.setStroke(Math.max(1, (int) dp(0.8f)), 0x14000000);
         b.setBackground(bg);
-        int inset = (int) dp(SHADOW_INSET);
-        b.setPadding(inset + (int) dp(12), inset + (int) dp(11),
-                inset + (int) dp(12), inset + (int) dp(11));
-        // 不设 minWidth：宽度在 toggleExpand 里锁成主卡片宽度，展开时左右尺寸不变
+        b.setPadding((int) dp(10), (int) dp(8), (int) dp(10), (int) dp(8));
 
         TextView t = new TextView(ctx);
         t.setText(label);
         t.setTextColor(C_TEXT);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setIncludeFontPadding(false);
         t.setGravity(Gravity.CENTER);
@@ -490,15 +494,11 @@ public class RecOverlay {
         b.setOnTouchListener(new View.OnTouchListener() {
             @Override public boolean onTouch(View v, MotionEvent e) {
                 switch (e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        bg.setLift(0f);
-                        break;
+                    case MotionEvent.ACTION_DOWN: v.setAlpha(0.7f); break;
                     case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        bg.setLift(1f);
-                        break;
+                    case MotionEvent.ACTION_CANCEL: v.setAlpha(1f); break;
                 }
-                return false;   // 不拦截：click 照常触发
+                return false;
             }
         });
         return b;
@@ -576,32 +576,18 @@ public class RecOverlay {
         } catch (Throwable ignored) {}
     }
 
-    /** 展开/收起：按「主卡片下方剩余空间」决定向下还是向上 */
+    /** 展开/收起：单卡下边缘向下延高，展开区在延长区域内浮现 */
     private void toggleExpand() {
         if (!shown || root == null || lp == null || expand == null) return;
         expanded = !expanded;
+        expand.setVisibility(expanded ? View.VISIBLE : View.GONE);
         if (expanded) {
             int[] s = screen();
-            int cardH = card.getHeight();
-            int expH = expand.getHeight() > 0 ? expand.getHeight() : (int) dp(130);
-            boolean upward = (lp.y + cardH + expH + dp(12)) > s[1];
-            // 展开只允许向下（或向上）长高：按钮宽度锁成主卡片宽度，高度也对齐主卡片
-            int cw = card.getWidth() > 0 ? card.getWidth() : (int) dp(144);
-            int ch2 = card.getHeight() > 0 ? card.getHeight() : (int) dp(96);
-            for (int i = 0; i < expand.getChildCount(); i++) {
-                View ch = expand.getChildAt(i);
-                LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) ch.getLayoutParams();
-                if (clp == null) clp = new LinearLayout.LayoutParams(cw, LinearLayout.LayoutParams.WRAP_CONTENT);
-                clp.width = cw;
-                if (ch instanceof LinearLayout) clp.height = ch2;   // 按钮高度 = 主卡片高度（跳过 spacer）
-                ch.setLayoutParams(clp);
+            int estH = card.getHeight() + (int) dp(92);
+            if (lp.y + estH + dp(12) > s[1]) {
+                lp.y = Math.max((int) dp(12), s[1] - estH - (int) dp(12));
+                try { wm.updateViewLayout(root, lp); } catch (Throwable ignored) {}
             }
-            expand.setVisibility(View.VISIBLE);
-            root.removeView(expand);
-            if (upward) root.addView(expand, 0);
-            else root.addView(expand);
-        } else {
-            expand.setVisibility(View.GONE);
         }
         render();
     }
